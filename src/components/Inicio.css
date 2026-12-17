@@ -1,0 +1,337 @@
+.container-inicio {
+  background-color: #009b60;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px 16px;
+  display: grid;
+  /* As duas faixas iguais mantêm o mascote no centro da tela. */
+  grid-template-rows: 1fr auto 1fr;
+  justify-items: center;
+  gap: clamp(24px, 5dvh, 56px);
+}
+
+.inicio-principal {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 64% 52% at 0% 0%, #0bb981, transparent 78%),
+    radial-gradient(ellipse 72% 40% at 0% 43%, #0bb981, transparent 80%),
+    radial-gradient(ellipse 75% 42% at 100% 56%, #00ad80, transparent 85%),
+    linear-gradient(180deg, #007753, #00865c 30%, #00885b 48%, #003c32);
+}
+
+/* Cada curva ocupa até 44% do fundo. Os 12% centrais ficam livres. */
+.inicio-principal::before,
+.inicio-principal::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 44%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.inicio-principal::before {
+  top: 0;
+  transform-origin: top;
+  background: radial-gradient(ellipse 99% 97% at -3% -1%,
+    transparent 75%, rgb(138 255 209 / 14%) 99.6%,
+    rgb(190 255 226 / 34%) 100%, transparent calc(100% + 1px));
+}
+
+.inicio-principal::after {
+  bottom: 0;
+  transform-origin: bottom;
+  background: radial-gradient(ellipse 99% 97% at 103% 101%,
+    rgb(0 57 48 / 32%) 20%, transparent 78%, rgb(112 255 196 / 14%) 99.6%,
+    rgb(190 255 226 / 34%) 100%, transparent calc(100% + 1px));
+}
+
+.inicio-principal .container-img-inicio {
+  position: relative;
+}
+
+/* A luz acompanha o centro do mascote em qualquer altura de tela. */
+.inicio-principal .container-img-inicio::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(110 255 198 / 35%), transparent);
+}
+
+.inicio-principal .img-teu-socio {
+  filter: drop-shadow(0 12px 14px rgb(0 47 35 / 28%));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .inicio-principal::before,
+  .inicio-principal::after {
+    animation: ondas-inicio 9s ease-in-out infinite alternate;
+  }
+
+  .inicio-principal::after {
+    animation-direction: alternate-reverse;
+  }
+}
+
+@keyframes ondas-inicio {
+  from { transform: scaleY(0.91); }
+  to { transform: scaleY(1); }
+}
+
+@media (min-width: 768px) {
+  .inicio-principal .chamada-button {
+    color: white;
+  }
+}
+
+.logo-inicio {
+  align-self: start;
+  width: min(100%, clamp(264px, 38vw, 352px));
+}
+
+.logo-inicio img {
+  display: block;
+  width: 100%;
+}
+
+.titulo-cadastro {
+  align-self: center;
+  padding-inline: 16px;
+  color: white;
+  text-align: center;
+}
+
+.container-img-inicio {
+  width: min(100%, clamp(168px, 36dvh, 250px));
+}
+
+.img-teu-socio {
+  display: block;
+  width: 100%;
+  user-select: none;
+  pointer-events: none;
+}
+
+.container-buttons-inicio {
+  align-self: start;
+  display: grid;
+  width: min(100%, 320px);
+  gap: 14px;
+}
+
+.button-inicio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 30px;
+  --cor-hover: #d6ffeb;
+  --cor-pressionado: #aceacc;
+  --luz: rgb(255 255 255 / 90%);
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background-color: white;
+  background-image: linear-gradient(115deg, transparent 40%, rgb(0 166 105 / 12%));
+  box-shadow: 0 5px 13px rgb(0 36 26 / 24%), inset 0 1px 0 rgb(255 255 255 / 45%);
+  color: #073d32;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 220ms ease-out;
+}
+
+.button-inicio::before {
+  content: "";
+  z-index: -1;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, var(--luz), transparent 70%);
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+
+.button-inicio svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button-inicio:hover {
+    background-color: var(--cor-hover);
+    box-shadow: 0 9px 20px rgb(0 46 32 / 28%), 0 0 0 3px rgb(99 248 184 / 32%);
+    transform: translateY(-3px);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .button-inicio:hover::before {
+    transform: translateX(100%);
+    transition: transform 600ms ease-out;
+  }
+}
+
+.button-inicio:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 4px;
+}
+
+.button-inicio:active {
+  background-color: var(--cor-pressionado);
+  box-shadow: 0 1px 3px rgb(0 46 32 / 15%);
+  transform: scale(0.96);
+  transition-duration: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button-inicio,
+  .button-inicio:hover,
+  .button-inicio:active {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* A chamada ocupa a linha inteira, mesmo quando há dois botões lado a lado. */
+.chamada-button {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  text-align: center;
+  color: #001f15;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.chamada-button a {
+  color: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.chamada-button a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.chamada-button a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+/* Em telas mais largas, os botões dividem a mesma linha. */
+@media (min-width: 560px) {
+  .container-buttons-inicio {
+    width: min(100%, 528px);
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Celular: a área de login ocupa toda a largura até a base da tela. */
+@media (max-width: 767px) {
+  .container-inicio {
+    padding: max(24px, env(safe-area-inset-top)) 0 0;
+    grid-template-rows: auto 1fr auto;
+    --espaco-vertical: clamp(16px, 3dvh, 32px);
+    gap: var(--espaco-vertical);
+  }
+
+  /* Sem espaço entre as linhas, a curva chega até o painel de login. */
+  .inicio-principal {
+    row-gap: 0;
+  }
+
+  .inicio-principal .container-img-inicio {
+    margin-block: var(--espaco-vertical);
+  }
+
+  .inicio-principal::before,
+  .inicio-principal::after {
+    grid-row: auto / 3;
+  }
+
+  .logo-inicio {
+    max-width: calc(100% - 32px);
+  }
+
+  .container-img-inicio {
+    align-self: center;
+  }
+
+  .container-buttons-inicio {
+    width: 100%;
+    min-height: clamp(176px, 24dvh, 216px);
+    padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
+    /* border-top: 5px solid #87e4bc; */
+    box-shadow: black 0 0 10px 0;
+    background-color: #f8fcfa;
+    grid-template-columns: minmax(0, 264px);
+    place-content: center;
+    gap: 12px;
+  }
+
+  .inicio-principal .container-buttons-inicio {
+    box-shadow: 0 -5px 18px rgb(0 46 32 / 12%);
+  }
+
+  .button-inicio {
+    --cor-hover: #005d44;
+    --cor-pressionado: #003e32;
+    --luz: rgb(255 255 255 / 26%);
+    min-height: 46px;
+    padding: 10px 14px;
+    gap: 10px;
+    background-color: #006249;
+    background-image: linear-gradient(110deg, rgb(0 169 89 / 48%), transparent 90%);
+    box-shadow: 0 4px 10px rgb(0 98 61 / 22%), inset 0 1px 0 rgb(255 255 255 / 24%);
+    color: white;
+    font-size: 15px;
+  }
+
+  .button-inicio svg {
+    width: 20px;
+    height: 20px;
+    box-sizing: content-box;
+    padding: 3px;
+    border-radius: 50%;
+    background-color: white;
+  }
+
+  .button-inicio:focus-visible {
+    outline-color: #073d32;
+  }
+
+  .chamada-button {
+    color: #005434;
+  }
+
+  .chamada-button a {
+    color: #007a4b;
+  }
+
+  .chamada-button a:hover {
+    color: #073d32;
+  }
+}
+
+/* Celular mais largo: dois botões, ainda com a faixa de ponta a ponta. */
+@media (min-width: 560px) and (max-width: 767px) {
+  .container-buttons-inicio {
+    min-height: clamp(110px, 21dvh, 176px);
+    grid-template-columns: repeat(2, minmax(0, 224px));
+  }
+}
