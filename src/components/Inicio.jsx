@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { FcGoogle } from 'react-icons/fc'
 import './Inicio.css'
 
@@ -12,6 +13,46 @@ function IconeEmail() {
   )
 }
 
+const gif = '/imginicio-animado.gif'
+const webp = '/imginicio-animado.webp'
+const imagemEstatica = '/imginicio.png'
+
+function Mascote() {
+  const [alternativa, setAlternativa] = useState(null)
+
+  function tentarOutroFormato({ currentTarget }) {
+    const origem = currentTarget.currentSrc || currentTarget.src
+    if (origem.endsWith(imagemEstatica)) return
+    if (alternativa) {
+      setAlternativa(imagemEstatica)
+      return
+    }
+    setAlternativa(origem.endsWith(gif) ? webp : gif)
+  }
+
+  return (
+    <picture className="container-img-inicio">
+      <source media="(prefers-reduced-motion: reduce)" srcSet={imagemEstatica} />
+      {!alternativa && (
+        <source
+          media="(min-width: 768px) and (pointer: fine)"
+          type="image/webp"
+          srcSet={webp}
+        />
+      )}
+      <img
+        className="img-teu-socio"
+        src={alternativa || gif}
+        onError={tentarOutroFormato}
+        alt=""
+        width="500"
+        height="500"
+        draggable={false}
+      />
+    </picture>
+  )
+}
+
 export function Inicio({ login }) {
   return (
     <main className="container-inicio inicio-principal">
@@ -19,18 +60,7 @@ export function Inicio({ login }) {
         <img src="/logoteusocio.png" alt="Teu Sócio" width="3256" height="920" />
       </h1>
 
-      <picture className="container-img-inicio">
-        <source media="(prefers-reduced-motion: reduce)" srcSet="/imginicio.png" />
-        <source type="image/webp" srcSet="/imginicio-animado.webp" />
-        <img
-          className="img-teu-socio"
-          src="/imginicio-animado.gif"
-          alt=""
-          width="500"
-          height="500"
-          draggable={false}
-        />
-      </picture>
+      <Mascote />
 
       <div className="container-buttons-inicio">
         <button className="button-inicio" type="button" onClick={login}>
