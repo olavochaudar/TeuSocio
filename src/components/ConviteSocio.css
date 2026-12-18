@@ -1,0 +1,79 @@
+.convite-socio {
+  position: relative;
+  display: grid;
+  grid-template-columns: min(48vw, 56svh, 620px) 1fr;
+  align-items: center;
+  column-gap: clamp(24px, 5vw, 110px);
+  margin: clamp(36px, 6vw, 84px) 0 0;
+  background: radial-gradient(ellipse at 25% 54%, #fff, transparent 71%);
+}
+
+.convite-arte {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1000 / 1320;
+}
+
+.convite-arte :is(canvas, img) {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.convite-arte canvas {
+  opacity: 0;
+}
+
+.convite-pronto canvas {
+  opacity: 1;
+}
+
+.convite-pronto img {
+  visibility: hidden;
+}
+
+.convite-socio figcaption {
+  font:
+    700 clamp(42px, 6.4vw, 106px)/1.08 'Plus Jakarta Sans',
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.055em;
+  color: #123c33;
+}
+
+.convite-socio strong {
+  display: block;
+  width: fit-content;
+  color: #008052;
+  font-weight: inherit;
+}
+
+.convite-socio strong::after {
+  content: '';
+  display: block;
+  margin-top: 0.06em;
+  height: 0.14em;
+  border-top: 0.055em solid #edb351;
+  border-radius: 50%;
+  transform: rotate(-3deg);
+}
+
+@media (max-width: 767px) {
+  .convite-socio {
+    display: block;
+    margin-top: 28px;
+  }
+
+  .convite-arte {
+    width: min(100%, 530px);
+  }
+
+  .convite-socio figcaption {
+    position: absolute;
+    top: 17%;
+    left: 6%;
+    font-size: min(8.5vw, 45px);
+  }
+}

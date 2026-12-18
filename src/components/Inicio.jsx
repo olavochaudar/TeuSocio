@@ -74,7 +74,7 @@ export function Inicio({ login }) {
 
         <p className="chamada-button">
           Vamos ser sócios?{' '}
-          <a href="/cadastro">Comece agora</a>
+          <a href='/cadastro'>Comece agora</a>
         </p>
       </div>
     </main>

@@ -83,12 +83,6 @@
   to { transform: scaleY(1); }
 }
 
-@media (min-width: 768px) {
-  .inicio-principal .chamada-button {
-    color: white;
-  }
-}
-
 .logo-inicio {
   align-self: start;
   width: min(100%, clamp(264px, 38vw, 352px));
@@ -97,13 +91,6 @@
 .logo-inicio img {
   display: block;
   width: 100%;
-}
-
-.titulo-cadastro {
-  align-self: center;
-  padding-inline: 16px;
-  color: white;
-  text-align: center;
 }
 
 .container-img-inicio {
@@ -204,33 +191,43 @@
   }
 }
 
-/* A chamada ocupa a linha inteira, mesmo quando há dois botões lado a lado. */
 .chamada-button {
   grid-column: 1 / -1;
   margin-top: 8px;
   text-align: center;
-  color: #001f15;
+  color: white;
   font-size: 14px;
-  font-weight: 400;
   line-height: 1.5;
 }
 
 .chamada-button a {
+  --cor-destaque: #c4ffe3;
+  display: inline-block;
   color: inherit;
   font-weight: 700;
   white-space: nowrap;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 2px no-repeat;
+  box-shadow: inset 0 -1px rgb(255 255 255 / 55%);
 }
 
-.chamada-button a:hover {
-  text-decoration-thickness: 2px;
+@media (prefers-reduced-motion: no-preference) {
+  .chamada-button a {
+    transition: color 180ms ease, background-size 240ms ease-out;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chamada-button a:hover {
+    color: var(--cor-destaque);
+    background-size: 100% 2px;
+  }
 }
 
 .chamada-button a:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
-  border-radius: 3px;
+  border-radius: 2px;
 }
 
 /* Em telas mais largas, os botões dividem a mesma linha. */
@@ -320,11 +317,9 @@
   }
 
   .chamada-button a {
+    --cor-destaque: #003f30;
     color: #007a4b;
-  }
-
-  .chamada-button a:hover {
-    color: #073d32;
+    box-shadow: inset 0 -1px rgb(0 122 75 / 45%);
   }
 }
 
