@@ -7,7 +7,7 @@ export const CriaçãoConta = () => {
       <div className='logo'>
         <picture>
           <img
-            src="logoteusocio.png"
+            src="/logoteusocio.png"
             alt="logoTeuSocio"
             width={500}
             height={500} />

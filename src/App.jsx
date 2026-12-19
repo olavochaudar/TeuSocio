@@ -6,7 +6,7 @@ export default function App() {
 
   const pagina = window.location.pathname
 
-  if (pagina === '/cadastro' || pagina === '/Cadastro/') {
+  if (pagina === '/cadastro' || pagina === '/cadastro/' || pagina === '/Cadastro/') {
     return <Cadastro />
   }
 
