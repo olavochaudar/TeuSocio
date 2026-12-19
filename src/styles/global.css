@@ -32,7 +32,7 @@ p {
 
 /* Mantém as ações no fim da tela acima do selo flutuante do Netlify. */
 @media (max-width: 767px) {
-  :root:has(#nl-badge-frame) .container-buttons-inicio,
+  :root:has(#nl-badge-frame, #nl-hud-frame) .container-buttons-inicio,
   :root:has(#nl-badge-frame) .container-cadastro {
     padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
