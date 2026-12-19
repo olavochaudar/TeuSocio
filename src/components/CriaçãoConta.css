@@ -1,0 +1,24 @@
+.contianer-criation-acont {
+  background-color: #009b60;
+  width: 100%;
+  min-height: 100dvh;
+}
+.logo {
+  display: grid;
+  min-height: inherit;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto 1fr;
+  justify-items: center;
+  row-gap: 32px;
+}
+
+.logo > picture {
+  align-self: start;
+}
+
+.form-conta {
+  grid-row: 2;
+  display: grid;
+  align-items: center;
+  max-width: calc(100% - 32px);
+}

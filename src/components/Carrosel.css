@@ -64,22 +64,107 @@
   }
 }
 
-/* Computador: exibe o banner inteiro, até a resolução original. */
-@media (min-width: 1024px) and (pointer: fine) {
+.carrossel {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+}
+
+.carrossel-controles {
+  display: none;
+}
+
+.carrossel-faixa.arrastando {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
+.carrossel-faixa:focus-visible {
+  outline: 3px solid white;
+  outline-offset: -4px;
+}
+
+/* A faixa acompanha toda a largura da página, inclusive acima de 1920px. */
+@media (min-width: 768px) and (any-pointer: fine) {
   .carrossel-faixa {
-    max-width: 1920px;
-    margin-inline: auto;
     height: auto;
     aspect-ratio: 16 / 9;
+    cursor: grab;
+    user-select: none;
   }
 
   .carrossel-slide img {
-    max-width: 100%;
-    height: auto;
-    object-fit: contain;
+    max-width: none;
+    object-fit: cover;
   }
 
   .carrossel-slide::before {
     content: none;
+  }
+
+  .carrossel-controles {
+    position: absolute;
+    left: 5%;
+    bottom: clamp(16px, 4vw, 76px);
+    display: flex;
+    align-items: center;
+    padding: 3px;
+    border: 1px solid rgb(255 255 255 / 28%);
+    border-radius: 999px;
+    background: rgb(0 38 30 / 82%);
+    color: #fff;
+  }
+
+  .carrossel-controles button {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    color: inherit;
+    cursor: pointer;
+    font-size: 24px;
+  }
+
+  .carrossel-controles button:hover {
+    background: rgb(255 255 255 / 16%);
+  }
+
+  .carrossel-controles button:focus-visible {
+    outline: 2px solid #ffdf84;
+    outline-offset: -2px;
+  }
+
+  .carrossel-controles .carrossel-indicador {
+    width: 30px;
+    height: 30px;
+  }
+
+  .carrossel-indicador::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 8px;
+    background: rgb(255 255 255 / 55%);
+  }
+
+  .carrossel-indicador[aria-current]::before {
+    width: 22px;
+    background: white;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .carrossel-indicador::before {
+    transition: width 180ms ease, background-color 180ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carrossel-faixa {
+    scroll-behavior: auto;
   }
 }

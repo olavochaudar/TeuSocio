@@ -12,6 +12,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 1000 / 1320;
+  filter: drop-shadow(0 9px 11px rgb(0 42 31 / 19%));
 }
 
 .convite-arte :is(canvas, img) {
@@ -34,30 +35,99 @@
   visibility: hidden;
 }
 
-.convite-socio figcaption {
-  font:
-    700 clamp(42px, 6.4vw, 106px)/1.08 'Plus Jakarta Sans',
-    system-ui,
-    sans-serif;
-  letter-spacing: -0.055em;
-  color: #123c33;
+.text-convite {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: min(100%, 600px);
+  padding-right: clamp(24px, 4vw, 56px);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  color: #103c30;
 }
 
-.convite-socio strong {
+.text-convite h2 {
+  font-size: clamp(2.75rem, 5.6vw, 5.5rem);
+  line-height: 1.06;
+  letter-spacing: -0.055em;
+}
+
+.text-convite h2 span {
+  position: relative;
   display: block;
   width: fit-content;
-  color: #008052;
-  font-weight: inherit;
+  color: #007e52;
 }
 
-.convite-socio strong::after {
-  content: '';
-  display: block;
-  margin-top: 0.06em;
-  height: 0.14em;
-  border-top: 0.055em solid #edb351;
+.text-convite h2 svg {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  color: #e8ae42;
+}
+
+.text-convite p {
+  max-width: 42ch;
+  margin: clamp(28px, 2.6vw, 42px) 0 24px;
+  font-size: clamp(1rem, 1.28vw, 1.1875rem);
+  font-weight: 500;
+  line-height: 1.65;
+  color: #40554e;
+  text-wrap: pretty;
+}
+
+.text-convite strong {
+  color: #103c30;
+}
+
+.button-convite-animado {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(100%, 320px);
+  min-height: 52px;
+  padding: 8px 8px 8px 24px;
+  border-radius: 999px;
+  background: linear-gradient(110deg, #008354, #006247);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 22%),
+    0 5px 12px rgb(0 74 49 / 16%);
+  color: white;
+  font: 700 1rem/1.4 'Plus Jakarta Sans', system-ui, sans-serif;
+  letter-spacing: -0.015em;
+  text-align: center;
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button-convite-animado span {
+  flex: 1;
+  text-wrap: balance;
+}
+
+.button-convite-animado svg {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 8px;
   border-radius: 50%;
-  transform: rotate(-3deg);
+  background: #f3fff9;
+  color: #006247;
+}
+
+.button-convite-animado:focus-visible {
+  outline: 3px solid #005d44;
+  outline-offset: 4px;
+}
+
+.button-convite-animado:active {
+  filter: brightness(0.86);
+  box-shadow: inset 0 2px 5px rgb(0 35 25 / 25%);
 }
 
 @media (max-width: 767px) {
@@ -70,10 +140,111 @@
     width: min(100%, 530px);
   }
 
-  .convite-socio figcaption {
+  .text-convite {
+    align-items: center;
+    width: min(100%, 470px);
+    margin: 16px auto 0;
+    padding-inline: 20px;
+  }
+
+  /* A área acima da mão fica livre à esquerda do rosto. */
+  .text-convite h2 {
     position: absolute;
-    top: 17%;
-    left: 6%;
-    font-size: min(8.5vw, 45px);
+    top: min(19vw, 100px);
+    left: min(5vw, 26px);
+    width: min(41%, 217px);
+    font-size: min(7.6vw, 40px);
+  }
+
+  .text-convite p {
+    margin: 0 0 20px;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .button-convite-animado {
+    font-size: clamp(0.875rem, 4vw, 1rem);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button-convite-animado:hover:not(:active) {
+    box-shadow:
+      0 9px 20px rgb(0 70 46 / 20%),
+      0 0 0 3px rgb(21 163 101 / 16%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button-convite-animado {
+    transition: transform 220ms ease-out, filter 180ms ease, box-shadow 180ms ease;
+  }
+
+  .button-convite-animado svg {
+    transition: transform 180ms ease-out;
+  }
+
+  /* Ao soltar o toque, o brilho atravessa o botão. */
+  .button-convite-animado::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(115deg, transparent 30%, rgb(222 255 238 / 30%), transparent 70%);
+    transform: translateX(100%);
+    transition: transform 550ms ease-out;
+    pointer-events: none;
+  }
+
+  .button-convite-animado:active {
+    transform: scale(0.96);
+    transition-duration: 0s;
+  }
+
+  .button-convite-animado:active::before {
+    transform: translateX(-100%);
+    transition: none;
+  }
+
+  .button-convite-animado:active svg,
+  .button-convite-animado:focus-visible svg {
+    transform: translateX(3px);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .button-convite-animado:hover:not(:active) {
+      transform: translateY(-3px);
+    }
+
+    .button-convite-animado:hover svg {
+      transform: translateX(3px);
+    }
+
+    .button-convite-animado:not(:hover):not(:focus-visible)::before {
+      transform: translateX(-100%);
+      transition: none;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    .text-convite p,
+    .text-convite h2 {
+      animation: entrar-convite ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+@keyframes entrar-convite {
+  from {
+    transform: translateY(12px);
+    opacity: 0.7;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
   }
 }

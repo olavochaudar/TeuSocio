@@ -1,10 +1,49 @@
-import React from 'react'
+import { useEffect, useRef } from 'react'
 import { FiArrowRight } from 'react-icons/fi'
 import { Carrosel } from './Carrosel'
 import { ConviteSocio } from './ConviteSocio'
 import './Cadastro.css'
 
+const movimentoMobile = '(max-width: 767px) and (prefers-reduced-motion: no-preference)'
+
+function animarIlustracao(card) {
+  if (!window.matchMedia(movimentoMobile).matches) return
+
+  card.querySelector('img')?.animate?.(
+    [
+      { transform: 'none' },
+      { transform: 'translateY(-6px) rotate(-3deg) scale(1.04)', offset: 0.4 },
+      { transform: 'none' },
+    ],
+    { duration: 450, easing: 'ease-out' },
+  )
+}
+
 export const Cadastro = () => {
+  const listaCards = useRef(null)
+
+  useEffect(() => {
+    if (!window.IntersectionObserver) return
+
+    const observador = new IntersectionObserver((entradas) => {
+      for (const { target, intersectionRatio } of entradas) {
+        if (intersectionRatio < 0.2 || !window.matchMedia(movimentoMobile).matches) continue
+
+        target.animate?.(
+          [
+            { opacity: 0.55, transform: 'translateY(18px)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration: 420, easing: 'ease-out' },
+        )
+        animarIlustracao(target)
+      }
+    }, { threshold: 0.2 })
+
+    for (const card of listaCards.current.children) observador.observe(card)
+    return () => observador.disconnect()
+  }, [])
+
   const cards = [
     {
       id: 1,
@@ -40,7 +79,7 @@ export const Cadastro = () => {
         <div>
           <div className='text-cds'>
             <h1>
-              <span className="titulo-desktop">Agora, já pra voce que ainda <span className='text-decoration'> nao e nosso Sócio</span></span>
+              <span className="titulo-desktop">Agora, pra voce que ainda <span className='text-decoration'> não e nosso Sócio</span></span>
               <span className="titulo-mobile">Ainda não é sócio?</span>
             </h1>
             <h3>Temos a Plataforma perfeita para voce, empreendedor ou para voce que quer apenas se organizar diaríamente</h3>
@@ -48,9 +87,9 @@ export const Cadastro = () => {
 
           <div>
             {/* Cards */}
-            <ol className='cards-cadastro' role='list'>
+            <ol ref={listaCards} className='cards-cadastro' role='list'>
               {cards.map((card) => (
-                <li key={card.id}>
+                <li key={card.id} onPointerUp={(event) => animarIlustracao(event.currentTarget)}>
                   <img src={card.imagem} alt="" width="128" height="128" loading="lazy" />
                   <h2>{card.titulo}</h2>
                   <p>{card.descricao}</p>
