@@ -70,7 +70,8 @@ export const Cadastro = () => {
 
       <div className='container-cadastro'>
         <div className='buttons-cadastro'>
-          <p>Já e Sócio? <a href="">Então Clique aqui</a></p>
+          <img src="/icones/cadeado.webp" className="cadeado-acesso" alt="" width="26" height="26" />
+          <p>Já é sócio? <a href="/">Entrar na minha conta</a></p>
           <a className="acesso-mobile" href="/">
             Entrar na minha conta
             <FiArrowRight aria-hidden="true" />

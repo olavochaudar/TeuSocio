@@ -1,0 +1,159 @@
+.login-social {
+  display: grid;
+  grid-template-columns: 1fr 1.17fr .9fr;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  align-self: center;
+}
+
+.login-social button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #d1e0db;
+  border-radius: 28px;
+  background: #fff;
+  min-height: 44px;
+  padding: 6px 4px;
+  color: #172a24;
+  font: 600 14px/1.25 system-ui, sans-serif;
+  box-shadow: 0 2px 7px rgb(0 55 35 / 9%);
+  cursor: pointer;
+}
+
+.login-social svg { width: 21px; height: 21px; }
+.login-social button:nth-child(2) svg { color: #0866ff; }
+.login-social button:last-of-type svg { color: #111; }
+.login-social button:hover { border-color: #009864; background: #f2fff9; }
+.login-social button:focus-visible, .editar-conta:focus-visible {
+  outline: 3px solid #13c68b;
+  outline-offset: 2px;
+}
+.login-social button:disabled, .form-cadastro button:disabled, .janela-login button:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .login-social button { transition: transform 180ms ease, box-shadow 180ms ease; }
+  .login-social button:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgb(0 55 35 / 16%); }
+  .login-social button:active { transform: scale(.97); }
+}
+
+.inicio-principal .container-buttons-inicio {
+  grid-template-columns: minmax(0, 390px);
+  justify-content: center;
+}
+
+@media (min-width: 768px) {
+  .inicio-principal .container-buttons-inicio { width: min(100%, 390px); }
+}
+
+@media (max-width: 559px) {
+  .inicio-principal .container-buttons-inicio { grid-template-columns: minmax(0, 356px); }
+}
+
+@media (max-width: 369px), (min-width: 560px) and (max-height: 540px) {
+  .login-social span { display: none; }
+  .login-social { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (min-width: 560px) and (max-height: 540px) {
+  .inicio-principal .container-buttons-inicio {
+    width: 100%;
+    grid-template-columns: minmax(158px, 192px) minmax(215px, 244px);
+  }
+}
+
+.erro-acesso {
+  grid-column: 1 / -1;
+  border-radius: 10px;
+  padding: 10px;
+  background: #fff1ef;
+  color: #90222c;
+  font: 500 14px/1.5 system-ui, sans-serif;
+}
+
+.editar-conta {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 1px solid #b7cdc6;
+  border-radius: 28px;
+  font: inherit;
+  font-weight: 700;
+  background: transparent;
+  color: #006247;
+  cursor: pointer;
+}
+
+.editar-conta:hover { background: #e8f8ef; }
+.form-cadastro .resumo-conta > div { padding-bottom: 10px; border-bottom: 1px solid #d9e8e1; }
+.form-cadastro .resumo-conta dd { line-height: 1.55; }
+.acoes-acesso {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.acoes-acesso .login-social { width: auto; grid-template-columns: repeat(3, 44px); gap: 6px; }
+.acoes-acesso .login-social span { display: none; }
+.acoes-acesso .acesso-conta { text-align: left; }
+.acoes-acesso a { display: block; }
+.acoes-acesso:has(.erro-acesso) { flex-wrap: wrap; }
+.acoes-acesso .login-social:has(.erro-acesso) { width: 100%; grid-template-columns: repeat(3, 1fr); }
+
+@media (max-width: 390px) {
+  .acoes-acesso { flex-direction: column; }
+  .acoes-acesso .acesso-conta { text-align: center; }
+  .acoes-acesso a { display: inline; }
+}
+
+.tela-sessao {
+  background: linear-gradient(145deg, #008655, #006148);
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 20px;
+  color: white;
+}
+
+.janela-login, .painel-sessao {
+  width: min(calc(100% - 32px), 400px);
+  margin: auto;
+  background: #fbfdfc;
+  border: 0;
+  border-radius: 22px;
+  box-shadow: 0 16px 60px rgb(0 38 30 / 30%);
+  color: #103c30;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.janela-login::backdrop { background: rgb(0 35 23 / 65%); }
+.janela-login form, .painel-sessao {
+  display: grid;
+  gap: 18px;
+  padding: 28px;
+}
+
+.painel-sessao { text-align: center; overflow-wrap: anywhere; }
+.painel-sessao img { margin-inline: auto; }
+.painel-sessao h1, .janela-login h2 { font-size: 23px; letter-spacing: -.04em; }
+.painel-sessao p { line-height: 1.55; font-size: 16px; }
+.painel-sessao a { text-decoration: none; }
+.janela-login label { display: grid; gap: 6px; font-size: 14px; font-weight: 700; }
+.janela-login input {
+  min-width: 0;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #b7cdc6;
+  border-radius: 12px;
+  outline-color: #00734d;
+  font-family: inherit;
+  font-size: 16px;
+}

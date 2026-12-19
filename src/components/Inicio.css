@@ -387,3 +387,15 @@
     margin-top: 4px;
   }
 }
+
+.icone-email-inicio {
+  height: 26px;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .icone-email-inicio { transition: transform 220ms ease; }
+  .button-inicio:is(:hover, :focus-visible, :active) .icone-email-inicio {
+    transform: translateY(-2px) rotate(-9deg);
+  }
+}

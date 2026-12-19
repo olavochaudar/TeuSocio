@@ -372,3 +372,25 @@ main:has(> .container-cadastro) {
   margin: 10px;
   background-color: #008255;
 }
+
+.cadeado-acesso {
+  flex: none;
+  height: 26px;
+  object-fit: contain;
+  margin-right: 8px;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .cadeado-acesso {
+    position: absolute;
+    left: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cadeado-acesso { transition: transform 200ms ease; }
+  .buttons-cadastro:is(:hover, :focus-within, :active) .cadeado-acesso {
+    transform: rotate(-8deg) scale(1.08);
+  }
+}

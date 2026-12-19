@@ -1,17 +1,7 @@
-import { useState } from 'react'
-import { FcGoogle } from 'react-icons/fc'
+import { useRef, useState } from 'react'
+import { entrarComEmail, avisoAuth } from '../auth'
+import { LoginSocial } from './LoginSocial'
 import './Inicio.css'
-
-function IconeEmail() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="1" y="4" width="22" height="16" rx="3.5" fill="#2463D8" />
-      <path d="M2 18.9 12 11l10 7.9a3.5 3.5 0 0 1-2.5 1.1h-15A3.5 3.5 0 0 1 2 18.9Z" fill="#398BFA" />
-      <path d="M1.5 5.7A3.5 3.5 0 0 1 4.5 4h15a3.5 3.5 0 0 1 3 1.7L12 13.4Z" fill="#58B4FF" />
-      <path d="m2.5 6.6 8.3 6.1a2 2 0 0 0 2.4 0l8.3-6.1" fill="none" stroke="white" strokeWidth="1.9" strokeLinecap="round" />
-    </svg>
-  )
-}
 
 const gif = '/imginicio-animado.gif'
 const webp = '/imginicio-animado.webp'
@@ -53,7 +43,26 @@ function Mascote() {
   )
 }
 
-export function Inicio({ login }) {
+export function Inicio({ aviso }) {
+  const janela = useRef(null)
+  const [erro, setErro] = useState('')
+  const [enviando, setEnviando] = useState(false)
+
+  async function entrar(event) {
+    event.preventDefault()
+    if (enviando) return
+    const { email, senha } = event.currentTarget.elements
+    setEnviando(true)
+    setErro('')
+    try {
+      await entrarComEmail(email.value.trim(), senha.value)
+    } catch (falha) {
+      setErro(avisoAuth(falha))
+    } finally {
+      setEnviando(false)
+    }
+  }
+
   return (
     <main className="container-inicio inicio-principal">
       <h1 className="logo-inicio">
@@ -63,20 +72,38 @@ export function Inicio({ login }) {
       <Mascote />
 
       <div className="container-buttons-inicio">
-        <button className="button-inicio" type="button" onClick={login}>
-          <FcGoogle aria-hidden="true" />
-          Entrar com Google
-        </button>
-        <button className="button-inicio" type="button" onClick={login}>
-          <IconeEmail />
+        <LoginSocial />
+        <button className="button-inicio" type="button" onClick={() => janela.current.showModal()}>
+          <img className="icone-email-inicio" src="/icones/envelope.webp" alt="" width="26" height="26" />
           Entrar com E-mail
         </button>
 
+        {aviso && <p className="erro-acesso" role="alert">{aviso}</p>}
         <p className="chamada-button">
           Vamos ser sócios?{' '}
           <a href='/cadastro'>Comece agora</a>
         </p>
       </div>
+      <dialog ref={janela} className="janela-login" aria-labelledby="titulo-login"
+        onClose={() => {
+          janela.current?.querySelector('form').reset()
+          setErro('')
+        }}>
+        <form method="post" onSubmit={entrar}>
+          <h2 id="titulo-login">Entrar com e-mail</h2>
+          <label>E-mail
+            <input name="email" type="email" autoComplete="username" required />
+          </label>
+          <label>Senha
+            <input name="senha" type="password" autoComplete="current-password" required />
+          </label>
+          {erro && <p className="erro-acesso" role="alert">{erro}</p>}
+          <button className="acao-conta" type="submit" disabled={enviando}>
+            {enviando ? 'Entrando…' : 'Entrar'}
+          </button>
+          <button className="editar-conta" type="button" onClick={() => janela.current.close()}>Voltar</button>
+        </form>
+      </dialog>
     </main>
   )
 }
