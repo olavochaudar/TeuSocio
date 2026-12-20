@@ -1,24 +1,27 @@
 .contianer-criation-acont {
   min-height: 100dvh;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
   padding: 16px clamp(12px, 2.5vw, 40px) 32px;
-  background: radial-gradient(ellipse at 78% 50%, #0bb388, transparent 52%),
-    linear-gradient(145deg, #008655, #006148 80%);
+  background: radial-gradient(ellipse at 78% 50%, #009975, transparent 56%),
+    linear-gradient(145deg, #007754, #003d34 82%);
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   color: #103c30;
 }
 
 .contianer-criation-acont .logo {
   display: grid;
-  gap: clamp(16px, 3vh, 36px);
+  gap: clamp(14px, 2.4vh, 28px);
   grid-template-columns: minmax(0, 1fr);
 }
 
-.logo > picture {
+.logo-cadastro {
   justify-self: center;
-  width: min(70vw, 300px);
+  width: min(56vw, 230px);
 }
 
-.logo > picture img {
+.logo-cadastro img {
   display: block;
 }
 
@@ -95,7 +98,7 @@
 
 .form-cadastro input {
   width: 100%;
-  min-height: 56px;
+  min-height: 48px;
   padding: 12px 12px 12px 46px;
   border: 1px solid #b7cdc6;
   border-radius: 12px;
@@ -234,27 +237,34 @@
     gap: clamp(8px, 8vh - 50px, 32px);
   }
 
-  .logo > picture { width: clamp(210px, 28vh, 250px); }
+  .logo-cadastro { width: clamp(210px, 28vh, 250px); }
 
   .conteudo-conta {
-    width: min(100%, 1060px);
+    width: min(100%, 1100px);
     margin-inline: auto;
-    grid-template-columns: minmax(0, 414px) minmax(0, 440px);
+    grid-template-columns: minmax(0, 560px) minmax(0, 440px);
+    gap: 24px;
     justify-content: space-between;
   }
 
   .form-cadastro {
-    padding: clamp(16px, 4vh - 13px, 24px) 24px;
+    padding: clamp(20px, 3vh, 32px);
+    border-radius: 26px;
     gap: clamp(10px, 4vh - 19px, 16px);
   }
 
-  .cabecalho-conta img { width: 46px; }
+  .campos-conta:not([hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .campos-conta .acao-conta { grid-column: 1 / -1; }
+  .cabecalho-conta img { width: 50px; }
   .title-form { font-size: 24px; }
   .cabecalho-conta p { margin-top: 2px; }
   .cabecalho-conta p, .acesso-conta { font-size: 13px; }
 
   .campos-conta:not([hidden]), .resumo-conta {
-    gap: clamp(8px, 5vh - 28px, 14px);
+    gap: 16px;
   }
 
   .campo-conta label, .resumo-conta dt {
@@ -266,8 +276,8 @@
     min-height: clamp(44px, 6vh, 48px);
     padding-block: 8px;
     padding-left: 40px;
-    font-size: 15px;
-    border-radius: 10px;
+    font-size: 14px;
+    border-radius: 12px;
   }
 
   .entrada-conta > svg { left: 13px; width: 18px; }
@@ -276,10 +286,144 @@
   .arte-conta { width: min(100%, 50vh, 410px); }
 }
 
+.apresentacao-conta { display: none; }
+
 @media (max-width: 767px) {
-  .conteudo-conta { grid-template-columns: minmax(0, 460px); }
-  .arte-conta { width: min(78vw, 270px); margin-top: 28px; }
-  .contianer-criation-acont { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .contianer-criation-acont {
+    --recuo: clamp(18px, 6vw, 32px);
+    padding: 0;
+    align-items: stretch;
+    background: radial-gradient(ellipse 70% 280px at 87% 100px, #008c61, transparent),
+      linear-gradient(118deg, #003b31, #006849);
+  }
+
+  .contianer-criation-acont .logo {
+    grid-template-rows: auto 1fr;
+    gap: 0;
+    padding-top: max(16px, env(safe-area-inset-top));
+  }
+
+  .logo-cadastro {
+    width: clamp(132px, 39vw, 168px);
+    margin-left: max(var(--recuo), 50% - 230px);
+    justify-self: start;
+  }
+
+  .conteudo-conta {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: stretch;
+  }
+
+  .apresentacao-conta, .conteudo-conta .arte-conta {
+    grid-area: 1 / 1;
+    align-self: center;
+  }
+
+  .apresentacao-conta {
+    display: block;
+    width: min(53%, 265px);
+    margin-left: max(var(--recuo), 50% - 230px);
+    padding: 18px 0 26px;
+    color: white;
+  }
+
+  .apresentacao-conta strong {
+    display: block;
+    font-size: clamp(23px, 6.6vw, 32px);
+    line-height: 1.14;
+    letter-spacing: -.045em;
+    font-weight: 800;
+    text-wrap: balance;
+  }
+
+  .apresentacao-conta p {
+    margin-top: 10px;
+    color: #daf7ed;
+    font-size: clamp(13px, 3.55vw, 15px);
+    font-weight: 500;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .conteudo-conta .arte-conta {
+    justify-self: end;
+    width: min(38%, 164px);
+    margin: -32px max(2%, 50% - 240px) 16px 0;
+  }
+
+  .form-cadastro {
+    grid-area: 2 / 1;
+    z-index: 1;
+    align-content: start;
+    justify-content: center;
+    grid-template-columns: minmax(0, 460px);
+    padding: 24px var(--recuo) calc(24px + env(safe-area-inset-bottom));
+    gap: 18px;
+    border-radius: 30px 30px 0 0;
+    background: #fff;
+    box-shadow: 0 -6px 24px rgb(0 33 20 / 10%);
+  }
+
+  :root:has(#nl-badge-frame, #nl-hud-frame) .form-cadastro {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .etapa-conta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #006247;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .etapa-conta span { margin-right: 6px; }
+  .etapa-conta i { height: 5px; flex: 1; background: #e1eee8; border-radius: 8px; }
+  .etapa-conta .completa { background: #008859; }
+  .cabecalho-conta { flex-direction: row-reverse; justify-content: space-between; }
+  .cabecalho-conta img { width: 46px; }
+  .title-form { font-size: clamp(22px, 6vw, 26px); font-weight: 800; }
+  .cabecalho-conta p { text-wrap: pretty; }
+  .form-cadastro .tipo-conta {
+    background: #edf8f2;
+    border: none;
+    border-radius: 14px;
+    padding: 4px 6px 4px 14px;
+  }
+  .campos-conta:not([hidden]) { gap: 16px; }
+  .campo-conta label { margin-bottom: 7px; }
+  .form-cadastro input {
+    min-height: 50px;
+    border-color: #c9dbd4;
+    border-radius: 14px;
+    background: #fbfdfc;
+  }
+  .form-cadastro input:focus { background: white; }
+  .form-cadastro .acao-conta { min-height: 52px; margin-top: 4px; }
+  .acoes-acesso {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .acoes-acesso .acesso-conta { text-align: center; }
+  .acoes-acesso a { display: inline; }
+  .acoes-acesso .login-social { gap: 14px; }
+  .voltar-conta {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: transparent;
+    border: 0;
+    font: inherit;
+    color: #006247;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .conteudo-conta.etapa-interna { grid-template-rows: 1fr; margin-top: 18px; }
+  .etapa-interna .arte-conta, .etapa-interna .apresentacao-conta { display: none; }
+  .etapa-interna .form-cadastro { grid-row: 1; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

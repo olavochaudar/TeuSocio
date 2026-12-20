@@ -1,0 +1,42 @@
+.tipo-conta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border-block: 1px solid #deeae4;
+  padding-block: 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.opcao-conta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: #006247;
+}
+
+.opcao-conta select {
+  appearance: none;
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  padding: 0 28px 0 32px;
+  min-height: 44px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.opcao-conta select:hover { background: #eaf6f0; }
+.opcao-conta select:focus-visible { outline: 2px solid currentColor; }
+.opcao-conta svg { position: absolute; left: 8px; font-size: 17px; pointer-events: none; }
+.opcao-conta svg:last-child { left: auto; right: 6px; }
+
+@media (max-width: 359px) {
+  .tipo-conta { font-size: 13px; }
+  .opcao-conta select { padding-left: 6px; }
+  .opcao-conta svg:first-child { display: none; }
+}

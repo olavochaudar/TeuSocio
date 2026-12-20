@@ -10,7 +10,7 @@ const provedores = [
   { id: 'apple', nome: 'Apple', Icone: FaApple },
 ]
 
-export function LoginSocial() {
+export function LoginSocial({ expandido = false }) {
   const [pendente, setPendente] = useState('')
   const [erro, setErro] = useState('')
 
@@ -33,7 +33,7 @@ export function LoginSocial() {
         <button key={id} type="button" aria-label={'Entrar com ' + nome}
           title={'Entrar com ' + nome} disabled={!!pendente} onClick={() => entrar(id)}>
           <Icone aria-hidden="true" />
-          <span>{pendente === id ? 'Abrindo…' : nome}</span>
+          <span>{pendente === id ? 'Abrindo…' : expandido ? 'Continuar com ' + nome : nome}</span>
         </button>
       ))}
       {erro && <p className="erro-acesso" role="alert">{erro}</p>}

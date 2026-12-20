@@ -1,10 +1,12 @@
-import { useRef, useState } from 'react'
-import { FiArrowRight, FiAtSign, FiEdit2, FiEye, FiEyeOff, FiKey, FiLock, FiMail, FiPhone, FiUser } from 'react-icons/fi'
+import { useRef, useState, useSyncExternalStore } from 'react'
+import { FiArrowLeft, FiArrowRight, FiBriefcase, FiHash, FiAtSign, FiEdit2, FiEye, FiEyeOff, FiKey, FiLock, FiMail, FiPhone, FiUser } from 'react-icons/fi'
 import { avisoAuth, cadastrar } from '../auth'
+import { ArteConta } from './ArteConta'
+import { TipoConta } from './TipoConta'
 import { LoginSocial } from './LoginSocial'
 import './CriaçãoConta.css'
 
-const campos = [
+const camposPessoais = [
   { nome: 'nome', titulo: 'Nome completo', exemplo: 'Seu nome e sobrenome', tipo: 'text', completar: 'name', Icone: FiUser },
   { nome: 'celular', titulo: 'Celular com DDD', exemplo: '(11) 91234-5678', tipo: 'tel', completar: 'tel', Icone: FiPhone },
   { nome: 'email', titulo: 'E-mail', exemplo: 'voce@exemplo.com', tipo: 'email', completar: 'email', Icone: FiMail },
@@ -13,15 +15,40 @@ const campos = [
   { nome: 'confirmarSenha', titulo: 'Confirme sua senha', exemplo: 'Repita a senha', tipo: 'password', completar: 'new-password', Icone: FiKey },
 ]
 
-const camposResumo = campos.filter(({ nome }) => ['nome', 'celular', 'email'].includes(nome))
+const camposEmpresa = [
+  { nome: 'empresa', titulo: 'Nome da empresa', exemplo: 'Razão social', tipo: 'text', completar: 'organization', Icone: FiBriefcase },
+  { nome: 'cnpj', titulo: 'CNPJ', exemplo: '00.000.000/0000-00', tipo: 'text', completar: 'off', Icone: FiHash },
+  ...camposPessoais,
+]
 
-function validar(form) {
-  const { nome, celular, email, confirmacao, senha, confirmarSenha } = form.elements
+const telaPequena = window.matchMedia('(max-width: 767px)')
+const lerTela = () => telaPequena.matches
+function observarTela(atualizar) {
+  telaPequena.addEventListener('change', atualizar)
+  return () => telaPequena.removeEventListener('change', atualizar)
+}
+
+const camposAcesso = ['email', 'confirmacao', 'senha', 'confirmarSenha']
+
+function orientarCadastro(etapa, pj, mobile) {
+  if (etapa === 3) return 'Confira seu e-mail e celular antes de confirmar.'
+  if (etapa === 2) return 'Use um e-mail que você acessa e escolha uma senha exclusiva para o Teu Sócio.'
+  if (pj) return 'Informe os dados da empresa e do responsável.'
+  return mobile ? 'Comece com seu nome e celular.' : 'Use seus dados pessoais para começar.'
+}
+
+function validar(form, apenasDados = false) {
+  const { nome, celular, email, confirmacao, senha, confirmarSenha, empresa, cnpj } = form.elements
   const erros = {}
+  if (empresa && !empresa.value.trim()) erros.empresa = 'Informe o nome da empresa.'
+  if (cnpj && !/^[a-z0-9]{12}\d{2}$/i.test(cnpj.value.replace(/[./\s-]/g, ''))) {
+    erros.cnpj = 'Use os 14 caracteres do CNPJ, com ou sem pontuação.'
+  }
   if (!nome.value.trim()) erros.nome = 'Informe seu nome.'
   if (!/^(?:\+?55)?[1-9]\d9\d{8}$/.test(celular.value.replace(/[\s().-]/g, ''))) {
     erros.celular = 'Informe o DDD e os 9 dígitos do celular.'
   }
+  if (apenasDados) return erros
   if (!email.validity.valid || !email.value.split('@')[1]?.includes('.')) {
     erros.email = 'Informe um e-mail como voce@exemplo.com.'
   }
@@ -37,7 +64,11 @@ function validar(form) {
   return erros
 }
 
-export const CriaçãoConta = () => {
+export const CriaçãoConta = ({ pj: pjInicial = false }) => {
+  const [pj, setPj] = useState(pjInicial)
+  const campos = pj ? camposEmpresa : camposPessoais
+  const camposResumo = campos.filter(({ nome }) => ['empresa', 'cnpj', 'nome', 'celular', 'email'].includes(nome))
+  const login = pj ? '/login-pj' : '/login'
   const [erros, setErros] = useState({})
   const [revisao, setRevisao] = useState(null)
   const [visiveis, setVisiveis] = useState({})
@@ -45,6 +76,31 @@ export const CriaçãoConta = () => {
   const [falha, setFalha] = useState('')
   const [verificarEmail, setVerificarEmail] = useState(false)
   const titulo = useRef(null)
+  const mobile = useSyncExternalStore(observarTela, lerTela)
+  const [acesso, setAcesso] = useState(false)
+  const etapa = revisao ? 3 : mobile && acesso ? 2 : 1
+  const apenasDados = mobile && etapa === 1
+
+  function mostrarCampo(nome) {
+    if (!mobile) return true
+    return camposAcesso.includes(nome) ? etapa === 2 : etapa === 1
+  }
+
+  function irParaAcesso(abrir) {
+    setAcesso(abrir)
+    setVisiveis({})
+    setErros({})
+    requestAnimationFrame(() => {
+      titulo.current?.focus({ preventScroll: true })
+      window.scrollTo(0, 0)
+    })
+  }
+
+  function mudarTipo(empresa) {
+    setPj(empresa)
+    setErros({})
+    window.history.replaceState(null, '', empresa ? '/criar-conta-pj' : '/criar-conta')
+  }
 
   async function confirmar(event) {
     event.preventDefault()
@@ -70,16 +126,22 @@ export const CriaçãoConta = () => {
   function revisar(event) {
     event.preventDefault()
     const form = event.currentTarget
-    const pendencias = validar(form)
+    const pendencias = validar(form, apenasDados)
     setErros(pendencias)
     const primeiro = Object.keys(pendencias)[0]
     if (primeiro) {
-      form.elements[primeiro].focus()
+      if (mobile && !camposAcesso.includes(primeiro)) setAcesso(false)
+      requestAnimationFrame(() => form.elements[primeiro].focus())
+      return
+    }
+    if (apenasDados) {
+      irParaAcesso(true)
       return
     }
     setVisiveis({})
     setRevisao(Object.fromEntries(camposResumo.map(({ nome }) => [nome, form.elements[nome].value])))
     titulo.current.focus()
+    if (mobile) window.scrollTo(0, 0)
   }
 
   function conferirCampo(event) {
@@ -111,7 +173,7 @@ export const CriaçãoConta = () => {
           <img src="/icones/envelope.webp" alt="" width="68" height="68" />
           <h1>Confira seu e-mail</h1>
           <p>Procure a mensagem de confirmação em <strong>{revisao.email}</strong> e abra o link neste navegador.</p>
-          <a className="acao-conta" href="/">Voltar para entrar</a>
+          <a className="acao-conta" href={login}>Voltar para entrar</a>
         </section>
       </main>
     )
@@ -120,26 +182,37 @@ export const CriaçãoConta = () => {
   return (
     <main className="contianer-criation-acont">
       <div className="logo">
-        <picture>
+        <a className="logo-cadastro" href="/" aria-label="Voltar ao início">
           <img src="/logoteusocio.png" alt="Teu Sócio" width="3256" height="920" />
-        </picture>
+        </a>
 
-        <div className="conteudo-conta">
+        <div className={mobile && etapa > 1 ? 'conteudo-conta etapa-interna' : 'conteudo-conta'}>
+          <div className="apresentacao-conta">
+            <strong>{pj ? 'Quanto sobrou das vendas?' : 'Pra onde vai seu dinheiro?'}</strong>
+            <p>{pj ? 'Compare vendas e custos para ver o lucro do mês.' : 'Veja o que entra, o que sai e quanto sobra no mês.'}</p>
+          </div>
           <form className="form-cadastro" method="post" noValidate onSubmit={revisao ? confirmar : revisar} aria-labelledby="titulo-conta">
+            {mobile && (
+              <div className="etapa-conta" aria-live="polite">
+                <span>Etapa {etapa} de 3</span>
+                {[1, 2, 3].map(n => <i key={n} className={n <= etapa ? 'completa' : ''} aria-hidden="true" />)}
+              </div>
+            )}
             <header className="cabecalho-conta">
               <img src="/icones/cracha.webp" alt="" width="60" height="60" />
               <div>
                 <h1 className="title-form" id="titulo-conta" ref={titulo} tabIndex={-1}>
-                  {revisao ? 'Confira seus dados' : 'Crie sua conta'}
+                  {revisao ? 'Confira seus dados' : etapa === 2 ? 'Seu acesso' : 'Crie sua conta'}
                 </h1>
-                <p>{revisao ? 'Confira as informações antes de confirmar.' : 'Preencha todos os campos para continuar.'}</p>
+                <p>{orientarCadastro(etapa, pj, mobile)}</p>
               </div>
             </header>
 
+            {etapa === 1 && <TipoConta pj={pj} onChange={mudarTipo} />}
             <div className="campos-conta" hidden={!!revisao}>
               {campos.map(({ nome, titulo, exemplo, tipo, completar, Icone }) => (
-                <div className="campo-conta" key={nome}>
-                  <label htmlFor={nome}>{titulo}</label>
+                <div className="campo-conta" key={nome} hidden={!mostrarCampo(nome)}>
+                  <label htmlFor={nome}>{pj && nome === 'nome' ? 'Nome do responsável' : titulo}</label>
                   <div className="entrada-conta">
                     <Icone aria-hidden="true" />
                     <input
@@ -167,45 +240,47 @@ export const CriaçãoConta = () => {
                 </div>
               ))}
               <button className="acao-conta" type="submit">
-                Revisar dados <FiArrowRight aria-hidden="true" />
+                {apenasDados ? 'Continuar' : 'Revisar dados'} <FiArrowRight aria-hidden="true" />
               </button>
+              {etapa === 2 && (
+                <button type="button" className="voltar-conta" onClick={() => irParaAcesso(false)}>
+                  <FiArrowLeft aria-hidden="true" /> Voltar aos dados
+                </button>
+              )}
             </div>
 
             {revisao && (
               <>
                 <dl className="resumo-conta">
+                  <div><dt>Tipo de conta</dt><dd>{pj ? 'Empresa (PJ)' : 'Pessoa física (PF)'}</dd></div>
                   {camposResumo.map(({ nome, titulo }) => (
                     <div key={nome}>
-                      <dt>{titulo}</dt>
+                      <dt>{pj && nome === 'nome' ? 'Nome do responsável' : titulo}</dt>
                       <dd>{revisao[nome]}</dd>
                     </div>
                   ))}
                 </dl>
                 {falha && <p className="erro-acesso" role="alert">{falha}</p>}
                 <button type="submit" className="acao-conta" disabled={enviando}>
-                  {enviando ? 'Confirmando…' : 'Confirmar conta'} <FiArrowRight aria-hidden="true" />
+                  {enviando ? 'Confirmando…' : pj ? 'Confirmar conta PJ' : 'Confirmar conta'} <FiArrowRight aria-hidden="true" />
                 </button>
                 <button type="button" className="editar-conta" disabled={enviando} onClick={() => {
                   setFalha('')
                   setRevisao(null)
-                  titulo.current.focus()
+                  if (mobile) irParaAcesso(false)
+                  else titulo.current.focus()
                 }}>
                   Editar dados <FiEdit2 aria-hidden="true" />
                 </button>
               </>
             )}
             <div className="acoes-acesso">
-              <p className="acesso-conta">Já é sócio? <a href="/">Entrar na minha conta</a></p>
-              {!revisao && <LoginSocial />}
+              <p className="acesso-conta">Já é sócio? <a href={login}>{pj ? 'Entrar na conta PJ' : 'Entrar na minha conta'}</a></p>
+              {!pj && etapa === 1 && <LoginSocial />}
             </div>
           </form>
 
-          <div className="arte-conta" aria-hidden="true">
-            <img className="celular-conta" src="/teusocioimagemcelular.png" alt="" loading="lazy" />
-            <img className="icone-conta moedas" src="/icones/moedas.webp" alt="" loading="lazy" />
-            <img className="icone-conta envelope" src="/icones/envelope.webp" alt="" loading="lazy" />
-            <img className="icone-conta cadeado" src="/icones/cadeado.webp" alt="" loading="lazy" />
-          </div>
+          <ArteConta />
         </div>
       </div>
     </main>

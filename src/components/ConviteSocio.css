@@ -248,3 +248,17 @@
     opacity: 1;
   }
 }
+
+.convite-empresa {
+  display: grid;
+  place-items: center;
+  width: min(100%, 320px);
+  min-height: 44px;
+  margin-top: 6px;
+  color: #006247;
+  font-size: 14px;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
+.convite-empresa:hover { color: #008655; }

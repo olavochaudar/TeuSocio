@@ -28,9 +28,10 @@ export function ConviteSocio() {
           quanto lucrou no negócio e quanto pode guardar por mês.
         </p>
         <a className="button-convite-animado" href="/criar-conta">
-          <span>Criar minha conta</span>
+          <span>Criar conta pessoal</span>
           <FiArrowRight aria-hidden="true" />
         </a>
+        <a className="convite-empresa" href="/criar-conta-pj">Criar conta para minha empresa</a>
       </figcaption>
     </figure>
   )

@@ -31,7 +31,7 @@
   outline: 3px solid #13c68b;
   outline-offset: 2px;
 }
-.login-social button:disabled, .form-cadastro button:disabled, .janela-login button:disabled {
+.login-social button:disabled, .form-cadastro button:disabled {
   cursor: wait;
   opacity: .7;
 }
@@ -42,29 +42,9 @@
   .login-social button:active { transform: scale(.97); }
 }
 
-.inicio-principal .container-buttons-inicio {
-  grid-template-columns: minmax(0, 390px);
-  justify-content: center;
-}
-
-@media (min-width: 768px) {
-  .inicio-principal .container-buttons-inicio { width: min(100%, 390px); }
-}
-
-@media (max-width: 559px) {
-  .inicio-principal .container-buttons-inicio { grid-template-columns: minmax(0, 356px); }
-}
-
 @media (max-width: 369px), (min-width: 560px) and (max-height: 540px) {
   .login-social span { display: none; }
   .login-social { grid-template-columns: repeat(3, 1fr); }
-}
-
-@media (min-width: 560px) and (max-height: 540px) {
-  .inicio-principal .container-buttons-inicio {
-    width: 100%;
-    grid-template-columns: minmax(158px, 192px) minmax(215px, 244px);
-  }
 }
 
 .erro-acesso {
@@ -123,7 +103,7 @@
   color: white;
 }
 
-.janela-login, .painel-sessao {
+.painel-sessao {
   width: min(calc(100% - 32px), 400px);
   margin: auto;
   background: #fbfdfc;
@@ -134,8 +114,7 @@
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
-.janela-login::backdrop { background: rgb(0 35 23 / 65%); }
-.janela-login form, .painel-sessao {
+.painel-sessao {
   display: grid;
   gap: 18px;
   padding: 28px;
@@ -143,17 +122,6 @@
 
 .painel-sessao { text-align: center; overflow-wrap: anywhere; }
 .painel-sessao img { margin-inline: auto; }
-.painel-sessao h1, .janela-login h2 { font-size: 23px; letter-spacing: -.04em; }
+.painel-sessao h1 { font-size: 23px; letter-spacing: -.04em; }
 .painel-sessao p { line-height: 1.55; font-size: 16px; }
 .painel-sessao a { text-decoration: none; }
-.janela-login label { display: grid; gap: 6px; font-size: 14px; font-weight: 700; }
-.janela-login input {
-  min-width: 0;
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #b7cdc6;
-  border-radius: 12px;
-  outline-color: #00734d;
-  font-family: inherit;
-  font-size: 16px;
-}

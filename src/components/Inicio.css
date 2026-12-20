@@ -1,401 +1,203 @@
-.container-inicio {
-  background-color: #009b60;
+.inicio-principal {
+  --fundo: #003d34;
+  --altura: 46px;
+  --intervalo: 9px;
   min-height: 100vh;
   min-height: 100dvh;
-  padding: 24px 16px;
   display: grid;
-  /* As duas faixas iguais mantêm o mascote no centro da tela. */
-  grid-template-rows: 1fr auto 1fr;
-  justify-items: center;
-  gap: clamp(24px, 5dvh, 56px);
+  grid-template-rows: minmax(210px, 1fr) auto;
+  background: var(--fundo);
+  color: white;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
-.inicio-principal {
+.foto-inicio {
   position: relative;
-  isolation: isolate;
-  overflow: clip;
-  background:
-    radial-gradient(ellipse 64% 52% at 0% 0%, #0bb981, transparent 78%),
-    radial-gradient(ellipse 72% 40% at 0% 43%, #0bb981, transparent 80%),
-    radial-gradient(ellipse 75% 42% at 100% 56%, #00ad80, transparent 85%),
-    linear-gradient(180deg, #007753, #00865c 30%, #00885b 48%, #003c32);
+  margin-bottom: -48px;
 }
 
-/* Cada curva ocupa até 44% do fundo. Os 12% centrais ficam livres. */
-.inicio-principal::before,
-.inicio-principal::after {
-  content: "";
+.foto-inicio img, .foto-inicio::after {
   position: absolute;
-  left: 0;
+  inset: 0;
   width: 100%;
-  height: 44%;
-  pointer-events: none;
-  z-index: -1;
+  height: 100%;
+  object-fit: cover;
+  object-position: 54% 24%;
 }
 
-.inicio-principal::before {
-  top: 0;
-  transform-origin: top;
-  background: radial-gradient(ellipse 99% 97% at -3% -1%,
-    transparent 75%, rgb(138 255 209 / 14%) 99.6%,
-    rgb(190 255 226 / 34%) 100%, transparent calc(100% + 1px));
-}
-
-.inicio-principal::after {
-  bottom: 0;
-  transform-origin: bottom;
-  background: radial-gradient(ellipse 99% 97% at 103% 101%,
-    rgb(0 57 48 / 32%) 20%, transparent 78%, rgb(112 255 196 / 14%) 99.6%,
-    rgb(190 255 226 / 34%) 100%, transparent calc(100% + 1px));
-}
-
-.inicio-principal .container-img-inicio {
-  position: relative;
-}
-
-/* A luz acompanha o centro do mascote em qualquer altura de tela. */
-.inicio-principal .container-img-inicio::before {
+.foto-inicio::after {
   content: "";
-  position: absolute;
-  inset: -40%;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(closest-side, rgb(110 255 198 / 35%), transparent);
+  background: linear-gradient(transparent 56%, var(--fundo) 100%);
 }
 
-.inicio-principal .img-teu-socio {
-  filter: drop-shadow(0 12px 14px rgb(0 47 35 / 28%));
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .inicio-principal::before,
-  .inicio-principal::after {
-    animation: ondas-inicio 9s ease-in-out infinite alternate;
-  }
-
-  .inicio-principal::after {
-    animation-direction: alternate-reverse;
-  }
-}
-
-@keyframes ondas-inicio {
-  from { transform: scaleY(0.91); }
-  to { transform: scaleY(1); }
+.acesso-inicio {
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  width: min(100% - 36px, 380px);
+  padding-bottom: calc(clamp(24px, 5dvh, 54px) + env(safe-area-inset-bottom));
+  display: grid;
+  gap: var(--intervalo);
 }
 
 .logo-inicio {
-  align-self: start;
-  width: min(100%, clamp(264px, 38vw, 352px));
+  width: min(54%, 200px);
+  margin: 0 auto var(--intervalo);
 }
 
-.logo-inicio img {
-  display: block;
+.logo-inicio img { display: block; width: 100%; }
+.acesso-inicio .login-social { grid-template-columns: 1fr; gap: var(--intervalo); }
+.acesso-inicio .login-social span { display: inline; }
+
+.acesso-inicio .botao-acesso, .acesso-inicio .login-social button {
   width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  min-height: var(--altura);
+  border: 1px solid transparent;
+  border-radius: 16px;
+  font: 700 15px/1.35 'Plus Jakarta Sans', system-ui, sans-serif;
+  background: white;
+  color: #102e26;
+  cursor: pointer;
+  text-decoration: none;
 }
 
-.container-img-inicio {
-  width: min(100%, clamp(168px, 36dvh, 250px));
+.acesso-inicio .botao-acesso {
+  border-color: rgb(255 255 255 / 28%);
+  background: linear-gradient(115deg, rgb(255 255 255 / 13%), rgb(255 255 255 / 6%));
+  color: white;
 }
 
-.img-teu-socio {
-  display: block;
-  width: 100%;
-  user-select: none;
-  pointer-events: none;
-}
-
-.container-buttons-inicio {
-  align-self: start;
-  display: grid;
-  width: min(100%, 320px);
-  gap: 14px;
-}
-
-.button-inicio {
+.botao-acesso svg { width: 19px; height: 19px; flex: none; }
+.ou-email {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 54px;
-  padding: 12px 18px;
-  border: 0;
-  border-radius: 30px;
-  --cor-hover: #d6ffeb;
-  --cor-pressionado: #aceacc;
-  --luz: rgb(255 255 255 / 90%);
-  isolation: isolate;
-  position: relative;
-  overflow: hidden;
-  background-color: white;
-  background-image: linear-gradient(115deg, transparent 40%, rgb(0 166 105 / 12%));
-  box-shadow: 0 5px 13px rgb(0 36 26 / 24%), inset 0 1px 0 rgb(255 255 255 / 45%);
-  color: #073d32;
-  font: inherit;
+  gap: 16px;
+  margin-block: 13px 5px;
+  color: #c1ddd5;
+  font-size: 13px;
   font-weight: 500;
-  cursor: pointer;
-  transition:
-    background-color 180ms ease,
-    box-shadow 180ms ease,
-    transform 220ms ease-out;
 }
 
-.button-inicio::before {
+.ou-email::before, .ou-email::after {
   content: "";
-  z-index: -1;
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(115deg, transparent 30%, var(--luz), transparent 70%);
-  transform: translateX(-100%);
-  pointer-events: none;
+  flex: 1;
+  height: 1px;
+  background: rgb(220 255 241 / 22%);
 }
 
-.button-inicio svg {
-  width: 22px;
-  height: 22px;
-  flex-shrink: 0;
+.acesso-tipo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(76px, 23%) max-content;
+  align-items: center;
+  column-gap: clamp(18px, 5vw, 24px);
+  min-height: 54px;
+  font-size: 14px;
+  line-height: 1.4;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .button-inicio:hover {
-    background-color: var(--cor-hover);
-    box-shadow: 0 9px 20px rgb(0 46 32 / 28%), 0 0 0 3px rgb(99 248 184 / 32%);
-    transform: translateY(-3px);
-  }
+.acesso-tipo span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .button-inicio:hover::before {
-    transform: translateX(100%);
-    transition: transform 600ms ease-out;
-  }
+.acesso-tipo svg {
+  flex: none;
+  font-size: 19px;
+  color: #a2eed1;
 }
 
-.button-inicio:focus-visible {
-  outline: 3px solid white;
-  outline-offset: 4px;
+.acesso-inicio .acesso-tipo a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: #b6f7df;
+  text-decoration: none;
 }
 
-.button-inicio:active {
-  background-color: var(--cor-pressionado);
-  box-shadow: 0 1px 3px rgb(0 46 32 / 15%);
-  transform: scale(0.96);
-  transition-duration: 0s;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .button-inicio,
-  .button-inicio:hover,
-  .button-inicio:active {
-    transition: none;
-    transform: none;
-  }
-}
-
-.chamada-button {
-  grid-column: 1 / -1;
-  margin-top: 8px;
-  text-align: center;
+.acesso-inicio .acesso-tipo a:first-of-type {
+  background: rgb(195 255 230 / 12%);
+  border-radius: 14px;
   color: white;
+}
+
+.acesso-tipo a:first-of-type:is(:hover, :active) { background: rgb(195 255 230 / 22%); }
+.acesso-tipo a:last-of-type:is(:hover, :active) { text-decoration: underline; }
+
+.acesso-inicio .chamada-button {
+  margin-top: 12px;
+  color: #c1ddd5;
   font-size: 14px;
   line-height: 1.5;
+  font-weight: 500;
+  text-align: center;
 }
 
 .chamada-button a {
-  position: relative;
-  --cor-destaque: #c4ffe3;
-  display: inline-block;
-  color: inherit;
-  font-weight: 700;
-  white-space: nowrap;
-  text-decoration: none;
-  background: linear-gradient(currentColor, currentColor) left bottom / 0 2px no-repeat;
-  box-shadow: inset 0 -1px rgb(255 255 255 / 55%);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: 4px;
 }
 
-/* Amplia a área de toque sem deslocar a linha de texto. */
-.chamada-button a::after {
-  content: "";
-  position: absolute;
-  inset: -12px -4px;
+.acesso-inicio a { color: white; font-weight: 800; text-underline-offset: 3px; }
+.acesso-inicio :is(a, button, input):focus-visible { outline: 3px solid #52e6b0; outline-offset: 3px; }
+
+@media (hover: hover) {
+  .acesso-inicio .botao-acesso:hover { background-color: rgb(255 255 255 / 12%); }
+  .acesso-inicio .login-social button:hover { background: #e0fff1; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .chamada-button a {
-    transition: color 180ms ease, background-size 240ms ease-out;
-  }
+  .acesso-inicio .botao-acesso { transition: transform 180ms ease, background-color 180ms ease; }
+  .acesso-inicio .botao-acesso:active { transform: scale(.97); }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .chamada-button a:hover {
-    color: var(--cor-destaque);
-    background-size: 100% 2px;
+@media (max-width: 369px) {
+  .acesso-inicio { width: calc(100% - 24px); }
+  .acesso-tipo {
+    grid-template-columns: minmax(0, 1fr) 66px max-content;
+    column-gap: 14px;
+    font-size: 13px;
   }
+  .acesso-tipo span { gap: 7px; }
+  .acesso-inicio .chamada-button { font-size: 13px; }
 }
 
-.chamada-button a:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
-  border-radius: 2px;
-}
-
-/* Em telas mais largas, os botões dividem a mesma linha. */
-@media (min-width: 560px) {
-  .container-buttons-inicio {
-    width: min(100%, 528px);
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-/* Celular: a área de login ocupa toda a largura até a base da tela. */
-@media (max-width: 767px) {
-  .container-inicio {
-    padding: max(24px, env(safe-area-inset-top)) 0 0;
-    grid-template-rows: auto 1fr auto;
-    --espaco-vertical: clamp(16px, 3dvh, 32px);
-    gap: var(--espaco-vertical);
-  }
-
-  /* Sem espaço entre as linhas, a curva chega até o painel de login. */
+@media (min-width: 960px), (min-width: 620px) and (max-height: 540px) {
   .inicio-principal {
-    row-gap: 0;
+    --altura: 50px;
+    --intervalo: 11px;
+    grid-template-columns: 50.5% 49.5%;
+    grid-template-rows: auto;
   }
 
-  .inicio-principal .container-img-inicio {
-    margin-block: var(--espaco-vertical);
-  }
-
-  .inicio-principal::before,
-  .inicio-principal::after {
-    grid-row: auto / 3;
-  }
-
-  .logo-inicio {
-    max-width: calc(100% - 32px);
-  }
-
-  .container-img-inicio {
-    align-self: center;
-  }
-
-  .container-buttons-inicio {
-    width: 100%;
-    min-height: clamp(176px, 24dvh, 216px);
-    padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
-    /* border-top: 5px solid #87e4bc; */
-    box-shadow: black 0 0 10px 0;
-    background-color: #f8fcfa;
-    grid-template-columns: minmax(0, 264px);
-    place-content: center;
-    gap: 12px;
-  }
-
-  .inicio-principal .container-buttons-inicio {
-    box-shadow: 0 -5px 18px rgb(0 46 32 / 12%);
-  }
-
-  .button-inicio {
-    --cor-hover: #005d44;
-    --cor-pressionado: #003e32;
-    --luz: rgb(255 255 255 / 26%);
-    min-height: 46px;
-    padding: 10px 14px;
-    gap: 10px;
-    background-color: #006249;
-    background-image: linear-gradient(110deg, rgb(0 169 89 / 48%), transparent 90%);
-    box-shadow: 0 4px 10px rgb(0 98 61 / 22%), inset 0 1px 0 rgb(255 255 255 / 24%);
-    color: white;
-    font-size: 15px;
-  }
-
-  .button-inicio svg {
-    width: 20px;
-    height: 20px;
-    box-sizing: content-box;
-    padding: 3px;
-    border-radius: 50%;
-    background-color: white;
-  }
-
-  .button-inicio:focus-visible {
-    outline-color: #073d32;
-  }
-
-  .chamada-button {
-    color: #005434;
-  }
-
-  .chamada-button a {
-    --cor-destaque: #003f30;
-    color: #007a4b;
-    box-shadow: inset 0 -1px rgb(0 122 75 / 45%);
-  }
+  .foto-inicio { margin: 0 -4.5vw 0 0; }
+  .foto-inicio img { object-position: 48% 40%; }
+  .foto-inicio::after { background: linear-gradient(to right, transparent 72%, var(--fundo)); }
+  .acesso-inicio { width: min(100% - 42px, 374px); padding-block: 32px; }
+  .logo-inicio { width: 58%; margin-bottom: 16px; }
 }
 
-/* Celular mais largo: dois botões, ainda com a faixa de ponta a ponta. */
-@media (min-width: 560px) and (max-width: 767px) {
-  .container-buttons-inicio {
-    min-height: clamp(110px, 21dvh, 176px);
-    grid-template-columns: repeat(2, minmax(0, 224px));
-  }
+@media (min-width: 620px) and (max-height: 540px) {
+  .inicio-principal { --altura: 44px; --intervalo: 7px; grid-template-columns: 46% 54%; }
+  .acesso-inicio { padding-block: 16px; }
+  .ou-email, .acesso-inicio .chamada-button { margin-block: 0; }
+  .acesso-tipo { min-height: 44px; }
+  .logo-inicio { width: 42%; margin-bottom: 6px; }
+  .acesso-inicio .login-social { grid-template-columns: repeat(3, 1fr); }
+  .acesso-inicio .login-social span { display: none; }
 }
 
-/* Em telas baixas, o mascote cede espaço para o acesso ao cadastro e o selo. */
-@media (max-width: 559px) and (max-height: 650px) {
-  .inicio-principal {
-    padding-top: max(12px, env(safe-area-inset-top));
-    --espaco-vertical: 8px;
-  }
-
-  .inicio-principal .logo-inicio {
-    width: min(42dvh, 264px);
-  }
-
-  .inicio-principal .container-img-inicio {
-    width: clamp(96px, 100dvh - 360px, 36dvh);
-  }
-
-  .container-buttons-inicio {
-    padding-top: 16px;
-    gap: 8px;
-  }
-}
-
-/* Na horizontal, os dois botões cabem na mesma linha. */
-@media (min-width: 560px) and (max-height: 540px) {
-  .inicio-principal {
-    padding: 8px 0 0;
-    grid-template-rows: auto 1fr auto;
-    row-gap: 0;
-  }
-
-  .inicio-principal .logo-inicio {
-    width: min(50dvh, 264px);
-  }
-
-  .inicio-principal .container-img-inicio {
-    align-self: center;
-    margin-block: 6px;
-    width: clamp(68px, 100dvh - 272px, 36dvh);
-  }
-
-  .container-buttons-inicio {
-    padding-block: 8px calc(96px + env(safe-area-inset-bottom));
-    gap: 8px;
-  }
-
-  .chamada-button {
-    margin-top: 4px;
-  }
-}
-
-.icone-email-inicio {
-  height: 26px;
-  object-fit: contain;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .icone-email-inicio { transition: transform 220ms ease; }
-  .button-inicio:is(:hover, :focus-visible, :active) .icone-email-inicio {
-    transform: translateY(-2px) rotate(-9deg);
+@media (max-width: 959px) {
+  :root:has(#nl-badge-frame, #nl-hud-frame) .acesso-inicio {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
 }

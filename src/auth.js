@@ -22,14 +22,22 @@ export function avisoAuth(erro) {
   }
 }
 
-export async function cadastrar({ nome, email, celular }, senha) {
+export async function cadastrar({ nome, email, celular, empresa, cnpj }, senha) {
   if (!auth) throw new Error()
   const { data, error } = await auth.signUp({
     email,
     password: senha,
     options: {
       emailRedirectTo: retorno,
-      data: { full_name: nome.trim(), celular: celular.trim() },
+      data: {
+        full_name: nome.trim(),
+        celular: celular.trim(),
+        tipo_conta: empresa ? 'pj' : 'pessoal',
+        ...(empresa && {
+          empresa: empresa.trim(),
+          cnpj: cnpj.replace(/[./\s-]/g, '').toUpperCase(),
+        }),
+      },
     },
   })
   if (error) throw error

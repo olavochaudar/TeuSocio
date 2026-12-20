@@ -1,0 +1,49 @@
+.login-email {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.login-email h1 {
+  text-align: center;
+  font-size: 20px;
+  letter-spacing: -.04em;
+  margin-bottom: 6px;
+}
+
+.login-email input {
+  width: 100%;
+  min-height: 50px;
+  margin-bottom: 10px;
+  border-radius: 15px;
+  padding: 12px;
+  border: 1px solid rgb(255 255 255 / 30%);
+  font: 600 16px 'Plus Jakarta Sans', system-ui, sans-serif;
+  background: rgb(255 255 255 / 8%);
+  color: white;
+}
+
+.login-email input::placeholder { color: #bed8d0; }
+.senha-login { position: relative; }
+.senha-login input { padding-right: 50px; }
+.senha-login button {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 46px;
+  height: 46px;
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.login-email .botao-acesso { background: white; color: #102e26; }
+.login-email .botao-acesso:hover { background: #e0fff1; }
+.login-email .botao-acesso:disabled { opacity: .7; cursor: wait; }
+.links-login { display: flex; justify-content: space-between; padding: 10px 0; }
