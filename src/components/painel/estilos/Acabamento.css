@@ -1,0 +1,117 @@
+/* Acabamento do painel. Carregado por último: ajusta menu, abas e superfícies
+   usando só as cores que o app já tem. */
+
+/* Menu lateral */
+.ts-nav-layout { --ts-nav-largura:256px; --hover:#112721; --ativo:#163a30; }
+.ts-nav-layout :is(.ts-nav-lateral,.ts-nav-gaveta) { background:#0a1d18; }
+.ts-nav-layout .ts-nav-coluna { gap:14px; padding-inline:12px; }
+.ts-nav-layout .ts-nav-linha { padding-left:8px; }
+.ts-nav-layout .ts-nav-marca img { width:140px; }
+
+.ts-nav-layout .ts-nav-perguntar {
+  display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:8px 10px;
+  border:1px solid #426258; border-radius:24px; color:#d8f5e9; font-size:14px; font-weight:500; text-align:left;
+}
+.ts-nav-perguntar img { flex:none; border-radius:50%; }
+.ts-nav-layout .ts-nav-perguntar[aria-current] { border-color:var(--accent); background:var(--ativo); color:white; }
+
+.ts-nav-layout .ts-nav-grupo { margin-top:14px; }
+.ts-nav-layout .ts-nav-coluna .ts-nav-abrir {
+  display:flex; align-items:center; justify-content:space-between; width:100%; min-height:36px; padding:0 12px;
+  color:var(--muted); font-size:13px; font-weight:600; border-radius:10px;
+}
+.ts-nav-abrir svg { font-size:16px; }
+.ts-nav-abrir[aria-expanded=false] svg { transform:rotate(-90deg); }
+
+.ts-nav-layout .ts-nav-coluna button.ts-nav-item {
+  min-height:40px; margin:1px 0; padding:8px 12px; border-radius:10px; color:#e0f3eb; font-weight:500;
+}
+.ts-nav-layout .ts-nav-item svg { color:var(--muted); }
+.ts-nav-item span { flex:1; min-width:0; }
+.ts-nav-layout .ts-nav-coluna button.ts-nav-item[aria-current] { background:var(--ativo); color:white; font-weight:700; }
+.ts-nav-layout .ts-nav-item[aria-current] svg { color:var(--accent); }
+.ts-nav-conta-alertas {
+  min-width:22px; padding:2px 6px; border-radius:11px; background:var(--brand-action); color:white;
+  font-size:12px; line-height:18px; text-align:center; font-variant-numeric:tabular-nums;
+}
+
+.ts-nav-layout .ts-nav-conta { grid-template-columns:minmax(0,1fr) 44px; gap:4px; margin:0; padding:10px 0 0; border-color:var(--edge); }
+.ts-nav-layout .ts-nav-coluna .ts-nav-perfil {
+  display:grid; grid-template-columns:36px minmax(0,1fr); align-items:center; gap:10px; padding:6px 8px; text-align:left;
+}
+.ts-nav-perfil :is(strong,small) { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.ts-nav-perfil small { color:var(--muted); font-size:12px; margin-top:1px; }
+.ts-nav-layout .ts-nav-perfil[aria-current] { background:var(--ativo); }
+@media (hover:hover) {
+  .ts-nav-layout .ts-nav-coluna :is(.ts-nav-item:not([aria-current]),.ts-nav-abrir,.ts-nav-perguntar:not([aria-current]),.ts-nav-perfil:not([aria-current])):hover { background:var(--hover); }
+}
+@media (max-width:959px) {
+  .ts-nav-layout .ts-nav-coluna button.ts-nav-item,.ts-nav-layout .ts-nav-coluna .ts-nav-abrir { min-height:44px; }
+}
+
+/* Abas da carteira e do dia a dia */
+.ts-nav-layout .ts-fin :is(.fin-abas,.rd>nav) {
+  display:flex; flex-wrap:wrap; gap:8px; margin:20px 0 0;
+}
+.ts-nav-layout .ts-fin :is(.fin-abas,.rd>nav) button {
+  flex:none; min-height:44px; padding:0 14px; border:0; border-radius:22px; background:var(--surface); color:#d8f5e9; font-size:14px; font-weight:600;
+}
+.ts-nav-layout .ts-fin :is(.fin-abas,.rd>nav) button[aria-current] { background:#bbffe1; color:#003d34; }
+.ts-nav-layout .ts-fin :is(.fin-abas,.rd>nav) button:focus-visible { outline-offset:2px; }
+/* No computador, o menu lateral já mostra essas telas. */
+@media (min-width:960px) { .ts-nav-layout .ts-fin :is(.fin-abas,.rd>nav) { display:none; } }
+
+/* Superfícies mais calmas: a cor de fundo separa, sem contorno em tudo */
+.ts-nav-layout .ts-fin :is(.fin-card,.fin-indicadores,.rd-box) { border-color:transparent; border-radius:20px; box-shadow:none; }
+.ts-nav-layout .ts-fin :is(.fin-linha+.fin-linha,.fin-barra+.fin-barra) { border-top-color:var(--edge); }
+.ts-nav-layout .ts-fin .fin-ico { border-radius:50%; }
+.ts-nav-layout .ts-fin .fin-saldo { background:#003d34; border-radius:20px; }
+.ts-nav-layout .ts-fin .fin-saldo::before,.ts-nav-layout .ts-fin .fin-saldo::after { content:none; }
+.ts-nav-layout .ts-fin .fin-totais { background:none; border:0; border-top:1px solid #ffffff29; border-radius:0; padding:16px 0 0; backdrop-filter:none; }
+.ts-nav-layout .ts-fin .fin-btn { background:var(--brand-action); border-radius:24px; box-shadow:none; }
+.ts-nav-layout .ts-fin .fin-filtros :is(select,.fin-mes) { border-color:transparent; border-radius:22px; background-color:var(--surface); }
+.ts-nav-layout .ts-fin .fin-filtros select { padding-inline:16px 10px; }
+.ts-nav-layout .ts-fin .ft-tools :is(input,select) { background-color:#0a1d18; border-color:#426258; color:white; }
+.ts-nav-layout .ts-fin .ft-tools input::placeholder { color:#99b5aa; opacity:1; }
+
+/* Visão geral */
+.ts-nav-layout .noite :is(.n-balance div>span,.n-stats span) { text-transform:none; letter-spacing:0; font-size:13px; font-weight:500; }
+.ts-nav-layout .noite .n-alert { background:var(--surface); border-color:transparent; }
+.ts-nav-layout .noite .n-alert:hover { background:var(--ativo); filter:none; }
+.ts-nav-layout .noite i { border-radius:50%; }
+.ts-nav-layout .noite .n-event:last-of-type { border-bottom-color:transparent; }
+@media (min-width:960px) { .ts-nav-layout .ts-fin .noite .ft-atalhos { display:none; } }
+
+
+/* Preferências: chave liga e desliga */
+.ts-nav-layout .ts-fin .fin-toggle input {
+  appearance:none; flex:none; position:relative; width:44px; height:26px; margin:0; border-radius:13px; background:#426258; cursor:pointer;
+}
+.ts-fin .fin-toggle input::before { content:''; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:white; }
+.ts-nav-layout .ts-fin .fin-toggle input:checked { background:var(--brand-action); }
+.ts-fin .fin-toggle input:checked::before { transform:translateX(18px); }
+@media (prefers-reduced-motion:no-preference) {
+  .ts-nav-abrir svg,.ts-fin .fin-toggle input::before { transition:transform .18s; }
+}
+
+/* Primeiro cadastro, exclusão e acesso por teclado */
+.ts-nav-layout .ts-fin { font-variant-numeric:tabular-nums; }
+.ts-nav-layout .ts-fin .fin-comeco { display:grid; justify-items:center; gap:6px; padding:clamp(32px,7vh,64px) 24px; text-align:center; }
+.fin-comeco .fin-ico { width:56px; height:56px; font-size:24px; }
+.ts-fin .fin-comeco p { max-width:48ch; margin:0 0 14px; font-size:14px; }
+.ts-nav-layout .ts-fin .fin-btn.fin-perigo { background:var(--saida); }
+.ts-nav-layout .ts-fin .fin-btn.fin-perigo:hover { background:#7d3044; }
+.ts-nav-pular {
+  position:fixed; z-index:40; top:10px; left:10px; padding:12px 18px; border:0; border-radius:22px;
+  background:#bbffe1; color:#003d34; font:700 14px 'Plus Jakarta Sans',system-ui,sans-serif; transform:translateY(-80px);
+}
+.ts-nav-pular:focus { transform:none; }
+@media (max-width:959px) {
+  .ts-nav-layout .ts-fin button { min-height:44px; }
+  .ts-nav-layout .noite .n-controls button { width:44px; }
+}
+.ts-nav-layout .ts-fin .fin-comeco .fin-btn { justify-self:center; width:auto; }
+@media (max-width:480px) {
+  .ts-nav-layout .ts-fin :is(.fin-abas,.rd>nav) { gap:6px; }
+  .ts-nav-layout .ts-fin :is(.fin-abas,.rd>nav) button { flex:1 1 auto; padding:0 9px; font-size:13px; }
+}

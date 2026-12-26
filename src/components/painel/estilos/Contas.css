@@ -1,0 +1,115 @@
+/* Contas bancárias. No computador, os cartões ficam empilhados como em uma carteira;
+   no celular eles passam de lado e o saldo do escolhido aparece logo abaixo. */
+.co { display:grid; grid-template-columns:minmax(300px,380px) minmax(0,1fr); align-items:start; gap:clamp(24px,3vw,40px); }
+.co-carteira { display:grid; grid-template-columns:minmax(0,1fr); gap:22px; }
+.co-trilho { display:grid; gap:10px; }
+.ts-nav-layout .ts-fin button.co-cartao {
+  position:relative; display:flex; flex-direction:column; align-items:stretch; justify-content:space-between; gap:0; overflow:hidden; width:100%; min-height:72px; padding:14px 16px; border:0; border-radius:20px; color:white; text-align:left;
+  background:radial-gradient(120% 130% at 100% 0,#ffffff24,transparent 46%),linear-gradient(150deg,var(--claro) -18%,var(--escuro) 58%,#0a1411 135%);
+  box-shadow:inset 0 1px 0 #ffffff40,inset 0 0 0 1px #ffffff17;
+}
+.co-cartao::before { content:''; position:absolute; inset:auto -20% -60% 30%; height:120%; border:1px solid #ffffff1a; border-radius:50%; box-shadow:0 0 0 34px #ffffff08,0 0 0 72px #ffffff06; pointer-events:none; }
+.ts-nav-layout .ts-fin button.co-cartao[data-atual] { min-height:206px; padding:20px; box-shadow:inset 0 1px 0 #ffffff66,inset 0 0 0 1px #ffffff1f,0 16px 32px #0008; }
+.co-topo { position:relative; display:flex; align-items:center; gap:13px; width:100%; }
+.co-topo>span:not(.selo) { flex:1; min-width:0; }
+.co-topo b { display:block; overflow:hidden; font-size:17px; font-weight:650; text-overflow:ellipsis; white-space:nowrap; }
+.ts-nav-layout .ts-fin .co-topo small { margin:1px 0 0; color:#ffffffd1; font-size:13px; }
+.ts-nav-layout .ts-fin .co-topo strong { margin:0; font-size:16px; font-weight:650; letter-spacing:-.02em; white-space:nowrap; }
+.co-cartao[data-atual] .co-topo strong,.co-cartao:not([data-atual]) .co-base { display:none; }
+.co-base { position:relative; display:flex; gap:32px; }
+.co-base b { display:block; margin-top:1px; font-size:16px; font-weight:650; letter-spacing:-.02em; }
+.ts-nav-layout .ts-fin .co-base small { margin:0; color:#ffffffd1; font-size:13px; font-weight:500; }
+
+.co-saldo { text-align:center; }
+.co-saldo>span { color:var(--muted); font-size:15px; }
+.ts-nav-layout .ts-fin .co-saldo>strong { display:block; margin:2px 0 6px; font-size:clamp(36px,3.4vw,44px); font-weight:650; line-height:1.15; letter-spacing:-.05em; }
+.co-saldo>div { display:flex; align-items:center; justify-content:center; gap:6px; }
+.ts-nav-layout .ts-fin .co-saldo>div small { margin:0; font-size:13px; }
+
+.co-lado { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+.co-conectadas:empty { display:none; }
+.ts-nav-layout .ts-fin .co .cb { display:grid; grid-template-columns:minmax(0,1fr) auto; }
+.co .cb-fluxo { order:0; }
+.co-sobra { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 16px; padding-top:18px; border-top:1px solid #ffffff24; }
+.ts-nav-layout .ts-fin .co-sobra progress { flex:0 0 100%; height:8px; margin-bottom:6px; appearance:none; border:0; border-radius:8px; overflow:hidden; background:#8ff2c9; }
+.co-sobra progress::-webkit-progress-bar { background:#8ff2c9; }
+.co-sobra progress::-webkit-progress-value { background:#ffc170; border-right:3px solid var(--verde); }
+.co-sobra progress::-moz-progress-bar { background:#ffc170; }
+.ts-nav-layout .ts-fin .co-sobra p { flex:1; margin:0; color:#d8f5e9; font-size:14.5px; }
+.co-sobra p b { color:white; font-weight:650; }
+.co-sobra[data-falta] p b { color:#ffd0d6; }
+.ts-nav-layout .ts-fin .co-sobra .fin-link { padding:0; color:white; font-size:14px; text-decoration:underline; text-underline-offset:4px; }
+
+.ts-nav-layout .ts-fin button.co-aviso { display:flex; align-items:center; gap:14px; width:100%; min-height:72px; padding:14px 18px; border-radius:20px; background:#2a2618; color:white; text-align:left; }
+.ts-nav-layout .ts-fin button.co-aviso:hover { background:#37311e; }
+.co-aviso i { flex:none; display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:#4a3a22; color:#ffd09a; }
+.co-aviso span { flex:1; min-width:0; }
+.co-aviso b { font-weight:650; font-size:15px; }
+.ts-nav-layout .ts-fin .co-aviso small { margin:2px 0 0; color:#e2d6bf; font-size:13px; font-weight:450; }
+
+.co-filtro { display:flex; flex:none; padding:4px; border-radius:22px; background:#182d26; }
+.ts-nav-layout .ts-fin .co-filtro button { min-height:36px; padding:0 14px; border-radius:18px; color:#c9e3d9; font-size:13px; }
+.ts-nav-layout .ts-fin .co-filtro button[aria-pressed=true] { background:#2a5a49; color:white; }
+.ts-nav-layout .ts-fin .co-extrato>.ct-linha { display:grid; gap:4px 14px; padding:10px 0; width:100%; min-height:70px; border-radius:0; color:white; font-weight:inherit; text-align:left; justify-content:stretch; }
+.co-extrato .ct-linha>span:not(.selo,.fin-acoes) { min-width:0; }
+.co-extrato .ct-linha b { font-weight:600; font-size:15px; }
+.ts-nav-layout .ts-fin .co-extrato .ct-linha small { margin:3px 0 0; font-size:13px; font-weight:450; }
+.ts-nav-layout .ts-fin .co-mais { width:100%; margin-top:8px; }
+.ts-nav-layout .ts-fin .co-nota { margin:0; font-size:13px; text-align:center; }
+
+/* Janelas de conferir e de ligar lançamentos */
+.co-conta { margin:0; padding:4px 16px; border-radius:16px; background:#0a1d18; }
+.co-conta>div { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 0; }
+.co-conta>div+div { border-top:1px solid var(--edge); }
+.co-conta dt { color:var(--muted); font-size:14px; }
+.co-conta dd { display:flex; align-items:center; gap:7px; margin:0; font-weight:650; }
+.co-conta [data-certo] dd { color:var(--sobe); }
+.co-soltos { display:grid; max-height:min(330px,42dvh); overflow:auto; overscroll-behavior:contain; }
+.ts-nav-layout .ts-fin .fin-form .co-soltos label { display:grid; grid-template-columns:24px minmax(0,1fr) auto; align-items:center; gap:14px; min-height:62px; padding:8px 4px; cursor:pointer; }
+.co-soltos label+label { border-top:1px solid var(--edge); }
+.co-soltos input { width:22px; height:22px; margin:0; accent-color:var(--accent); }
+.co-soltos b { font-weight:600; }
+.co-soltos label>b { white-space:nowrap; }
+.ts-fin .co-soltos small,.ts-fin .fin-form .fin-toggle small { display:block; margin:3px 0 0; font-weight:450; }
+.ts-nav-layout .ts-fin .cp-excluir { justify-self:center; color:#ffb6c1; }
+
+.co .cb-total strong,.co .cb-fluxo dd,.co-saldo>strong { white-space:nowrap; }
+@media (max-width:1500px) { .ts-nav-layout .ts-fin .co .cb-total strong { font-size:40px; } .ts-nav-layout .ts-fin .co .cb { column-gap:24px; } .co .cb-fluxo { gap:20px; } }
+@media (max-width:1300px) { .ts-nav-layout .ts-fin .co .cb { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:900px) {
+  .co { grid-template-columns:minmax(0,1fr); gap:32px; }
+  .co-trilho { display:flex; gap:12px; margin-inline:calc(var(--lado,20px)*-1); padding:4px var(--lado,20px) 26px; margin-bottom:-14px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding-inline:var(--lado,20px); scrollbar-width:none; overscroll-behavior-x:contain; position:relative; }
+  .co-trilho::-webkit-scrollbar { display:none; }
+  .co-trilho>* { flex:none; scroll-snap-align:center; }
+  .ts-nav-layout .ts-fin button.co-cartao,.ts-nav-layout .ts-fin button.co-cartao[data-atual] { width:min(320px,82vw); min-height:0; aspect-ratio:1.62; padding:20px; }
+  .co-cartao:not([data-atual]) { opacity:.62; }
+  .co-cartao .co-topo strong { display:none; }
+  .co-cartao:not([data-atual]) .co-base { display:flex; }
+  .ts-nav-layout .ts-fin .co-trilho button.ct-outra { justify-content:center; width:72px; min-height:0; padding:0; scroll-snap-align:none; }
+  .ct-outra>span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .co-cartao { transition:opacity .22s,box-shadow .22s; }
+  @media (max-width:900px) { .ts-nav-layout .ts-fin button.co-cartao { transition:opacity .22s,box-shadow .22s,transform .18s; } }
+}
+
+/* Cartão de crédito escolhido: o cartão ilustrativo em 3D ocupa o lugar do botão */
+.ts-nav-layout .ts-fin button.co-cartao.co-visual,.ts-nav-layout .ts-fin button.co-cartao.co-visual[data-atual] { display:block; padding:0; min-height:0; overflow:visible; background:none; box-shadow:none; }
+.co-visual::before { display:none; }
+.co-visual .cv { max-width:none; }
+.co-carteira>.cv-seletor { margin:0; }
+.ts-nav-layout .ts-fin .co-saldo>p { margin:0 0 6px; font-size:13.5px; }
+.ts-nav-layout .ts-fin .co-saldo>progress { width:min(280px,100%); height:8px; margin:6px auto 10px; }
+.co-cartoes { padding:20px 24px; border-radius:20px; background:var(--surface); }
+.co-cartoes .rs { margin:0; }
+.ct-comeco { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
+@media (max-width:900px) { .co-visual .cv { animation:none; } .co-visual .cv-face { aspect-ratio:1.62; } }
+.ts-nav-layout .ts-fin .cv-capsula small { display:inline; margin:0 0 0 8px; color:#b9d2c6; font-size:13px; font-weight:500; }
+@media (min-width:900.02px) { .co-carteira>.cv-seletor { display:none; } .ts-nav-layout .ts-fin .co-trilho button.ct-outra { min-height:60px; } }
+@media (max-width:560px) {
+  .ts-nav-layout .ts-fin.ts-fin .co-cartoes { padding:18px 0; }
+  .ts-nav-layout .ts-fin.ts-fin .co-cartoes .rs { display:flex; flex-wrap:nowrap; gap:0; width:100%; margin:0; }
+  .ts-nav-layout .ts-fin.ts-fin .co-cartoes .rs>div:nth-child(n):not(#x) { flex:1 1 0; width:auto; padding:0 10px; text-align:center; }
+  .ts-nav-layout .ts-fin.ts-fin .co-cartoes .rs>div+div { border-left:1px solid var(--edge); }
+  .ts-nav-layout .ts-fin.ts-fin .co-cartoes .rs>div:nth-child(n):not(#x) dd { font-size:18px; line-height:1.4; letter-spacing:-.03em; }
+}

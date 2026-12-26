@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { FiArrowRight, FiEye, FiEyeOff } from 'react-icons/fi'
+import { PiArrowRightBold, PiEyeDuotone, PiEyeSlashDuotone } from 'react-icons/pi'
 import { avisoAuth, entrarComEmail } from '../auth'
-import { Inicio } from '../components/Inicio'
+import { Inicio } from '../components/acesso/Inicio'
 import './Login.css'
 
 export function Login({ pj = false }) {
@@ -37,13 +37,14 @@ export function Login({ pj = false }) {
             placeholder="Sua senha" autoComplete="current-password" required />
           <button type="button" onClick={() => setVisivel(!visivel)}
             aria-label={visivel ? 'Ocultar senha' : 'Mostrar senha'}>
-            {visivel ? <FiEyeOff /> : <FiEye />}
+            {visivel ? <PiEyeSlashDuotone /> : <PiEyeDuotone />}
           </button>
         </div>
         {erro && <p role="alert" className="erro-acesso">{erro}</p>}
         <button className="botao-acesso" disabled={enviando} type="submit">
-          {enviando ? 'Entrando…' : pj ? 'Entrar na conta PJ' : 'Entrar'} <FiArrowRight aria-hidden="true" />
+          {enviando ? 'Entrando…' : pj ? 'Entrar na conta PJ' : 'Entrar'} <PiArrowRightBold aria-hidden="true" />
         </button>
+        {import.meta.env.DEV && <a className="botao-acesso" href="/previa">Entrar sem login (só neste computador)</a>}
         <div className="links-login">
           <a href="/">Voltar</a>
           <a href={pj ? '/criar-conta-pj' : '/cadastro'}>{pj ? 'Criar conta PJ' : 'Criar conta pessoal'}</a>

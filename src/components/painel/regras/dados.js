@@ -1,0 +1,102 @@
+const novosModulos = {
+  automatico:'Automático', cotidiano:'Comida e transporte', agenda:'CalenSócio', tarefas:'Tarefas', planejador:'Planejar gastos',
+  assistente:'Assistente', alertas:'Alertas', bancos:'Contas e cartões', relatorios:'Relatórios',
+}
+export const modulos = {
+  ...novosModulos,
+  movimentos: 'Movimentações', patrimonio: 'Ativos e passivos', dividas: 'Dívidas e parcelas',
+  contas: 'Contas a pagar', orcamento: 'Orçamento', metas: 'Metas',
+}
+// Contas e cartões são uma ferramenta só. Investimentos saiu da tela, mas os registros
+// e a escolha antiga continuam guardados: para voltar, inclua 'investimentos' em `modulos`.
+export const visiveis = guardados => {
+  const lista = guardados.filter(id => Object.hasOwn(modulos, id) && id !== 'bancos')
+  return guardados.includes('bancos') || guardados.includes('cartoes') ? [...lista, 'bancos', 'cartoes'] : lista
+}
+export const guardar = (escolhidos, antes) => [...escolhidos, ...antes.filter(id => !Object.hasOwn(modulos, id) && id !== 'cartoes')]
+export const tipos = {
+  investimento:['Investimento','investimentos'],
+  entrada: ['Entrada', 'movimentos'], saida: ['Saída', 'movimentos'],
+  ativo: ['Ativo', 'patrimonio'], passivo: ['Passivo', 'patrimonio'],
+  divida: ['Dívida parcelada', 'dividas'], conta: ['Conta a pagar', 'contas'],
+  limite: ['Limite mensal', 'orcamento'], meta: ['Meta', 'metas'],
+}
+export const categorias = ['Casa','Alimentação','Transporte','Saúde','Educação','Lazer','Assinaturas','Impostos','Salário','Vendas','Fornecedores','Outros']
+export const areas = { pessoal:'Pessoal', negocio:'Negócio' }
+export const iso = d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-')
+// Reaproveita o formatador: criar um por data deixa as listas longas lentas.
+const formatoCurto = new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short',year:'numeric'})
+const formatoDoAno = new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short'})
+// O ano só aparece quando não é o atual.
+export const curta = data => (data.startsWith(new Date().getFullYear()+'-') ? formatoDoAno : formatoCurto).format(new Date(data+'T12:00'))
+export const porData = (a,b) => a.data < b.data ? -1 : a.data > b.data ? 1 : 0
+export function deslocar(mes, n) {
+  const d = new Date(mes+'-01T12:00')
+  d.setMonth(d.getMonth()+n)
+  return iso(d).slice(0,7)
+}
+
+function exemplos() {
+  const d = new Date()
+  const mes = iso(d).slice(0,7)
+  function dia(delta) {
+    const data = new Date()
+    data.setDate(d.getDate()+delta)
+    return iso(data)
+  }
+  return [
+    ['saida','Supermercado',18640,'Alimentação'],
+    ['entrada','Venda no balcão',135000,'Vendas','negocio'],
+    ['saida','Combustível',24000,'Transporte'],
+    ['saida','Aluguel',150000,'Casa'],
+    ['entrada','Salário',485000,'Salário'],
+    ['saida','Embalagens',42650,'Fornecedores','negocio'],
+    ['ativo','Reserva de emergência',750000,'Outros'],
+    ['ativo','Conta corrente',384500,'Outros'],
+    ['ativo','Equipamentos da loja',620000,'Outros','negocio'],
+    ['passivo','Empréstimo familiar',120000,'Outros'],
+    ['conta','Internet',9990,'Casa','pessoal',dia(1)],
+    ['conta','Energia elétrica',18450,'Casa','pessoal',dia(4)],
+    ['conta','Plano de saúde',32000,'Saúde','pessoal',dia(8)],
+    ['divida','Notebook',360000,'Outros','negocio',deslocar(mes,-2)+'-15',12,2],
+    ['limite','Alimentação',90000,'Alimentação'],
+    ['limite','Transporte',45000,'Transporte'],
+    ['meta','Viagem em família',240000,'Lazer','pessoal',dia(180),1,0,600000],
+  ].map(([tipo,nome,valor,categoria,area='pessoal',data=iso(d),parcelas=1,pagas=0,alvo],i)=>
+    ({id:'ex-'+i,tipo,nome,valor,categoria,area,data,parcelas,pagas,alvo}))
+}
+
+export function carregar(usuario, previa) {
+  const chave = 'teusocio:painel:v2:'+usuario.id
+  try {
+    const original = localStorage.getItem(chave)
+    if (original) {
+      const dados = JSON.parse(original)
+      if (!Array.isArray(dados.itens) || !dados.perfil || !Array.isArray(dados.modulos)) throw Error()
+      if (!dados.versaoFerramentas) {
+        dados.modulos = [...new Set([...dados.modulos,...Object.keys(novosModulos)])]
+        dados.versaoFerramentas = 1
+      }
+      if (!dados.versaoRotina) {
+        dados.modulos = [...new Set([...dados.modulos,'agenda','tarefas','planejador'])]
+        dados.versaoRotina = 1
+      }
+      if (!dados.versaoCotidiano) {
+        dados.modulos = [...new Set([...dados.modulos,'cotidiano'])]
+        dados.versaoCotidiano = 1
+      }
+      if (!dados.versaoAutomatico) {
+        dados.modulos = [...new Set([...dados.modulos,'automatico'])]
+        dados.versaoAutomatico = 1
+      }
+      return {chave,original,dados}
+    }
+    const anteriores = JSON.parse(localStorage.getItem('teusocio:movimentos:v1:'+usuario.id))
+    const itens = anteriores?.map(i=>({...i,nome:i.descricao,data:iso(new Date(i.data)),parcelas:1,pagas:0}))
+    const meta = usuario.user_metadata ?? {}
+    const perfil = {nome:meta.full_name || meta.name || '',email:usuario.email || '',empresa:meta.empresa || '',celular:meta.celular || '',filtro:'todos'}
+    return {chave,original,dados:{versaoAutomatico:1,versaoCotidiano:1,versaoRotina:1,versaoFerramentas:1,itens:itens ?? (previa ? exemplos() : []),perfil,modulos:Object.keys(modulos)}}
+  } catch {
+    return {erro:true}
+  }
+}

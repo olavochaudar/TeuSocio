@@ -1,0 +1,50 @@
+/* Visão geral: vencimentos ao lado de "Seu dinheiro", com as categorias embaixo */
+.ts-nav-layout .ts-fin :is(.n-dinheiro,.n-gastos,.n-list) { min-width:0; padding:22px 24px; border-radius:22px; background:var(--surface); }
+.ts-nav-layout .ts-fin :is(.n-dinheiro,.n-gastos) h2 { margin:0; font-size:19px; font-weight:650; letter-spacing:-.03em; }
+.noite .n-body { grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); align-items:start; gap:16px; margin:16px 0; }
+.noite .n-body>.n-gastos,.noite .n-body>:only-child { grid-column:1/-1; }
+.ts-nav-layout .ts-fin .n-dinheiro button { display:grid; grid-template-columns:auto minmax(0,1fr) auto 14px; align-items:center; gap:0 14px; width:100%; min-height:76px; padding:14px 0; border:0; border-radius:0; background:none; color:white; text-align:left; }
+.ts-nav-layout .ts-fin .n-dinheiro button+button { border-top:1px solid var(--edge); }
+.ts-nav-layout .ts-fin .n-dinheiro button:last-child { min-height:62px; padding-bottom:0; }
+.noite :is(.n-dinheiro,.n-gastos) b { display:block; font-size:15px; font-weight:600; }
+.ts-nav-layout .ts-fin.ts-fin :is(.n-dinheiro,.n-gastos) small { display:block; margin:2px 0 0; color:var(--muted); font-size:13px; font-weight:450; }
+.ts-nav-layout .ts-fin :is(.n-dinheiro,.n-gastos) strong { margin:0; font-size:17px; font-weight:650; letter-spacing:-.03em; white-space:nowrap; }
+.ts-nav-layout .ts-fin .n-dinheiro button>svg { width:14px; height:14px; color:var(--muted); transition:transform .18s; }
+.n-dinheiro button:hover>svg { transform:translateX(3px); }
+.ts-nav-layout .ts-fin :is(.n-dinheiro,.n-gastos) progress { grid-column:2/-1; width:100%; height:6px; margin-top:10px; appearance:none; border:0; border-radius:6px; overflow:hidden; background:#ffffff1a; }
+.noite progress::-webkit-progress-bar { background:#ffffff1a; }
+.noite progress::-webkit-progress-value { border-radius:6px; background:var(--accent); }
+.noite progress::-moz-progress-bar { background:var(--accent); }
+.noite progress[data-tom=ambar]::-webkit-progress-value { background:#ffc170; }
+.noite progress[data-tom=azul]::-webkit-progress-value { background:#a3cbff; }
+.noite progress[data-passou]::-webkit-progress-value { background:#ff8fa3; }
+.n-gastos header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.ts-nav-layout .ts-fin .n-gastos .n-more { margin:0; padding:0; }
+.n-gastos ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 40px; margin:0; padding:0; list-style:none; }
+.n-gastos li { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:0 14px; }
+.ts-nav-layout .ts-fin .n-gastos p { margin:20px 0 0; font-size:13.5px; }
+
+/* Entrou, saiu e falta pagar, na mesma escala */
+.ts-nav-layout .ts-fin.ts-fin .noite .n-heroi .n-stats { display:flex; flex-wrap:wrap; }
+.n-heroi .n-stats>div { flex:1 1 0; }
+.n-heroi .n-stats>p.n-fluxo { order:-1; flex:0 0 calc(100% - 2*clamp(10px,1.7vw,22px)); display:flex; gap:3px; height:8px; margin:3px clamp(10px,1.7vw,22px) 16px; border-radius:8px; overflow:hidden; }
+.n-fluxo span,.ts-nav-layout .noite .n-heroi .n-stats .n-fluxo span { display:block; min-width:4px; height:100%; background:#8ff2c9; }
+.n-stats .n-fluxo span::before { content:none; }
+.ts-nav-layout .noite .n-heroi .n-stats .n-fluxo span:nth-child(1) { background:#ff8fa3; }
+.ts-nav-layout .noite .n-heroi .n-stats .n-fluxo span:nth-child(2) { background:#ffc170; }
+.ts-nav-layout .ts-fin .n-heroi .n-sobra { margin:6px 0 0; color:#d8f5e9; font-size:15px; }
+.n-sobra b { color:white; font-weight:650; }
+
+@media (max-width:1120px) { .noite .n-body { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:560px) {
+  .ts-nav-layout .ts-fin.ts-fin :is(.n-dinheiro,.n-gastos,.n-list) { padding:0; border-radius:0; background:none; }
+  .ts-nav-layout .ts-fin.ts-fin .noite .n-body { gap:40px; margin:8px 0 0; }
+  .n-gastos ul { grid-template-columns:minmax(0,1fr); gap:22px; }
+  .ts-nav-layout .ts-fin .n-dinheiro button { grid-template-columns:auto minmax(0,1fr) auto; }
+  .ts-nav-layout .ts-fin .n-dinheiro button>svg { display:none; }
+  .n-heroi .n-stats>p.n-fluxo { flex:0 0 calc(100% - 20px); height:6px; margin:0 10px 14px; }
+  .ts-nav-layout .ts-fin .n-heroi .n-sobra { color:var(--muted); }
+}
+.ts-nav-layout .ts-fin .n-tabs button { white-space:nowrap; }
+@media (max-width:959.98px) { .n-heroi>.n-moedas { display:none; } }
+@media (max-width:374.98px) { .n-list .n-tabs svg { display:none; } }

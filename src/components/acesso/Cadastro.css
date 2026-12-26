@@ -1,0 +1,394 @@
+/* O painel ocupa o espaço que sobra abaixo da imagem. */
+main:has(> .container-cadastro) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.container-cadastro {
+  padding-block: clamp(24px, 4dvh, 44px)
+    calc(28px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(ellipse at 50% 0%, #fff, transparent 75%),
+    linear-gradient(180deg, #f8f8f7, #efefed);
+  box-shadow: inset 0 1px 0 #fff;
+}
+
+.buttons-cadastro {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(80%, 320px);
+  min-height: 48px;
+  margin-inline: auto;
+  padding: 12px;
+  border-radius: 999px;
+  background: linear-gradient(115deg, #008255, #006548);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 20%),
+    0 2px 4px rgb(24 33 30 / 8%),
+    0 7px 16px rgb(24 33 30 / 10%);
+  color: white;
+}
+
+.buttons-cadastro p {
+  font:
+    500 14px/1.5 'Plus Jakarta Sans',
+    system-ui,
+    sans-serif;
+  text-align: center;
+}
+
+.buttons-cadastro a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Amplia o toque do link até as bordas do botão. */
+.buttons-cadastro a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+}
+
+.buttons-cadastro a::after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 9px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: rotate(45deg);
+  vertical-align: 1px;
+}
+
+.buttons-cadastro:has(a:focus-visible) a {
+  outline: none;
+}
+
+.buttons-cadastro:has(a:focus-visible) {
+  outline: 3px solid #005d44;
+  outline-offset: 4px;
+}
+
+.buttons-cadastro:active {
+  filter: brightness(0.86);
+  box-shadow: inset 0 2px 5px rgb(0 35 25 / 25%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .buttons-cadastro:hover:not(:active) {
+    box-shadow:
+      0 9px 20px rgb(0 70 46 / 20%),
+      0 0 0 3px rgb(21 163 101 / 16%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .buttons-cadastro {
+    transition:
+      transform 220ms ease-out,
+      filter 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .buttons-cadastro::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent 30%,
+      rgb(222 255 238 / 28%),
+      transparent 70%
+    );
+    transform: translateX(100%);
+    transition: transform 550ms ease-out;
+  }
+
+  /* O reflexo atravessa o botão ao soltar o toque ou o clique. */
+  .buttons-cadastro:active::before {
+    transform: translateX(-100%);
+    transition: none;
+  }
+
+  .buttons-cadastro:active {
+    transform: scale(0.96);
+    transition-duration: 0s;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .buttons-cadastro:hover:not(:active) {
+    transform: translateY(-3px);
+  }
+
+  .buttons-cadastro:not(:hover)::before {
+    transform: translateX(-100%);
+    transition: none;
+  }
+}
+
+.text-cds {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(calc(100% - 32px), 560px);
+  margin: 32px auto 0;
+  text-align: center;
+}
+
+.text-cds h1 {
+  font-size: min(28px, calc((100vw - 32px) / 24));
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.text-cds h3 {
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.text-cds h1 .titulo-mobile {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .text-cds {
+    width: min(calc(100% - 40px), 380px);
+    margin-top: 24px;
+    gap: 8px;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+
+  .text-cds h1 {
+    font-size: clamp(1.25rem, 6vw, 1.625rem);
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    color: #103c30;
+    white-space: normal;
+  }
+
+  .text-cds h1 .titulo-desktop {
+    display: none;
+  }
+
+  .text-cds h1 .titulo-mobile {
+    display: inline;
+  }
+
+  .text-cds h3 {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: #48544f;
+    text-wrap: balance;
+  }
+}
+
+.buttons-cadastro .acesso-mobile {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .buttons-cadastro {
+    width: min(calc(100% - 40px), 320px);
+    padding: 0;
+    background: linear-gradient(110deg, #008354, #006247);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 22%),
+      0 5px 12px rgb(0 74 49 / 16%);
+  }
+
+  .buttons-cadastro p,
+  .buttons-cadastro .acesso-mobile::before,
+  .buttons-cadastro .acesso-mobile::after {
+    display: none;
+  }
+
+  .buttons-cadastro .acesso-mobile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 52px 12px 28px;
+    font:
+      700 1rem/1.4 'Plus Jakarta Sans',
+      system-ui,
+      sans-serif;
+    letter-spacing: -0.015em;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .buttons-cadastro .acesso-mobile svg {
+    position: absolute;
+    right: 8px;
+    width: 36px;
+    height: 36px;
+    padding: 8px;
+    border-radius: 50%;
+    background: #f3fff9;
+    color: #006247;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .buttons-cadastro .acesso-mobile svg {
+      transition: transform 180ms ease-out;
+    }
+
+    .buttons-cadastro .acesso-mobile:active svg {
+      transform: translateX(3px);
+    }
+  }
+}
+
+.cards-cadastro {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 24px);
+  width: min(calc(100% - 48px), 1060px);
+  margin: 32px auto 0;
+  list-style: none;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.cards-cadastro > li {
+  --luz: rgb(56 211 146 / 36%);
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 10px;
+  padding: 26px clamp(18px, 2vw, 28px) 30px;
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse 80% 65% at 50% 20%, var(--luz), transparent),
+    linear-gradient(150deg, #006047, #003b31);
+  box-shadow: 0 8px 20px rgb(14 52 40 / 10%);
+  color: #fff;
+  text-align: center;
+}
+
+.cards-cadastro > li:nth-child(2) {
+  --luz: rgb(255 205 114 / 32%);
+}
+
+.cards-cadastro > li:nth-child(3) {
+  --luz: rgb(104 214 218 / 32%);
+}
+
+.cards-cadastro img {
+  width: clamp(120px, 12vw, 152px);
+  height: auto;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 8px 6px rgb(0 29 20 / 20%));
+}
+
+.cards-cadastro h2 {
+  font-size: clamp(1.125rem, 1.8vw, 1.375rem);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.cards-cadastro p {
+  max-width: 32ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: #dcf2e9;
+  text-wrap: balance;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cards-cadastro img {
+    transition: transform 240ms ease-out;
+  }
+
+  .cards-cadastro li:hover img {
+    transform: translateY(-4px) rotate(-2deg);
+  }
+}
+
+/* No celular, a imagem fica ao lado do título e da descrição. */
+@media (max-width: 767px) {
+  .cards-cadastro {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(calc(100% - 32px), 520px);
+    margin-top: 24px;
+    gap: 14px;
+  }
+
+  .cards-cadastro > li {
+    grid-template-columns: clamp(72px, 22vw, 108px) minmax(0, 1fr);
+    align-content: center;
+    justify-items: start;
+    gap: 6px 14px;
+    padding: 20px 16px;
+    border-radius: 20px;
+    background:
+      radial-gradient(ellipse 45% 95% at 12% 50%, var(--luz), transparent),
+      linear-gradient(120deg, #006047, #003b31);
+    text-align: left;
+  }
+
+  .cards-cadastro img {
+    grid-row: 1 / 3;
+    align-self: center;
+    width: 100%;
+    margin: 0;
+  }
+
+  .cards-cadastro h2 {
+    font-size: clamp(1rem, 4.5vw, 1.125rem);
+  }
+
+  .cards-cadastro p {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+}
+
+.text-decoration {
+  margin: 10px;
+  background-color: #008255;
+}
+
+.cadeado-acesso {
+  flex: none;
+  height: 26px;
+  object-fit: contain;
+  margin-right: 8px;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .cadeado-acesso {
+    position: absolute;
+    left: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cadeado-acesso { transition: transform 200ms ease; }
+  .buttons-cadastro:is(:hover, :focus-within, :active) .cadeado-acesso {
+    transform: rotate(-8deg) scale(1.08);
+  }
+}

@@ -1,0 +1,158 @@
+/* Ícones em dois tons e vidro líquido. Carregado depois do Acabamento.
+   O vidro fica só na camada que flutua: menu, barra do celular, topo, janelas e
+   resumo do saldo. Listas e formulários continuam com fundo sólido para leitura. */
+
+.ts-nav-layout {
+  --vidro:#0f332a9e;
+  --vidro-brilho:linear-gradient(180deg,#ffffff1f,#ffffff08 38%,#ffffff03 70%,#ffffff12);
+  --vidro-aro:inset 0 1px 0 #ffffff59,inset 1px 0 0 #ffffff1c,inset -1px 0 0 #ffffff1c,inset 0 -1px 0 #bbffe133;
+  --vidro-sombra:0 14px 36px #00100c8c;
+  position:relative; isolation:isolate;
+}
+/* Luz de fundo parada: dá ao vidro algo para refletir */
+.ts-nav-layout::before {
+  content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(540px 460px at 0 4%,#00765373,transparent 72%),
+    radial-gradient(420px 420px at 60px 100%,#0064496b,transparent 72%),
+    radial-gradient(760px 420px at 92% -8%,#00644966,transparent 72%);
+}
+
+/* Ícones */
+.ts-nav-layout .ts-nav-item svg { font-size:20px; }
+.ts-fin button svg { width:19px; height:19px; }
+.ts-nav-layout .ts-fin .selo {
+  --fundo:#e6f7ef; --traco:#007653;
+  display:grid; place-items:center; flex:none; width:42px; height:42px; padding:0; gap:0; border-radius:13px;
+  background:var(--fundo); color:var(--traco); font-size:24px;
+}
+.ts-nav-layout .ts-fin .selo[data-tom=ambar] { --fundo:#fff1e1; --traco:#ad592a; }
+.ts-nav-layout .ts-fin .selo[data-tom=azul] { --fundo:#edf1fb; --traco:#416199; }
+.ts-nav-layout .ts-fin .selo[data-tom=rosa] { --fundo:#fff2ed; --traco:#993f56; }
+.ts-nav-layout .ts-fin .selo svg { width:24px; height:24px; padding:0; margin:0; background:none; color:inherit; }
+
+/* Menu do computador: painel de vidro solto da borda */
+@media (min-width:960px) {
+  .ts-nav-layout { padding-left:calc(var(--ts-nav-largura) + 16px); }
+  .ts-nav-layout .ts-nav-lateral {
+    inset:16px auto 16px 16px; border:0; border-radius:26px;
+    background:var(--vidro-brilho),#0f332a80; box-shadow:var(--vidro-aro),var(--vidro-sombra);
+  }
+}
+.ts-nav-layout .ts-nav-coluna button.ts-nav-item { border-radius:14px; }
+.ts-nav-layout .ts-nav-coluna :is(button.ts-nav-item,.ts-nav-perfil)[aria-current] {
+  background:linear-gradient(180deg,#bbffe13d,#bbffe11f); box-shadow:inset 0 1px 0 #ffffff4d,inset 0 -1px 0 #ffffff14;
+}
+.ts-nav-layout .ts-nav-perguntar { border-color:transparent; background:#ffffff14; box-shadow:inset 0 1px 0 #ffffff40,inset 0 -1px 0 #ffffff14; }
+.ts-nav-layout .ts-nav-perguntar[aria-current] { border-color:var(--accent); background:#bbffe133; }
+.ts-nav-layout .ts-nav-conta { border-color:#ffffff24; }
+.ts-nav-layout .ts-nav-gaveta { background:var(--vidro-brilho),#0a1d18d9; -webkit-backdrop-filter:blur(24px) saturate(160%); backdrop-filter:blur(24px) saturate(160%); box-shadow:inset -1px 0 0 #ffffff33; }
+.ts-nav-layout .ts-nav-gaveta::backdrop { background:#00171099; -webkit-backdrop-filter:none; backdrop-filter:none; }
+
+/* Topo e barra do celular. O desfoque mora nos pseudo-elementos para o aro
+   ter uma lente própria, mais nítida e clara que o miolo. */
+@media (max-width:959.98px) {
+  .ts-nav-layout .ts-nav-topo { position:sticky; top:0; z-index:14; background:#0817148c; -webkit-backdrop-filter:blur(18px) saturate(160%); backdrop-filter:blur(18px) saturate(160%); }
+  .ts-nav-layout .ts-dock { background:none; border:0; box-shadow:var(--vidro-sombra); -webkit-backdrop-filter:none; backdrop-filter:none; padding:6px; }
+  .ts-dock::before,.ts-dock::after { content:''; position:absolute; inset:0; z-index:-1; border-radius:inherit; pointer-events:none; }
+  .ts-dock::before {
+    background:var(--vidro-brilho),#0b2e26ea; box-shadow:var(--vidro-aro);
+    -webkit-backdrop-filter:blur(16px) saturate(170%); backdrop-filter:blur(16px) saturate(170%);
+  }
+  .ts-dock::after {
+    padding:5px; -webkit-backdrop-filter:blur(3px) brightness(1.5) saturate(180%); backdrop-filter:blur(3px) brightness(1.5) saturate(180%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0); mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+    opacity:.55;
+  }
+  .ts-dock svg { font-size:23px; }
+  .ts-nav-layout .ts-dock button { color:#e0f3eb; }
+  .ts-nav-layout .ts-dock button[aria-current] {
+    background:linear-gradient(180deg,#bbffe129,#bbffe117); color:white; box-shadow:inset 0 1px 0 #ffffff66,inset 0 -1px 0 #ffffff1f;
+  }
+  .ts-dock button[aria-current] svg { color:var(--accent); }
+}
+
+/* Cartão principal: as moedas passam por trás da faixa de vidro */
+.n-heroi {
+  position:relative; isolation:isolate; overflow:hidden; margin:24px 0 16px; padding:clamp(18px,2.2vw,30px);
+  border-radius:28px; background:linear-gradient(125deg,#003d34,#006449);
+}
+.n-heroi>img { position:absolute; z-index:-1; right:clamp(150px,21vw,300px); bottom:18px; width:clamp(150px,17vw,215px); transform:rotate(-8deg); }
+.ts-nav-layout .noite .n-heroi .n-balance { margin:0 0 clamp(22px,3vw,38px); }
+.ts-nav-layout .noite .n-heroi .n-balance div>span { color:#d8f5e9; font-size:14px; }
+.noite .n-heroi .n-balance strong { margin-top:4px; }
+.noite .n-heroi button.n-add {
+  background:#bbffe1; color:#003d34; box-shadow:inset 0 1px 0 white;
+}
+.noite .n-heroi button.n-add:hover { background:white; }
+.ts-nav-layout .noite .n-heroi .n-stats {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(0,1fr)); gap:0; margin:0; padding:15px 0; border-radius:20px;
+  background:var(--vidro-brilho),#00261fa8; box-shadow:var(--vidro-aro);
+  -webkit-backdrop-filter:blur(7px) saturate(170%); backdrop-filter:blur(7px) saturate(170%);
+}
+.n-heroi .n-stats>div { min-width:0; padding:0 clamp(10px,1.7vw,22px); }
+.n-heroi .n-stats>div+div { border-left:1px solid #ffffff2e; }
+.ts-nav-layout .noite .n-heroi .n-stats span { color:#e0f3eb; }
+.n-heroi .n-stats b { font-size:clamp(14px,1.4vw,19px); }
+
+/* Calendário em blocos, com legenda perto dos dias */
+
+/* Controles flutuantes */
+.ts-nav-layout .noite .n-controls :is(select,button),.ts-nav-layout .noite .n-month button:not(:nth-child(2)),
+.ts-nav-layout .ts-fin .fin-filtros :is(select,.fin-mes) {
+  background-color:#1b3a31; box-shadow:inset 0 1px 0 #ffffff33,inset 0 -1px 0 #ffffff12;
+}
+.ts-nav-layout .noite .n-tabs { gap:4px; padding:4px; border-radius:24px; background:#112721; box-shadow:inset 0 1px 0 #ffffff14; }
+.ts-nav-layout .noite .n-tabs button { min-height:40px; padding:0 14px; border:0; border-radius:20px; font-size:14px; }
+.ts-nav-layout .noite .n-tabs button[aria-pressed=true] { background:linear-gradient(180deg,#bbffe138,#bbffe11c); box-shadow:inset 0 1px 0 #ffffff4d; }
+.ts-nav-layout .noite .n-tabs button[aria-pressed=true] svg { color:var(--accent); }
+.ts-nav-layout .ts-fin .fin-btn { box-shadow:inset 0 1px 0 #ffffff4d; }
+
+/* Cartões de atalho e listas */
+.ts-nav-layout .noite .n-alert { padding:14px 18px; }
+.ts-nav-layout .noite .n-event { padding:14px 0; }
+.ts-fin .fin-gasto { display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:14px; align-items:center; }
+.ts-fin .fin-gasto .selo { grid-row:1/3; }
+.ts-fin .fin-gasto progress { margin:6px 0 0; }
+.ts-fin .fin-gasto:has([data-tom=verde]) { --bar:#07976d; }
+.ts-fin .fin-gasto:has([data-tom=ambar]) { --bar:#d99a43; }
+.ts-fin .fin-gasto:has([data-tom=azul]) { --bar:#468d98; }
+.ts-fin .fin-gasto:has([data-tom=rosa]) { --bar:#ff768b; }
+.ts-nav-layout .ts-fin .fin-totais { padding:14px 5%; border:0; border-radius:18px; background:var(--vidro-brilho),#00261f8c; box-shadow:var(--vidro-aro); -webkit-backdrop-filter:blur(7px) saturate(170%); backdrop-filter:blur(7px) saturate(170%); }
+.ts-nav-layout .ts-fin .fin-saldo { background:linear-gradient(125deg,#003d34,#006449); }
+
+@media (max-width:540px) {
+  .ts-nav-layout .ts-aviso { align-items:flex-start; }
+  .ts-nav-layout .ts-aviso .fin-link { margin-left:46px; min-height:40px; }
+}
+
+/* Janelas e avisos */
+.ts-nav-layout .ts-fin .fin-modal {
+  border:0; background:var(--vidro-brilho),#0f2d26e0; box-shadow:var(--vidro-aro),0 24px 70px #000b08b3;
+  -webkit-backdrop-filter:blur(24px) saturate(170%); backdrop-filter:blur(24px) saturate(170%);
+}
+.ts-nav-layout .ts-fin .fin-modal::backdrop { background:#00171080; backdrop-filter:none; }
+.ts-nav-layout .ts-fin .fin-toast { border-radius:24px; box-shadow:var(--vidro-aro),var(--vidro-sombra); }
+
+@media (max-width:959.98px) {
+  .ts-nav-layout::before { background:radial-gradient(420px 340px at 0 0,#00765359,transparent 74%),radial-gradient(380px 380px at 100% 100%,#00644966,transparent 74%); }
+}
+@media (max-width:560px) {
+  .n-heroi { margin-top:20px; border-radius:24px; padding:18px 14px 14px; }
+  .n-heroi>img { right:-14px; bottom:12px; width:138px; }
+  .ts-nav-layout .noite .n-heroi .n-balance { padding-inline:4px; }
+  .ts-nav-layout .noite .n-heroi .n-stats span { font-size:12px; }
+  .ts-nav-layout .ts-fin .selo { width:40px; height:40px; }
+}
+
+/* Quem pede menos transparência, mais contraste, ou usa navegador sem o recurso */
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+  .ts-nav-layout::before { content:none; }
+  .ts-nav-layout :is(.ts-nav-lateral,.ts-nav-gaveta,.ts-nav-topo),.ts-dock::before,.ts-nav-layout .ts-fin .fin-modal { background:#0a1d18; -webkit-backdrop-filter:none; backdrop-filter:none; }
+  .ts-nav-layout .noite .n-heroi .n-stats,.ts-nav-layout .ts-fin .fin-totais { background:#00261f; -webkit-backdrop-filter:none; backdrop-filter:none; }
+  .ts-dock::after { content:none; }
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .ts-nav-layout :is(.ts-nav-gaveta,.ts-nav-topo),.ts-dock::before,.ts-nav-layout .ts-fin .fin-modal { background:#0a1d18; }
+  .ts-nav-layout .noite .n-heroi .n-stats,.ts-nav-layout .ts-fin .fin-totais { background:#00261f; }
+}

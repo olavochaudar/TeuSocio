@@ -1,0 +1,135 @@
+.ts-fin { --green:#007757; --line:#e2ebe6; font-size:14px; overflow-wrap:anywhere; }
+.ts-fin h1 { font-size:clamp(25px,3vw,33px); letter-spacing:-.045em; }
+.ts-fin h2 { font-size:18px; letter-spacing:-.035em; }
+.ts-fin p,.ts-fin small { display:block; color:#61766f; font-size:13px; line-height:1.55; margin-top:5px; }
+.ts-fin small { font-size:12px; }
+.ts-fin button,.ts-fin select,.ts-fin input { font:inherit; color:inherit; }
+.ts-fin button {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  font-weight:650; border:0; background:none; cursor:pointer;
+  border-radius:12px; min-height:40px; min-width:36px; padding-inline:5px;
+}
+.ts-fin svg { flex:none; }
+.ts-fin button svg { width:18px; height:18px; }
+.ts-fin button:hover { background:#80b29c22; }
+.ts-fin :is(button,summary,select,input):focus-visible { outline:3px solid #21b688; outline-offset:2px; }
+.ts-fin .fin-btn {
+  background:linear-gradient(120deg,#008560,#006548); color:white;
+  border-radius:14px; padding:12px 19px; min-height:46px; box-shadow:0 4px 10px #004c321a;
+}
+.ts-fin .fin-btn:hover { background:#005941; }
+.ts-fin .fin-link { color:var(--green); font-size:13px; white-space:nowrap; }
+.fin-row,.fin-filtros,.fin-mes,.fin-acoes,.fin-linha,.fin-indicadores>div { display:flex; align-items:center; gap:12px; }
+.fin-row { justify-content:space-between; }
+.fin-filtros { margin:22px 0; flex-wrap:wrap; }
+.ts-fin select,.ts-fin input:not([type=checkbox]),.fin-mes {
+  border:1px solid #d6e3de; border-radius:13px; background:white; min-width:0; max-width:100%;
+  min-height:44px; padding:10px 12px;
+}
+.fin-filtros select,.fin-mes { font-weight:650; font-size:13px; }
+.fin-mes { padding:0 3px; gap:0; }
+
+.fin-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+form.fin-grid { margin-top:24px; align-items:start; }
+.fin-wide,.fin-indicadores,.fin-grid>article:only-child { grid-column:1/-1; }
+.fin-card,.fin-saldo,.fin-indicadores {
+  border:1px solid var(--line); background:white; padding:22px 24px; border-radius:23px;
+  box-shadow:0 4px 16px #123f3105; min-width:0;
+}
+.fin-card h2 { padding-block:7px; }
+.fin-card strong,.fin-saldo strong { display:block; font-size:clamp(24px,2.5vw,34px); letter-spacing:-.045em; margin:5px 0 18px; }
+.fin-saldo {
+  position:relative; overflow:hidden; color:white; isolation:isolate;
+  background:radial-gradient(ellipse at 94% 7%,#18a679,transparent 56%),linear-gradient(128deg,#004537,#00795c);
+  border:none; display:flex; flex-direction:column; justify-content:center; font-weight:600;
+}
+.fin-saldo::before,.fin-saldo::after {
+  content:''; position:absolute; width:75%; aspect-ratio:1; border:1px solid #ffffff30;
+  border-radius:50%; right:-26%; top:-65%; z-index:-1;
+}
+.fin-saldo::after { right:-32%; top:-50%; }
+.fin-saldo img { width:min(24%,112px); position:absolute; top:7%; right:5%; z-index:-1; filter:drop-shadow(0 9px 12px #002e272e); }
+.fin-saldo strong { max-width:76%; }
+.fin-totais {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
+  border-radius:16px; background:#ffffff14; border:1px solid #ffffff40;
+  padding:14px 5%; backdrop-filter:blur(14px);
+}
+.fin-totais div+div { padding-left:12%; border-left:1px solid #ffffff44; }
+.fin-totais span { display:flex; align-items:center; gap:5px; font-size:13px; color:#defff1; margin-bottom:6px; }
+.fin-totais b,.fin-indicadores b,.fin-patrimonio span b { font-size:clamp(14px,1.35vw,18px); }
+.fin-patrimonio { display:flex; flex-direction:column; justify-content:center; }
+.fin-trilho { border-radius:10px; background:#edb565; height:10px; overflow:hidden; margin-bottom:18px; }
+.fin-trilho i { display:block; background:#09946d; height:100%; border-right:3px solid white; }
+.fin-patrimonio span { color:#677871; font-size:13px; }
+.fin-patrimonio span b { display:block; margin-top:5px; color:#103e32; }
+.fin-patrimonio span:before { content:''; width:9px; height:9px; display:inline-block; border-radius:50%; background:#09946d; margin-right:7px; }
+.fin-patrimonio span+span:before { background:#edb565; }
+.fin-indicadores { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.fin-indicadores>div+div { border-left:1px solid var(--line); padding-left:12%; }
+.fin-indicadores small { margin:0 0 3px; }
+.fin-indicadores svg,.fin-ico {
+  display:grid; place-items:center; flex:none; width:40px; height:40px; border-radius:13px; background:#e6f7ef; color:#007759;
+}
+.fin-indicadores svg { padding:10px; }
+.fin-indicadores>div:nth-child(2) svg { background:#fff1e1; color:#ad592a; }
+.fin-indicadores>div:last-child svg { background:#edf1fb; color:#416199; }
+.fin-linha { padding:13px 0; }
+.fin-linha+.fin-linha,.fin-barra+.fin-barra { border-top:1px solid #eef2f0; }
+.fin-linha>div:nth-child(2) { margin-right:auto; min-width:0; }
+.fin-linha>b { max-width:34%; text-align:right; }
+.fin-linha>small { min-width:75px; }
+.fin-positivo { color:var(--green); }
+.fin-acoes { gap:0; color:#627871; }
+.fin-acoes button svg { width:16px; }
+.fin-barra { padding:12px 0; }
+.fin-barra progress { display:block; width:100%; height:8px; appearance:none; border:none; margin:10px 0; background:#eef4f1; border-radius:12px; overflow:hidden; }
+.fin-barra progress::-webkit-progress-bar { background:#eef4f1; }
+.fin-barra progress::-webkit-progress-value { background:var(--bar,#07976d); border-radius:10px; }
+.fin-barra progress::-moz-progress-bar { background:var(--bar,#07976d); }
+.fin-barra:nth-child(3n) { --bar:#468d98; }
+.fin-barra:nth-child(4n) { --bar:#d99a43; }
+.fin-form { display:grid; gap:14px; grid-template-columns:minmax(0,1fr); }
+.fin-form label { display:grid; font-size:14px; font-weight:600; gap:7px; }
+.fin-form select,.fin-form input:not([type=checkbox]) { width:100%; font-weight:400; font-size:16px; }
+.fin-form .fin-toggle { display:flex; align-items:center; justify-content:space-between; padding-block:6px; }
+.fin-toggle input { accent-color:var(--green); width:21px; height:21px; }
+.fin-modal { width:min(92%,440px); max-height:90dvh; border:none; margin:auto; padding:24px; color:#103e32; border-radius:24px; }
+.fin-modal::backdrop { background:#002a2280; backdrop-filter:blur(6px); }
+body:has(.fin-modal[open]) { overflow:hidden; }
+.fin-toast { position:fixed; bottom:20px; left:50%; translate:-50% 0; z-index:30; background:#003e32; color:white; padding:14px 22px; border-radius:14px; width:max-content; max-width:90vw; pointer-events:none; }
+.ts-fin [role=alert] { color:#ab2424; }
+.ts-fin summary { cursor:pointer; padding:12px 0; font-weight:650; }
+@media (prefers-reduced-motion:no-preference) {
+  .ts-fin button { transition:background-color .2s,transform .18s; }
+  .ts-fin button:active { transform:scale(.96); }
+  .fin-modal[open] { animation:fin-aparecer .2s ease-out; }
+}
+@keyframes fin-aparecer { from { opacity:0; translate:0 10px; } }
+@media (max-width:1150px) {
+  .fin-card,.fin-saldo,.fin-indicadores { padding:17px; }
+  .fin-grid { gap:14px; }
+  .fin-indicadores>div+div { padding-left:6%; }
+}
+@media (max-width:800px),(min-width:960px) and (max-width:1100px) {
+  .fin-grid { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:640px) {
+  .fin-top { align-items:stretch; flex-direction:column; gap:16px; }
+  .fin-filtros { gap:8px; margin:15px 0; justify-content:space-between; }
+  .fin-filtros select { padding-inline:6px; max-width:100%; }
+  .fin-mes button { min-width:30px; padding-inline:3px; }
+  .fin-mes button:nth-child(2) { font-size:12px; }
+  .fin-indicadores { grid-template-columns:1fr; }
+  .fin-indicadores>div+div { border:none; padding:0; }
+  .fin-indicadores>div div { display:flex; gap:6px; align-items:center; flex:1; justify-content:space-between; }
+  .fin-indicadores svg { width:32px; height:32px; padding:7px; }
+  .fin-linha { gap:8px; font-size:13px; }
+  .fin-linha .fin-ico { display:none; }
+  .fin-linha .fin-link { padding:0; font-size:12px; }
+  .fin-linha>div:nth-child(2) { flex:1; }
+  .fin-linha .fin-acoes button { min-width:32px; }
+  .fin-linha>small { min-width:0; }
+  .fin-saldo { padding-top:12px; }
+  .fin-saldo img { top:10%; }
+}

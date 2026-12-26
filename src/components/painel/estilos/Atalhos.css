@@ -1,0 +1,10 @@
+/* Botões redondos com o nome embaixo */
+.at { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:8px; }
+.ts-nav-layout .ts-fin .at button { display:flex; flex-direction:column; align-items:center; justify-content:start; gap:9px; min-width:0; min-height:86px; padding:0; border-radius:18px; background:none; color:#e0f3eb; font-size:13px; font-weight:550; line-height:1.25; text-align:center; }
+.ts-nav-layout .ts-fin .at i { position:relative; display:grid; place-items:center; width:56px; height:56px; border:1px solid #ffffff14; border-radius:50%; background:#182d26; color:#bbffe1; transition:background-color .18s; }
+.ts-nav-layout .ts-fin .at button:first-child i { border-color:transparent; background:#bbffe1; color:#00382d; }
+.ts-nav-layout .ts-fin .at button:hover i { background:#24473b; }
+.ts-nav-layout .ts-fin .at button:first-child:hover i { background:white; }
+.ts-nav-layout .ts-fin .at i svg { width:23px; height:23px; }
+.ts-nav-layout .ts-fin .at i b { position:absolute; top:-3px; right:-3px; min-width:22px; padding:0 6px; border:2px solid var(--page); border-radius:12px; background:#ffd09a; color:#3a2a10; font-size:12px; font-weight:700; line-height:18px; }
+@media (min-width:561px) { .at[data-celular] { display:none; } }

@@ -1,0 +1,73 @@
+/* Cards de registro. Cada card responde, nesta ordem: o que é, quanto e quando. */
+.ts-nav-layout .ts-fin .rg-grade { grid-column:1/-1; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr)); align-items:start; gap:16px; }
+.ts-nav-layout .ts-fin .rg-card { --tom:#c9e3d9; --fundo-tom:#ffffff14; display:grid; gap:18px; margin:0; padding:20px; border-radius:24px; background:linear-gradient(180deg,#19362e,#122922); box-shadow:inset 0 1px 0 #ffffff1a; }
+.ts-nav-layout .ts-fin .rg-card[data-tom=perto] { --tom:#ffd09a; --fundo-tom:#4a3a22; }
+.ts-nav-layout .ts-fin .rg-card[data-tom=atraso] { --tom:#ffc4cc; --fundo-tom:#5b2c3a; }
+.ts-nav-layout .ts-fin .rg-card[data-tom=pago] { --tom:#bbffe1; --fundo-tom:#0f4d3b; }
+.rg-topo { display:flex; align-items:center; gap:14px; min-width:0; }
+.rg-topo>div:not(.fin-acoes) { flex:1; min-width:0; }
+.rg-topo h2 { margin:0; padding:0; font-size:17px; line-height:1.3; overflow-wrap:anywhere; }
+.rg-topo small { display:block; margin-top:2px; font-size:13px; }
+.ts-nav-layout .ts-fin .rg-topo .selo { width:48px; height:48px; border-radius:16px; }
+.ts-nav-layout .ts-fin .rg-topo .fin-acoes { margin:0 -8px 0 0; }
+.rg-valor { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:10px; }
+.rg-valor small { display:block; font-size:13px; }
+.ts-nav-layout .ts-fin .rg-valor strong { margin:3px 0 0; font-size:28px; line-height:1.15; letter-spacing:-.035em; }
+.rg-valor strong+small { margin-top:4px; }
+.rg-prazo { display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:20px; background:var(--fundo-tom); color:var(--tom); font-size:13px; font-weight:650; }
+.rg-prazo svg { width:18px; height:18px; }
+.rg-andamento { display:grid; gap:9px; }
+.rg-andamento small { font-size:13px; }
+.rg-parcelas { display:flex; gap:4px; }
+.ts-fin .rg-parcelas i { flex:1; height:8px; border-radius:4px; background:#33524a; }
+.ts-fin .rg-parcelas i[data-paga] { background:var(--accent); }
+.ts-nav-layout .ts-fin .rg-andamento progress { display:block; width:100%; height:8px; appearance:none; border:0; border-radius:8px; overflow:hidden; background:#33524a; }
+.rg-andamento progress::-webkit-progress-bar { background:#33524a; }
+.rg-andamento progress::-webkit-progress-value { border-radius:8px; background:var(--accent); }
+.rg-andamento progress::-moz-progress-bar { background:var(--accent); }
+.rg-card:is([data-tom=perto],[data-tom=atraso]) .rg-andamento progress::-webkit-progress-value { background:var(--tom); }
+.rg-card:is([data-tom=perto],[data-tom=atraso]) .rg-andamento progress::-moz-progress-bar { background:var(--tom); }
+.rg-botoes { display:grid; gap:6px; }
+.ts-nav-layout .ts-fin .rg-acao { width:100%; min-height:46px; padding:11px 20px; gap:9px; border-radius:23px; background:#bbffe121; color:#d8f5e9; font-size:14px; box-shadow:inset 0 1px 0 #ffffff26; }
+.ts-nav-layout .ts-fin .rg-acao svg { color:var(--accent); }
+.ts-nav-layout .ts-fin .rg-acao:hover { background:#bbffe138; }
+.ts-fin .rg-card details { margin:0; padding:0; border-top:1px solid var(--edge); }
+.rg-card summary { padding:13px 0; color:var(--accent); font-size:14px; font-weight:600; cursor:pointer; }
+.rg-card details p { display:grid; grid-template-columns:minmax(0,1fr) auto 68px; gap:10px; margin:0; padding:8px 0; font-size:13px; }
+.rg-card details p>:last-child { text-align:right; }
+.rg-dados { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0; }
+.rg-dados>div { min-width:0; padding:12px 14px; border-radius:16px; background:#ffffff0d; }
+.rg-dados dt { color:var(--muted); font-size:12.5px; line-height:1.35; }
+.rg-dados dd { margin:4px 0 0; font-weight:700; overflow-wrap:anywhere; }
+.rg-anel { position:relative; display:grid; place-items:center; flex:none; width:64px; height:64px; color:white; }
+.rg-anel>svg:first-child { position:absolute; inset:0; width:64px; height:64px; transform:rotate(-90deg); }
+.rg-anel circle { fill:none; stroke:#33524a; stroke-width:6; }
+.rg-anel circle+circle { stroke:var(--accent); stroke-linecap:round; }
+.rg-anel>svg:last-child { width:24px; height:24px; color:var(--accent); }
+.rg-anel b { font-size:14px; }
+
+/* Lançamentos agrupados por dia */
+.rg-dia { margin-top:22px; }
+.rg-dia>header { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:0 4px 9px; color:var(--muted); font-size:13px; font-weight:600; }
+.rg-dia h3 { margin:0; color:#e0f3eb; font-size:14px; font-weight:650; }
+.rg-dia h3::first-letter { text-transform:uppercase; }
+.rg-dia>div { overflow:hidden; border-radius:20px; background:#19362e; box-shadow:inset 0 1px 0 #ffffff1a; }
+.ts-nav-layout .ts-fin .rg-dia .fin-linha { display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; gap:2px 14px; padding:13px 10px 13px 16px; }
+.ts-nav-layout .ts-fin .rg-dia .fin-linha+.fin-linha { border-top:1px solid #ffffff12; }
+.ts-nav-layout .ts-fin .rg-dia .fin-linha>div:nth-child(2) { width:auto; margin:0; }
+.rg-dia .fin-linha>div:nth-child(2) b { display:block; overflow-wrap:anywhere; }
+.rg-dia .fin-linha>div:nth-child(2) small { display:block; margin-top:3px; font-size:13px; }
+.ts-nav-layout .ts-fin .rg-dia .fin-linha>b { max-width:none; font-size:16px; white-space:nowrap; }
+.rg-dia .fin-linha>small { padding-right:12px; }
+@media (hover:hover) { .rg-dia .fin-linha:hover { background:#ffffff0a; } }
+
+@media (max-width:540px) {
+  .ts-nav-layout .ts-fin .rg-grade { gap:14px; }
+  .ts-nav-layout .ts-fin .rg-card { padding:18px 16px; }
+  /* Valor e botões dividem a coluna da direita, para o nome ter espaço */
+  .ts-nav-layout .ts-fin .rg-dia .fin-linha { grid-template-columns:auto minmax(0,1fr) auto; gap:0 12px; padding:12px 14px 6px; }
+  .rg-dia .fin-linha>.selo,.rg-dia .fin-linha>div:nth-child(2) { grid-row:1/3; }
+  .ts-nav-layout .ts-fin .rg-dia .fin-linha>b { font-size:15px; }
+  .ts-nav-layout .ts-fin .rg-dia .fin-linha>:is(.fin-acoes,small) { grid-column:3; justify-self:end; margin:0 -10px 0 0; padding:0; }
+  .ts-nav-layout .ts-fin .rg-dia .fin-linha>small { padding:6px 10px 10px; }
+}

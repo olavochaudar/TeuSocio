@@ -1,0 +1,35 @@
+/* Movimento do painel em um lugar só: entra uma vez, responde ao toque e some com movimento reduzido.
+   Só usa opacidade, posição e recorte, que não refazem o desenho da página. */
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes an-entrar { from { opacity:0; transform:translateY(14px); } }
+  @keyframes an-linha { from { opacity:0; transform:translateX(10px); } }
+  @keyframes an-barra { from { clip-path:inset(0 100% 0 0 round 6px); } to { clip-path:inset(0 0 0 0 round 6px); } }
+  @keyframes an-traco { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+  @keyframes an-aparecer { from { opacity:0; } }
+
+  .ts-fin :is(.fin-card,.fin-saldo,.rg-card,.rd-box,.cs,.ct-item,.ct-outra,.cb,.n-heroi,.n-alert,.au-topo,.dq,.rs,.cv-limite,.as-abre,.as form,.as-ideias) { animation:an-entrar .38s cubic-bezier(.2,.8,.3,1) backwards; }
+  .ts-fin :is(.fin-card,.rg-card,.rd-box,.ct-item,.ct-outra,.as form):nth-child(2) { animation-delay:.05s; }
+  .ts-fin :is(.fin-card,.rg-card,.rd-box,.ct-item,.as-ideias):nth-child(3) { animation-delay:.1s; }
+  .ts-fin :is(.fin-card,.rg-card,.rd-box,.ct-item,.as-ideias):nth-child(4) { animation-delay:.15s; }
+  .ts-fin :is(.fin-card,.rg-card,.ct-item):nth-child(n+5) { animation-delay:.2s; }
+  .ts-fin .ct-detalhe { animation-delay:.1s; }
+
+  /* Trocar de conta, cartão ou mês */
+  .ct-troca>* { animation:an-linha .26s cubic-bezier(.2,.8,.3,1) backwards; }
+  .ct-troca>:nth-child(2) { animation-delay:.03s; }
+  .ct-troca>:nth-child(3) { animation-delay:.06s; }
+  .ct-troca>:nth-child(4) { animation-delay:.09s; }
+  .ct-troca>:nth-child(n+5) { animation-delay:.12s; }
+
+  .ts-fin progress,.fin-trilho i,.dq-barra,.mk-barra i { animation:an-barra .6s .12s cubic-bezier(.2,.8,.3,1) backwards; }
+  .ct-traco { stroke-dasharray:1; animation:an-traco .8s .1s ease-out backwards; }
+  .ct-area { animation:an-aparecer .5s .45s ease-out backwards; }
+
+  .ts-fin :is(.ct-item,.ct-outra,.cot-app) { transition:transform .18s ease-out,border-color .18s,background-color .18s; }
+  .ts-fin :is(.ct-item:has(h2 button:active),.ct-outra:active,.cot-app:active) { transform:scale(.98); }
+  @media (hover:hover) {
+    .ts-fin :is(.ct-item,.ct-outra,.cot-app):hover:not(:active) { transform:translateY(-3px); }
+    .ts-fin :is(.ct-item,.cot-app):hover :is(.selo,.selo-marca) { transform:scale(1.06); }
+    .ts-fin :is(.ct-item,.cot-app) .selo { transition:transform .18s ease-out; }
+  }
+}

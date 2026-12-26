@@ -1,0 +1,24 @@
+.mk-moedas { margin-bottom:20px; }
+.mk-nome { display:flex; align-items:center; gap:8px; }
+.mk-nome svg { width:24px; height:24px; color:var(--accent); }
+.mk-moedas .fin-card strong { margin-bottom:6px; font-variant-numeric:tabular-nums; }
+.mk-linha { display:block; width:100%; height:60px; margin:14px 0 8px; }
+.mk-linha polyline { fill:none; stroke:var(--accent); stroke-width:2; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+.mk-fonte { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:10px; }
+.mk-fonte button { flex:none; }
+.mk-comparador { margin-top:20px; }
+.mk-campos { max-width:560px; margin:20px 0 26px; }
+.mk-comparador h3 { font-size:15px; font-weight:650; }
+.mk-lista { list-style:none; margin:6px 0 18px; padding:0; }
+.mk-lista li { padding:16px 0; font-variant-numeric:tabular-nums; }
+.mk-lista li+li { border-top:1px solid var(--edge); }
+.mk-lista small { display:block; margin-top:4px; line-height:1.5; }
+.mk-barra { height:8px; margin:10px 0; border-radius:10px; background:#243e36; overflow:hidden; }
+.mk-barra i { display:block; height:100%; border-radius:10px; background:var(--accent); }
+.ts-fin .mk-lista .mk-aviso { color:#ffbe60; }
+.mk-comparador summary { min-height:44px; display:flex; align-items:center; color:var(--accent); font-size:14px; font-weight:600; cursor:pointer; }
+@media(max-width:560px) {
+  .mk-fonte { flex-direction:column; align-items:flex-start; }
+  .mk-campos .cp-faixa>div { grid-auto-flow:row; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .mk-campos .cp-par label { align-content:end; }
+}

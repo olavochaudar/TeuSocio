@@ -1,25 +1,42 @@
-import { useEffect, useState } from 'react'
-import { Cadastro } from './components/Cadastro'
-import { CriaçãoConta } from './components/CriaçãoConta'
-import { Header } from './components/Header'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Login } from './pages/Login'
-import { Inicio } from './components/Inicio'
-import { auth, avisoAuth, concluirRetorno } from './auth'
+import { Inicio } from './components/acesso/Inicio'
+import { acesso, avisoAuth, concluirRetorno, configurado } from './auth'
 
 const pagina = window.location.pathname.toLowerCase().replace(/\/$/, '')
 const retorno = pagina === '/auth/callback'
 
+// Cada tela pesada fica em um arquivo próprio, baixado só quando é usada.
+const baixarCadastro = () => import('./components/acesso/Cadastro')
+const baixarConta = () => import('./components/acesso/CriaçãoConta')
+const baixarPainel = () => import('./components/painel/Header')
+const Cadastro = lazy(() => baixarCadastro().then(m => ({ default: m.Cadastro })))
+const CriaçãoConta = lazy(() => baixarConta().then(m => ({ default: m.CriaçãoConta })))
+const Header = lazy(() => baixarPainel().then(m => ({ default: m.Header })))
+
 export default function App() {
+  return <Suspense fallback={null}><Telas /></Suspense>
+}
+
+function Telas() {
   const [usuario, setUsuario] = useState(null)
-  const [carregando, setCarregando] = useState(!!auth || retorno)
+  const [carregando, setCarregando] = useState(configurado || retorno)
   const [aviso, setAviso] = useState('')
 
   useEffect(() => {
     let ativo = true
-    const inscricao = auth?.onAuthStateChange((evento, sessao) => {
+    let inscricao
+    acesso.then(auth => {
       if (!ativo) return
-      setUsuario(sessao?.user ?? null)
-      if (evento === 'INITIAL_SESSION' && !retorno) setCarregando(false)
+      inscricao = auth?.onAuthStateChange((evento, sessao) => {
+        if (!ativo) return
+        setUsuario(sessao?.user ?? null)
+        if (evento === 'INITIAL_SESSION' && !retorno) setCarregando(false)
+      })
+    }).catch(erro => {
+      if (!ativo) return
+      setAviso(avisoAuth(erro))
+      setCarregando(false)
     })
     if (retorno) {
       concluirRetorno().then(mensagem => {
@@ -36,6 +53,7 @@ export default function App() {
 
   async function sair() {
     try {
+      const auth = await acesso
       const { error } = await auth.signOut({ scope: 'local' })
       if (error) throw error
       window.location.replace('/')
@@ -44,8 +62,12 @@ export default function App() {
     }
   }
 
+  if (import.meta.env.DEV && pagina === '/previa') {
+    const exemplo = { id: 'demonstracao', email: 'lincon@example.com', user_metadata: { full_name: 'Lincon' } }
+    return <Header usuario={exemplo} sair={() => window.location.assign('/')} />
+  }
   if (carregando) return <main className="tela-sessao" role="status">Verificando acesso…</main>
-  if (usuario) return <Header usuario={usuario} sair={sair} aviso={aviso} />
+  if (usuario) return <Header key={usuario.id} usuario={usuario} sair={sair} aviso={aviso} />
   if (pagina === '/login') return <Login />
   if (pagina === '/login-pj') return <Login pj />
   if (pagina === '/cadastro') return <Cadastro />

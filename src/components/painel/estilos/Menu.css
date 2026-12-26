@@ -1,0 +1,39 @@
+/* Menu: marca e perfil ficam parados e só a lista rola, com as pontas sumindo aos poucos. */
+.ts-nav-layout .ts-nav-lateral { overflow:hidden; }
+.ts-nav-layout .ts-nav-coluna { gap:12px; padding-top:max(18px,env(safe-area-inset-top)); padding-bottom:max(12px,env(safe-area-inset-bottom)); }
+.ts-nav-layout .ts-nav-coluna nav {
+  margin-right:-12px; padding:4px 1px 14px 0; overflow:hidden auto; overscroll-behavior:contain;
+  scrollbar-gutter:stable; scrollbar-width:thin; scrollbar-color:transparent transparent; scroll-padding-block:44px;
+}
+.ts-nav-coluna nav:is(:hover,:focus-within) { scrollbar-color:#bbffe14d transparent; }
+@property --topo { syntax:'<length>'; inherits:false; initial-value:0px; }
+@property --base { syntax:'<length>'; inherits:false; initial-value:0px; }
+@supports (animation-timeline:scroll()) {
+  .ts-nav-layout .ts-nav-coluna nav {
+    -webkit-mask:linear-gradient(transparent,#000 var(--topo),#000 calc(100% - var(--base)),transparent);
+    mask:linear-gradient(transparent,#000 var(--topo),#000 calc(100% - var(--base)),transparent);
+    animation:menu-pontas linear both; animation-timeline:scroll(self);
+  }
+  @keyframes menu-pontas { 0% { --topo:0px; --base:34px; } 12%,88% { --topo:34px; --base:34px; } 100% { --topo:34px; --base:0px; } }
+}
+@media (hover:none) { .ts-nav-layout .ts-nav-coluna nav { margin-right:0; padding-right:0; scrollbar-width:none; scrollbar-gutter:auto; } }
+
+.ts-nav-layout .ts-nav-coluna button.ts-nav-item { min-height:46px; margin:2px 0; padding:6px 14px 6px 7px; gap:12px; }
+.ts-nav-item>i { display:grid; place-items:center; flex:none; width:34px; height:34px; border-radius:11px; background:#ffffff12; transition:background-color .18s; }
+.ts-nav-layout .ts-nav-item>i svg { color:#bfe0d3; }
+.ts-nav-layout .ts-nav-item[aria-current]>i { background:#bbffe1; }
+.ts-nav-layout .ts-nav-item[aria-current]>i svg { color:#00614a; }
+.ts-nav-layout .ts-nav-grupo { margin-top:12px; }
+.ts-nav-layout .ts-nav-coluna .ts-nav-abrir { min-height:40px; padding:0 12px; }
+.ts-nav-layout .ts-nav-coluna .ts-nav-perguntar { min-height:52px; padding:9px 14px 9px 10px; gap:12px; border-radius:26px; font-weight:600; }
+.ts-nav-layout .ts-nav-coluna .ts-nav-perfil { min-height:52px; padding:7px 10px; }
+
+@media (max-height:420px) {
+  .ts-nav-layout .ts-nav-lateral { overflow-y:auto; }
+  .ts-nav-layout .ts-nav-coluna nav { -webkit-mask:none; mask:none; animation:none; overflow:visible; overscroll-behavior:auto; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ts-nav-grupo .ts-nav-item { animation:menu-abrir .2s ease-out; }
+  @keyframes menu-abrir { from { opacity:0; transform:translateY(-5px); } }
+}
+

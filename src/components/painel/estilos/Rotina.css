@@ -1,0 +1,44 @@
+.ts-fin .rd {color:#f5fff9;max-width:1120px;margin:auto;display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+.rd :is(.rd-row,.rd-actions,nav,.rd-item){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rd .rd-row{justify-content:space-between}
+.rd header small,.rd h2:first-letter{text-transform:capitalize}
+.ts-fin .rd :is(p,small){color:var(--muted);line-height:1.55}
+.ts-fin .rd :is(header small,strong,.rd-result b){color:var(--accent)}
+.rd nav{gap:5px;border-bottom:1px solid var(--edge);padding-bottom:10px}
+.ts-fin .rd nav button{padding:0 12px;font-size:13px}
+.ts-fin .rd button:is([aria-current=page],[aria-pressed=true]){background:var(--accent);color:#08231a}
+.rd-grid,.rd-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:18px}
+.rd-box{background:var(--surface);border:1px solid var(--edge);border-radius:24px;padding:clamp(16px,2vw,28px);min-width:0}
+.rd .rd-box>nav,.rd .rd-box>form,.rd h2+.rd-stack{margin-top:18px}
+.rd .rd-stack,.rd form,.rd label{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.rd label{gap:8px;font-size:13px;font-weight:600}
+.ts-fin .rd :is(input,select){min-width:0;max-width:100%;box-sizing:border-box;color-scheme:dark;color:white;background:#091d18;border:1px solid #35594e;accent-color:var(--accent);padding:10px 12px;border-radius:12px;min-height:44px;font-size:16px}
+.ts-fin .rd input{width:100%}
+.ts-fin .rd input[type=range]{padding:0;min-height:28px}
+.ts-fin .rd button:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+.rd i{display:inline-block;background:var(--accent);width:6px;height:6px;border-radius:50%}
+.rd i.rd-gold{background:#ffbf69}
+.rd [aria-pressed=true] i{outline:1px solid #13372a;background:#13372a}
+.rd .rd-item{margin-top:12px;padding:12px 0 0;border-top:1px solid var(--edge);gap:5px;flex-wrap:nowrap}
+.rd-item>div{flex:1;min-width:0}
+.ts-fin .rd-check{border:1px solid #558576;min-height:32px;min-width:32px;margin-right:6px}
+.rd-empty{padding:46px 8px;text-align:center}
+.rd-empty svg{width:30px;height:30px;color:var(--accent)}
+.rd .rd-result{background:linear-gradient(120deg,#124b39,#102a24);display:grid;gap:12px}
+.rd strong{font-size:clamp(30px,4vw,46px);letter-spacing:-.045em}
+.ts-fin .rd [role=alert]{color:#ffbdaf}
+@media(max-width:1050px){.rd-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:540px){.ts-fin .rd{gap:14px}.ts-fin .rd nav button{padding:0 6px;font-size:12px}.rd .rd-pair{gap:8px}.ts-fin .rd input{padding-inline:6px}.ts-fin .rd .fin-btn{padding:10px 12px}.rd .rd-box{padding:14px;border-radius:18px}}
+@media(max-width:370px){.rd .rd-pair{grid-template-columns:minmax(0,1fr)}}
+
+.ts-nav-layout .ts-fin .rd form input:not([type=range]){
+  background:#091d18!important;
+  color:#f5fff9!important;
+  -webkit-text-fill-color:#f5fff9;
+  border:1px solid #35594e;
+  border-radius:12px;
+  box-shadow:none;
+}
+.ts-nav-layout .ts-fin .rd form input::placeholder{color:#acc7bd;-webkit-text-fill-color:#acc7bd}
+.ts-fin .rd header small{text-transform:none}
+.ts-fin .rd{padding-bottom:95px}

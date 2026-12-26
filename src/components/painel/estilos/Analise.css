@@ -1,0 +1,33 @@
+.ts-analise { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ts-analise h2 { display:flex; align-items:center; gap:10px; }
+.ts-analise h2 svg,.ts-analise .ts-aviso small { color:var(--accent); }
+.ts-analise form { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; margin:22px 0 14px; }
+.ts-analise form input[name="pergunta"] { background:var(--page); border-color:#426258; font-size:16px; padding:14px; }
+.ts-sugestoes { display:flex; flex-wrap:wrap; gap:8px; }
+.ts-analise .ts-sugestoes button {
+  font-size:13px; color:var(--accent); font-weight:600; background:#70efbb0d;
+  padding:9px 14px; border:1px solid var(--edge); border-radius:20px;
+}
+.ts-analise .ts-sugestoes button:hover { background:#70efbb22; }
+.ts-resposta { margin-top:22px; background:var(--page); border-radius:16px; padding:18px; }
+.ts-analise .ts-resposta p { white-space:pre-line; margin-top:10px; line-height:1.8; font-size:15px; }
+.ts-comparacao,.ts-aviso { border-bottom:1px solid var(--edge); padding-block:18px; }
+.ts-comparacao { display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px 14px; align-items:baseline; }
+.ts-comparacao span { text-align:right; }
+.ts-comparacao small { grid-column:2 / -1; text-align:right; }
+.ts-periodos { color:var(--accent); font-size:13px; }
+.ts-comparacao + h2 { margin-top:22px; }
+.ts-aviso { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.ts-aviso>div { flex:1 1 210px; }
+.ts-analise .ts-aviso small { margin:0 0 6px; font-weight:700; }
+.ts-analise .ts-aviso small:is([data-tipo="atraso"],[data-tipo="duplicada"]) { color:#ffacb9; }
+.ts-analise .ts-aviso small:is([data-tipo="atipica"],[data-tipo="orcamento"]) { color:#f2cb85; }
+.ts-aviso:last-child,.ts-comparacao:last-child { border-bottom:0; }
+@media(max-width:540px) {
+  .ts-comparacao { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ts-comparacao b { grid-column:1 / -1; margin-bottom:5px; }
+  .ts-comparacao span:first-of-type { text-align:left; }
+  .ts-comparacao small { grid-column:1 / -1; }
+  .ts-periodos b { display:none; }
+  .ts-analise .ts-sugestoes button { min-height:44px; }
+}

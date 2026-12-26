@@ -1,0 +1,85 @@
+/* Botões com respiro igual em todo o painel, janelas de cadastro e logos de marcas. */
+.ts-nav-layout .ts-fin .fin-btn { min-height:48px; padding:12px 24px; gap:10px; line-height:1.25; }
+.ts-nav-layout .ts-fin .fin-btn:has(>svg:first-child) { padding-left:20px; }
+.ts-nav-layout .ts-fin .fin-link { min-height:44px; padding:10px 16px; gap:8px; border-radius:22px; font-size:14px; }
+.ts-nav-layout .ts-fin .rd-actions>button:not(.fin-btn,.fin-link),.ts-nav-layout .ts-fin .rd-box>button { min-height:44px; padding:10px 18px; gap:8px; border-radius:22px; }
+.ts-nav-layout .ts-fin .ft-atalhos button { min-height:44px; padding:11px 18px; gap:9px; }
+.ts-nav-layout .ts-fin :is(.fin-abas,.rd>nav) button { padding:0 16px; gap:8px; }
+.ts-nav-layout .noite button.n-add { min-height:48px; padding:0 24px; gap:10px; }
+
+/* Logo de marca: sempre sobre branco, com margem de proteção */
+.ts-nav-layout .ts-fin .selo.selo-marca { background:white; color:#33534a; padding:5px; overflow:hidden; grid-template:minmax(0,1fr)/minmax(0,1fr); box-shadow:inset 0 0 0 1px #00261f14; }
+.selo-marca img { display:block; width:100%; height:100%; min-height:0; object-fit:contain; }
+.selo-marca img[data-simbolo] { object-fit:cover; object-position:left center; }
+
+/* Na escolha do banco há espaço para o logo inteiro */
+.ts-nav-layout .ts-fin .cp-grade .selo-marca { width:min(78px,92%); height:44px; padding:7px 8px; }
+.cp-grade .selo-marca img[data-simbolo] { object-fit:contain; object-position:center; }
+.ts-nav-layout .ts-fin .cp-grade .selo-marca svg { width:30px; height:30px; }
+
+/* Cadastros */
+.ts-nav-layout .ts-fin .fin-modal { width:min(94%,500px); max-height:min(92dvh,820px); padding:0; border-radius:28px; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#bbffe140 transparent; }
+.ts-nav-layout .fin-modal .fin-form { gap:20px; padding:24px 24px 0; }
+.ts-nav-layout .fin-modal .fin-form p { margin:0; font-size:14px; line-height:1.5; }
+.ts-nav-layout .fin-modal h2 { margin:0; }
+.ts-nav-layout .ts-fin .cp-fechar { display:grid; place-items:center; width:44px; height:44px; padding:0; margin:-6px -8px -6px 0; border-radius:50%; background:#ffffff14; }
+.cp-rodape { position:sticky; bottom:0; z-index:2; display:grid; gap:10px; margin:0 -24px; padding:14px 24px max(20px,env(safe-area-inset-bottom)); background:linear-gradient(transparent,#0f2d26 18px); }
+.cp-rodape:empty { padding:0 0 24px; background:none; }
+.cp-rodape .fin-btn { width:100%; }
+.ts-nav-layout .fin-form .cp-rodape [role=alert] { padding:12px 16px; border-radius:14px; background:#4b1f2b; color:#ffd9d2; }
+.fin-form label>small { color:var(--muted); font-weight:400; font-size:13px; line-height:1.45; }
+.ts-nav-layout .ts-fin .fin-form :is(input:not([type=checkbox],[type=radio]),select) { min-height:50px; padding:12px 16px; border-radius:14px; }
+
+.ts-nav-layout .cp-valor>span { display:flex; align-items:center; gap:10px; padding:0 18px; border:1px solid #426258; border-radius:18px; background:#0a1d18; }
+.cp-valor b { white-space:nowrap; color:var(--accent); font-size:18px; font-weight:600; }
+.ts-nav-layout .ts-fin .fin-form .cp-valor input:not([type=checkbox],[type=radio]) { min-height:62px; padding:0; border:0; background:none; box-shadow:none; font-size:28px; font-weight:650; letter-spacing:-.02em; outline:none; }
+.cp-valor>span:focus-within { outline:3px solid #21b688; outline-offset:2px; }
+
+.cp-opcoes { min-width:0; margin:0; padding:0; border:0; }
+.cp-opcoes legend { margin-bottom:9px; padding:0; font-size:14px; font-weight:600; }
+.cp-opcoes>div { display:grid; gap:8px; }
+.cp-opcoes>div>label { position:relative; display:flex; align-items:center; justify-content:center; gap:8px; min-height:46px; padding:9px 14px; border-radius:15px; background:#ffffff0f; color:#e0f3eb; font-size:14px; font-weight:550; text-align:center; cursor:pointer; }
+.ts-nav-layout .ts-fin .cp-opcoes input { position:absolute; inset:0; width:100%; height:100%; min-height:0; margin:0; padding:0; opacity:0; cursor:pointer; }
+.cp-opcoes label>svg { flex:none; width:20px; height:20px; color:var(--accent); }
+.cp-opcoes label:has(:checked) { background:#1c5a47; color:white; box-shadow:inset 0 0 0 2px var(--accent); }
+.cp-opcoes label:has(:focus-visible) { outline:3px solid #21b688; outline-offset:2px; }
+.cp-opcoes:disabled { opacity:.6; }
+.cp-faixa>div { grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:4px; padding:4px; border-radius:18px; background:#0a1d18; }
+.cp-faixa>div>label { min-height:44px; padding:8px; background:none; }
+.cp-chips>div { display:flex; flex-wrap:wrap; }
+.cp-grade>div { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.cp-grade>div>label { flex-direction:column; justify-content:flex-start; gap:8px; min-height:92px; padding:12px 4px 10px; border-radius:18px; font-size:12px; line-height:1.25; }
+.cp-grade label>span:last-child { max-width:100%; overflow-wrap:break-word; hyphens:auto; }
+@media (hover:hover) { .cp-opcoes:enabled label:not(:has(:checked)):hover { background:#ffffff1f; } }
+
+.cp-nome { display:flex; align-items:center; gap:10px; }
+.cp-nome input { flex:1; min-width:0; }
+.cp-par { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.cp-data { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px; }
+.cp-data label { flex:1 1 170px; }
+.ts-nav-layout .ts-fin .cp-data button { min-height:50px; padding:0 18px; border-radius:14px; background:#ffffff0f; font-size:14px; }
+.ts-nav-layout .ts-fin .cp-data button[aria-pressed=true] { background:#1c5a47; box-shadow:inset 0 0 0 2px var(--accent); }
+.fin-form details { padding:4px 16px; border-radius:18px; background:#ffffff0a; }
+.fin-form summary { min-height:48px; display:flex; align-items:center; font-size:14px; font-weight:600; cursor:pointer; }
+.fin-form details[open] { display:grid; gap:18px; padding-bottom:16px; }
+.fin-form details>*+* { margin-top:14px; }
+
+/* Cartões e telas vazias */
+.fin-carteira .fin-card>.fin-row:first-child>div:not(.fin-acoes) { flex:1; min-width:0; }
+.fin-carteira .fin-card h2 { overflow-wrap:anywhere; }
+.fin-comeco img { width:148px; height:auto; }
+
+@media (max-width:540px) {
+  .ts-nav-layout .ts-fin :is(.fin-abas,.rd>nav) { gap:4px; }
+  .ts-nav-layout .ts-fin :is(.fin-abas,.rd>nav) button { padding:0 8px; gap:6px; }
+  .fin-abas svg { display:none; }
+}
+@media (max-width:480px) {
+  .ts-nav-layout .fin-modal .fin-form { padding:20px 16px 0; }
+  .cp-rodape { margin:0 -16px; padding-inline:16px; }
+  .cp-grade>div { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .ts-nav-layout .noite button.n-add { width:48px; padding:0; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .cp-opcoes label { transition:background-color .18s,box-shadow .18s; }
+}
