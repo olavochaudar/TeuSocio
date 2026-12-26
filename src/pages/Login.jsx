@@ -44,7 +44,7 @@ export function Login({ pj = false }) {
         <button className="botao-acesso" disabled={enviando} type="submit">
           {enviando ? 'Entrando…' : pj ? 'Entrar na conta PJ' : 'Entrar'} <PiArrowRightBold aria-hidden="true" />
         </button>
-        {import.meta.env.DEV && <a className="botao-acesso" href="/previa">Entrar sem login (só neste computador)</a>}
+        <a className="botao-acesso" href="/demonstracao">Ver demonstração, sem login</a>
         <div className="links-login">
           <a href="/">Voltar</a>
           <a href={pj ? '/criar-conta-pj' : '/cadastro'}>{pj ? 'Criar conta PJ' : 'Criar conta pessoal'}</a>

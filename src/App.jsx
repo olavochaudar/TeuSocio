@@ -62,9 +62,10 @@ function Telas() {
     }
   }
 
-  if (import.meta.env.DEV && pagina === '/previa') {
-    const exemplo = { id: 'demonstracao', email: 'lincon@example.com', user_metadata: { full_name: 'Lincon' } }
-    return <Header usuario={exemplo} sair={() => window.location.assign('/')} />
+  // Demonstração pública: dados fictícios, salvos só no aparelho. Não usa nem altera a sessão de quem tem conta.
+  if (pagina === '/demonstracao' || import.meta.env.DEV && pagina === '/previa') {
+    const visitante = { id: 'demonstracao', email: 'visitante@exemplo.com', user_metadata: { full_name: 'Visitante' } }
+    return <Header usuario={visitante} sair={() => window.location.assign('/')} />
   }
   if (carregando) return <main className="tela-sessao" role="status">Verificando acesso…</main>
   if (usuario) return <Header key={usuario.id} usuario={usuario} sair={sair} aviso={aviso} />

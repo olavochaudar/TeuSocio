@@ -52,7 +52,7 @@ function exemplos() {
     ['entrada','Salário',485000,'Salário'],
     ['saida','Embalagens',42650,'Fornecedores','negocio'],
     ['ativo','Reserva de emergência',750000,'Outros'],
-    ['ativo','Conta corrente',384500,'Outros'],
+    ['ativo','Moto',850000,'Transporte'],
     ['ativo','Equipamentos da loja',620000,'Outros','negocio'],
     ['passivo','Empréstimo familiar',120000,'Outros'],
     ['conta','Internet',9990,'Casa','pessoal',dia(1)],
@@ -63,7 +63,14 @@ function exemplos() {
     ['limite','Transporte',45000,'Transporte'],
     ['meta','Viagem em família',240000,'Lazer','pessoal',dia(180),1,0,600000],
   ].map(([tipo,nome,valor,categoria,area='pessoal',data=iso(d),parcelas=1,pagas=0,alvo],i)=>
-    ({id:'ex-'+i,tipo,nome,valor,categoria,area,data,parcelas,pagas,alvo}))
+    ({id:'ex-'+i,tipo,nome,valor,categoria,area,data,parcelas,pagas,alvo})).concat([
+    {id:'ex-b1',tipo:'banco',marca:'nubank',nome:'Nubank',valor:120000},
+    {id:'ex-b2',tipo:'banco',marca:'itau',nome:'Itaú da loja',valor:245000,area:'negocio'},
+    {id:'ex-c1',tipo:'cartao',marca:'nubank',bandeira:'mastercard',nome:'Nubank',valor:500000},
+    {id:'ex-p1',tipo:'divida',cartaoId:'ex-c1',nome:'Geladeira',valor:180000,categoria:'Casa',data:dia(3),parcelas:6},
+    {id:'ex-s1',tipo:'saida',nome:'iFood',valor:6200,categoria:'Alimentação',servico:'ifood',bancoId:'ex-b1'},
+    {id:'ex-s2',tipo:'saida',nome:'Uber',valor:2450,categoria:'Transporte',servico:'uber',bancoId:'ex-b1'},
+  ].map(i=>({categoria:'Outros',area:'pessoal',data:iso(d),parcelas:1,pagas:0,...i})))
 }
 
 export function carregar(usuario, previa) {

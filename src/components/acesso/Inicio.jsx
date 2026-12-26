@@ -28,6 +28,7 @@ export function Inicio({ aviso, children }) {
               <a href="/criar-conta-pj" aria-label="Criar conta PJ">Criar conta</a>
             </div>
             <p className="chamada-button">Conheça o Teu Sócio. <a href="/cadastro">Comece agora</a></p>
+            <p className="chamada-button chamada-demo">Quer ver por dentro? <a href="/demonstracao">Abrir demonstração</a></p>
           </>
         )}
       </section>

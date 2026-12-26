@@ -179,6 +179,7 @@ export function Estrutura({ previa, usuario, perfil, area, navegar, modulos = []
       </dialog>
       <main ref={principal} tabIndex={-1} className="ts-nav-principal">
         <div className="pf-lugar">{conta}</div>
+        {previa && <p className="ts-demo"><b>Demonstração.</b> Os dados são fictícios e o que você mudar fica só neste aparelho.</p>}
         {aviso && <p className="ts-nav-aviso" role="alert">{aviso}</p>}
         {children}
       </main>

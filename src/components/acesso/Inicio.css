@@ -201,3 +201,5 @@
     padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
 }
+
+.acesso-inicio .chamada-demo { margin-top: -8px; }

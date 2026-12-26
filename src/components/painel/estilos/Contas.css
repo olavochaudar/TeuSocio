@@ -113,3 +113,7 @@
   .ts-nav-layout .ts-fin.ts-fin .co-cartoes .rs>div+div { border-left:1px solid var(--edge); }
   .ts-nav-layout .ts-fin.ts-fin .co-cartoes .rs>div:nth-child(n):not(#x) dd { font-size:18px; line-height:1.4; letter-spacing:-.03em; }
 }
+.ts-nav-layout .ts-fin .co-saldo>progress { appearance:none; border:0; border-radius:8px; overflow:hidden; background:#ffffff1a; }
+.co-saldo>progress::-webkit-progress-bar { background:#ffffff1a; }
+.co-saldo>progress::-webkit-progress-value { border-radius:8px; background:var(--accent); }
+.co-saldo>progress::-moz-progress-bar { background:var(--accent); }

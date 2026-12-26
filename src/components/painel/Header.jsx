@@ -25,7 +25,7 @@ function rota() {
 }
 
 export function Header({ usuario, sair, aviso }) {
-  const previa = import.meta.env.DEV && usuario.id === 'demonstracao'
+  const previa = usuario.id === 'demonstracao'
   const [base,setBase] = useState(()=>carregar(usuario,previa))
   const [aba,setAba] = useState(rota)
   const [editor,setEditor] = useState(null)

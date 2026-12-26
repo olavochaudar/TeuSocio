@@ -190,3 +190,7 @@ body:has(.ts-nav-gaveta[open]) { overflow: hidden; }
   from { transform: translateX(-100%); }
   to { transform: translateX(0); }
 }
+
+.ts-demo { margin:0 0 18px; padding:10px 16px; border-radius:16px; background:#2a2618; color:#e2d6bf; font-size:13px; line-height:1.5; }
+.ts-demo b { color:#ffd09a; }
+@media (min-width:960px) { .ts-demo { margin-right:110px; } }

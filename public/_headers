@@ -3,3 +3,6 @@
 
 /img/*
   Cache-Control: public, max-age=86400
+
+/demonstracao
+  X-Robots-Tag: noindex

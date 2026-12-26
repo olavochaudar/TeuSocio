@@ -41,7 +41,7 @@ export function MenuPerfil({ usuario, perfil, ativo, previa, ir, sair }) {
     {aberto && <div className="pf-lista vidro" id={id}>
       <div className="pf-quem">{imagem}<div><strong>{nome}</strong>{email && <small>{email}</small>}</div></div>
       <button type="button" aria-current={ativo ? 'page' : undefined} onClick={escolher(() => ir('perfil'))}><PiSlidersHorizontal aria-hidden="true" />Perfil e preferências</button>
-      <button type="button" onClick={escolher(sair)}><PiSignOut aria-hidden="true" />Sair da conta</button>
+      <button type="button" onClick={escolher(sair)}><PiSignOut aria-hidden="true" />{previa ? 'Sair da demonstração' : 'Sair da conta'}</button>
       <p>{previa ? 'Demonstração. ' : ''}Seus registros ficam salvos neste navegador.</p>
     </div>}
   </div>
