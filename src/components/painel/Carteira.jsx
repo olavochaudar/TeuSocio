@@ -3,12 +3,12 @@ import { PiPencilSimple, PiPlus, PiTrash } from 'react-icons/pi'
 import { decimal, moeda, valorEmCentavos } from './regras/financas'
 import { CampoValor, EscolhaCategoria, EscolhaMarca, Janela, Opcoes } from './Campos'
 import { Contas } from './Contas'
-import { Resumo } from './Resumo'
+import { Conectadas, ConviteBanco } from './Conectadas'
 import { Numero } from './Numero'
 import { IconeRegistro } from './Icones'
 import { CartaoVisual } from './CartaoVisual'
 import { bancos as marcas, bandeiras, marcaDoBanco, nomeDe } from './regras/marcas'
-import { areas, curta } from './regras/dados'
+import { curta } from './regras/dados'
 import { parcelasDe, restante } from './regras/motor'
 import { saldoBanco } from './regras/bancos'
 import './estilos/Carteira.css'
@@ -24,10 +24,12 @@ const utilizado = compras => compras.reduce((s, i) => s + restante(i), 0)
 const chave = () => crypto.randomUUID()
 
 function Formulario({ config, trocar, todos, gravar, hoje, mes, filtro, fechar, exibir, criado }) {
-  const { modo, item, cartao, parcelas } = config
+  const { modo, item, parcelas } = config
+  const cartoes = todos.filter(i => i.tipo === 'cartao')
+  const [cartaoId, setCartaoId] = useState(config.cartao?.id || cartoes[0]?.id)
+  const cartao = config.cartao || modo === 'compra' && cartoes.find(i => i.id === cartaoId)
   const [marca, setMarca] = useState(item && marcaDoBanco(item))
   const [bandeira, setBandeira] = useState(item?.bandeira)
-  const [escopo, setEscopo] = useState(filtro === 'negocio' ? 'negocio' : 'pessoal')
   const [categoria, setCategoria] = useState(item?.categoria || 'Outros')
   const [erro, setErro] = useState('')
   const [origem, setOrigem] = useState(item?.id)
@@ -37,8 +39,8 @@ function Formulario({ config, trocar, todos, gravar, hoje, mes, filtro, fechar, 
   const estornar = modo === 'estornar'
   const compra = modo === 'compra'
   const novoCadastro = modo === 'banco' || modo === 'cartao'
-  const area = cartao?.area || item?.area
-  const bancos = todos.filter(i => i.tipo === 'banco' && i.area === area)
+  const area = filtro
+  const bancos = todos.filter(i => i.tipo === 'banco')
   const vinculados = item && todos.some(i => [i.cartaoId, i.bancoId, i.destinoId, i.origem].includes(item.id))
   const bloqueio = excluir && (vinculados || item.pagas > 0)
   const opcoes = lista => lista.map(i => <option value={i.id} key={i.id}>{i.nome}</option>)
@@ -77,19 +79,19 @@ function Formulario({ config, trocar, todos, gravar, hoje, mes, filtro, fechar, 
       const valor = semLimite ? null : modo === 'banco' && /^0?(,0{1,2})?$/.test(f.valor.trim()) ? 0 : valorEmCentavos(f.valor)
       if (!semLimite && valor == null || valor > 99999999999) return setErro('Confira o valor em reais, por exemplo 120,50.')
       const registro = {id:chave(),data:hoje,parcelas:1,pagas:0,categoria:'Outros',...item,
-        nome:f.nome?.trim() || nomeDe(f.marca),tipo:modo,area:area || f.area,valor}
+        nome:f.nome?.trim() || nomeDe(f.marca),tipo:modo,area,valor}
       if (transferir) {
         const de = bancos.find(i => i.id === origem)
         const para = bancos.find(i => i.id === f.destino)
-        if (!de || !para || de.id === para.id) return setErro('Escolha duas contas diferentes da mesma área.')
+        if (!de || !para || de.id === para.id) return setErro('Escolha duas contas diferentes.')
         if (valor > saldoBanco(de,todos)) return setErro('O saldo anotado em ' + de.nome + ' é menor que esse valor. Confira o saldo antes.')
         novos = [{id:chave(),tipo:'transferencia',area,valor,bancoId:de.id,destinoId:para.id,
           nome:de.nome+' → '+para.nome,data:f.data,categoria:'Transferência',parcelas:1,pagas:0}, ...todos]
       } else {
         if (!compra) Object.assign(registro, { marca: f.marca, bandeira: f.bandeira })
         if (!registro.nome) return setErro('Preencha o nome.')
-        if (!compra && todos.some(i => i.tipo === modo && i.area === registro.area && i.id !== registro.id &&
-          i.nome.toLowerCase() === registro.nome.toLowerCase())) return setErro('Você já tem “' + registro.nome + '” nesta área. Dê um apelido para diferenciar.')
+        if (!compra && todos.some(i => i.tipo === modo && i.id !== registro.id &&
+          i.nome.toLowerCase() === registro.nome.toLowerCase())) return setErro('Você já tem “' + registro.nome + '”. Dê um apelido para diferenciar.')
         if (modo === 'cartao' && item && valor != null && valor < utilizado(comprasDe(item,todos)))
           return setErro('O limite precisa cobrir as compras em aberto.')
         if (compra) {
@@ -136,14 +138,13 @@ function Formulario({ config, trocar, todos, gravar, hoje, mes, filtro, fechar, 
       {modo==='cartao' && <p>Não pedimos número, validade, senha nem código do cartão.</p>}
       <label>Apelido {marca!=='outro' && '(opcional)'}<input name="nome" maxLength={55} required={marca==='outro'} defaultValue={item?.nome} placeholder={modo==='cartao'?'Ex. Cartão da loja':'Ex. Conta da casa'}/></label>
       {modo==='banco' && <CampoValor rotulo={item?'Saldo inicial':'Quanto tem na conta hoje?'} name="valor" defaultValue={decimal(item?.valor)} ajuda={item?'Para acertar o saldo de hoje, use Conferir.':'Se deixar em branco, começa em R$ 0,00.'}/>}
-      {area ? <p>{areas[area]}</p> : <Opcoes legenda="Área" nome="area" valor={escopo} mudar={setEscopo} opcoes={Object.entries(areas)}/>}
       {modo==='cartao' && <details open={!!item}><summary>Bandeira e limite (opcional)</summary>
         <EscolhaMarca legenda="Bandeira" nome="bandeira" lista={bandeiras} valor={bandeira} mudar={setBandeira}/>
         <CampoValor rotulo="Limite" name="valor" defaultValue={decimal(item?.valor)} ajuda="Preencha só se quiser acompanhar quanto do limite já usou."/>
       </details>}
     </>
     : <>
-      <p>{areas[area]} · {cartao.nome}</p>
+      {!config.cartao && cartoes.length > 1 ? <label>Em qual cartão?<select value={cartaoId} onChange={e => setCartaoId(e.target.value)}>{opcoes(cartoes)}</select></label> : <p>{cartao.nome}</p>}
       <CampoValor rotulo="Valor total" name="valor" required defaultValue={decimal(item?.valor)}/>
       <label>O que você comprou?<input name="nome" required maxLength={55} defaultValue={item?.nome} placeholder="Ex. Geladeira"/></label>
       <EscolhaCategoria valor={categoria} mudar={setCategoria}/>
@@ -156,9 +157,9 @@ function Formulario({ config, trocar, todos, gravar, hoje, mes, filtro, fechar, 
   </Janela>
 }
 
-export function Carteira({ itens, todos, gravar, hoje, mes, filtro, oculto, pedido, disponiveis, ativos, agenda, navegar, abrir: registrar }) {
+export function Carteira({ itens, todos, gravar, hoje, mes, filtro, oculto, pedido, disponiveis, ativos, agenda, navegar, abrir: registrar, banco }) {
   const [config,setConfig] = useState(null)
-  const [escolhido,setEscolhido] = useState(() => pedido === 'cartoes' ? itens.find(i => i.tipo === 'cartao')?.id : null)
+  const [escolhido,setEscolhido] = useState(null)
   const exibir = v => oculto ? '••••' : moeda(v)
   const bancos = itens.filter(i => i.tipo === 'banco')
   const cartoes = itens.filter(i => i.tipo === 'cartao')
@@ -172,7 +173,7 @@ export function Carteira({ itens, todos, gravar, hoje, mes, filtro, oculto, pedi
   const registravel = t => disponiveis.includes(t)
   const lancar = (t,b) => registrar({tipo:t,bancoId:b.id,area:b.area})
   const mesNome = new Date(mes+'-01T12:00').toLocaleDateString('pt-BR',{month:'long'})
-  const atual = lista.find(i=>i.id===escolhido) || lista[0]
+  const atual = lista.find(i=>i.id===escolhido)
   const faturaDe = c => comprasDe(c,todos).flatMap(i=>parcelasDe(i).filter(p=>p.data.startsWith(mes))
     .map(p=>({...p,compra:i}))).sort((a,b)=>a.data.localeCompare(b.data))
 
@@ -211,22 +212,23 @@ export function Carteira({ itens, todos, gravar, hoje, mes, filtro, oculto, pedi
   }
 
   const janela = config && <Formulario {...{config,todos,gravar,hoje,mes,filtro,exibir}} trocar={modo=>setConfig({...config,modo})} criado={setEscolhido} fechar={()=>setConfig(null)}/>
+  const conectadas = <Conectadas {...{banco,exibir}}/>
   if (!lista.length) return <section className="fin-carteira">
+    <ConviteBanco banco={banco}/>
     <article className="fin-card fin-comeco"><CartaoVisual cartao={{nome:'Sua conta ou cartão'}}/><h2>Cadastre sua primeira conta ou cartão</h2>
       <p>Escolha o banco e anote quanto tem hoje. No cartão, basta dizer de onde ele é. Nada de número, validade ou senha.</p>
       <div className="ct-comeco"><button className="fin-btn" onClick={()=>abrir('banco')}><PiPlus/><span>Nova conta</span></button>
         <button className="rg-acao" onClick={()=>abrir('cartao')}><PiPlus/>Novo cartão</button></div>
     </article>
+    {conectadas}
     {janela}
   </section>
 
   const emAberto = c => utilizado(comprasDe(c,todos))
   const aPagar = c => total(faturaDe(c).filter(p=>p.numero>p.compra.pagas))
-  // O total de compras só aparece quando soma mais de um cartão.
-  const resumoCartoes = <Resumo dados={[cartoes.length>1 && ['Todos os cartões',exibir(cartoes.reduce((s,c)=>s+emAberto(c),0))],
-    [cartoes.length>1?'Faturas de '+mesNome:'A pagar em '+mesNome,exibir(cartoes.reduce((s,c)=>s+aPagar(c),0))]]}/>
   return <section className="fin-carteira">
-    <Contas {...{bancos,cartoes,atual,escolher:setEscolhido,abrir,acoes,itens,todos,gravar,hoje,mes,mesNome,oculto,exibir,agenda,ativos,navegar,registravel,lancar,registrar,emAberto,resumoCartoes}} fatura={cartao}/>
+    <Contas {...{conectadas,bancos,cartoes,atual,escolher:setEscolhido,abrir,acoes,itens,todos,gravar,hoje,mes,mesNome,oculto,exibir,agenda,ativos,navegar,registravel,lancar,registrar,emAberto,aPagar}} fatura={cartao}
+      convite={<ConviteBanco banco={banco}/>} foco={banco?.foco} inicial={cartoes.length || pedido==='cartoes' ? 'cartoes' : 'contas'}/>
     {janela}
   </section>
 }

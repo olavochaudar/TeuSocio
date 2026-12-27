@@ -1,4 +1,5 @@
 const novosModulos = {
+  empresa:'Área da empresa',
   automatico:'Automático', cotidiano:'Comida e transporte', agenda:'CalenSócio', tarefas:'Tarefas', planejador:'Planejar gastos',
   assistente:'Assistente', alertas:'Alertas', bancos:'Contas e cartões', relatorios:'Relatórios',
 }
@@ -36,7 +37,7 @@ export function deslocar(mes, n) {
   return iso(d).slice(0,7)
 }
 
-function exemplos() {
+export function exemplos() {
   const d = new Date()
   const mes = iso(d).slice(0,7)
   function dia(delta) {
@@ -73,37 +74,39 @@ function exemplos() {
   ].map(i=>({categoria:'Outros',area:'pessoal',data:iso(d),parcelas:1,pagas:0,...i})))
 }
 
-export function carregar(usuario, previa) {
+// Lê o registro antigo, que guardava pessoal e empresa juntos. Só leitura: ele fica como cópia de segurança.
+export function carregarAntigo(usuario, memoria = localStorage) {
   const chave = 'teusocio:painel:v2:'+usuario.id
-  try {
-    const original = localStorage.getItem(chave)
-    if (original) {
-      const dados = JSON.parse(original)
-      if (!Array.isArray(dados.itens) || !dados.perfil || !Array.isArray(dados.modulos)) throw Error()
-      if (!dados.versaoFerramentas) {
-        dados.modulos = [...new Set([...dados.modulos,...Object.keys(novosModulos)])]
-        dados.versaoFerramentas = 1
-      }
-      if (!dados.versaoRotina) {
-        dados.modulos = [...new Set([...dados.modulos,'agenda','tarefas','planejador'])]
-        dados.versaoRotina = 1
-      }
-      if (!dados.versaoCotidiano) {
-        dados.modulos = [...new Set([...dados.modulos,'cotidiano'])]
-        dados.versaoCotidiano = 1
-      }
-      if (!dados.versaoAutomatico) {
-        dados.modulos = [...new Set([...dados.modulos,'automatico'])]
-        dados.versaoAutomatico = 1
-      }
-      return {chave,original,dados}
+  const original = memoria.getItem(chave)
+  if (original) {
+    const dados = JSON.parse(original)
+    if (!Array.isArray(dados.itens) || !dados.perfil || !Array.isArray(dados.modulos)) throw Error()
+    if (!dados.versaoFerramentas) {
+      dados.modulos = [...new Set([...dados.modulos,...Object.keys(novosModulos)])]
+      dados.versaoFerramentas = 1
     }
-    const anteriores = JSON.parse(localStorage.getItem('teusocio:movimentos:v1:'+usuario.id))
-    const itens = anteriores?.map(i=>({...i,nome:i.descricao,data:iso(new Date(i.data)),parcelas:1,pagas:0}))
-    const meta = usuario.user_metadata ?? {}
-    const perfil = {nome:meta.full_name || meta.name || '',email:usuario.email || '',empresa:meta.empresa || '',celular:meta.celular || '',filtro:'todos'}
-    return {chave,original,dados:{versaoAutomatico:1,versaoCotidiano:1,versaoRotina:1,versaoFerramentas:1,itens:itens ?? (previa ? exemplos() : []),perfil,modulos:Object.keys(modulos)}}
-  } catch {
-    return {erro:true}
+    if (!dados.versaoRotina) {
+      dados.modulos = [...new Set([...dados.modulos,'agenda','tarefas','planejador'])]
+      dados.versaoRotina = 1
+    }
+    if (!dados.versaoCotidiano) {
+      dados.modulos = [...new Set([...dados.modulos,'cotidiano'])]
+      dados.versaoCotidiano = 1
+    }
+    if (!dados.versaoAutomatico) {
+      dados.modulos = [...new Set([...dados.modulos,'automatico'])]
+      dados.versaoAutomatico = 1
+    }
+    if (!dados.versaoEmpresa) {
+      dados.modulos = [...new Set([...dados.modulos,'empresa'])]
+      dados.versaoEmpresa = 1
+    }
+    return dados
   }
+  const anteriores = JSON.parse(memoria.getItem('teusocio:movimentos:v1:'+usuario.id))
+  if (!anteriores) return null
+  const itens = anteriores.map(i=>({...i,nome:i.descricao,data:iso(new Date(i.data)),parcelas:1,pagas:0}))
+  const meta = usuario.user_metadata ?? {}
+  const perfil = {nome:meta.full_name || meta.name || '',email:usuario.email || '',empresa:meta.empresa || '',celular:meta.celular || '',filtro:'todos'}
+  return {versaoEmpresa:1,versaoAutomatico:1,versaoCotidiano:1,versaoRotina:1,versaoFerramentas:1,itens,perfil,modulos:Object.keys(modulos)}
 }

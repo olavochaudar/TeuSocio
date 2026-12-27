@@ -11,7 +11,7 @@ import './estilos/Cotidiano.css'
 
 const soma = lista => lista.reduce((s,i)=>s+i.valor,0)
 
-export function Cotidiano({itens,mes,setMes,hoje,filtro,setFiltro,oculto,setOculto,abrir,disponiveis,navegar}) {
+export function Cotidiano({itens,mes,setMes,hoje,oculto,setOculto,abrir,disponiveis,navegar}) {
   const dinheiro = n => oculto ? '••••' : moeda(n)
   const gastos = itens.filter(i=>i.tipo==='saida' && i.data.startsWith(mes) && Object.hasOwn(servicos,i.categoria)).sort((a,b)=>b.data.localeCompare(a.data))
   const pode = disponiveis.includes('saida')
@@ -38,9 +38,6 @@ export function Cotidiano({itens,mes,setMes,hoje,filtro,setFiltro,oculto,setOcul
   return <div className="cot">
     <header><h1>Comida e transporte</h1></header>
     <div className="fin-filtros">
-      <select aria-label="Filtrar por área" value={filtro} onChange={e=>setFiltro(e.target.value)}>
-        <option value="todos">Tudo</option><option value="pessoal">Pessoal</option><option value="negocio">Negócio</option>
-      </select>
       <TrocaMes {...{mes,setMes,hoje}}/>
       <button className="fin-olho" aria-label={oculto?'Mostrar valores':'Ocultar valores'} onClick={()=>setOculto(!oculto)}>{oculto?<PiEyeSlash/>:<PiEye/>}<span>{oculto?'Mostrar':'Ocultar'} valores</span></button>
     </div>

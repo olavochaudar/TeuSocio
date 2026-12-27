@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { lerExtrato, normalizar, exportar } from './regras/extrato'
 import { categorizar } from './regras/automatico'
-import { areas, categorias, curta } from './regras/dados'
+import { categorias, curta } from './regras/dados'
 import { moeda } from './regras/financas'
 import { ListaPorDia } from './Registros'
 import './estilos/Ferramentas.css'
@@ -14,8 +14,8 @@ export function Extrato({palavras,extrato,todos,gravar,filtro,mes,linha,oculto,a
   const [lote,setLote]=useState([])
   const [erro,setErro]=useState('')
   const [limite,limitar]=useState(25)
-  const bancos=todos.filter(i=>i.tipo==='banco'&&(filtro==='todos'||filtro===i.area))
-  const [area,setArea]=useState(filtro==='todos'?'pessoal':filtro)
+  const bancos=todos.filter(i=>i.tipo==='banco')
+  const area=filtro
   const [destino,setDestino]=useState('')
   const filtrados=extrato.filter(i=>(!categoria||i.categoria===categoria)&&(!tipo||tipo===i.tipo)&&(!banco||i.bancoId===banco)&&normalizar(i.nome).includes(normalizar(busca)))
   const chave = i=>[i.area,i.bancoId||'',i.data,i.tipo,i.valor,normalizar(i.nome)].join('|')
@@ -60,8 +60,7 @@ export function Extrato({palavras,extrato,todos,gravar,filtro,mes,linha,oculto,a
       <p>CSV em UTF-8 com Data, Descrição e Valor. Use valores negativos para saídas e um arquivo por conta. Revise as sugestões antes de confirmar.</p>
       <div className="ft-tools">
         <button className="fin-link" onClick={()=>exportar([{data:mes+'-01',nome:'Mercado',tipo:'saida',valor:4590,categoria:'Alimentação',area}],'modelo')}>Baixar modelo</button>
-        {filtro==='todos'&&<select aria-label="Importar para" disabled={!!lote.length} value={area} onChange={e=>{setArea(e.target.value);setDestino('')}}>{Object.entries(areas).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>}
-        {ativos.includes('bancos')&&<select disabled={!!lote.length} aria-label="Conta de destino" value={destino} onChange={e=>setDestino(e.target.value)}><option value="">Sem vínculo bancário</option>{bancos.filter(b=>b.area===area).map(b=><option key={b.id} value={b.id}>{b.nome}</option>)}</select>}
+        {ativos.includes('bancos')&&<select disabled={!!lote.length} aria-label="Conta de destino" value={destino} onChange={e=>setDestino(e.target.value)}><option value="">Sem vínculo bancário</option>{bancos.map(b=><option key={b.id} value={b.id}>{b.nome}</option>)}</select>}
         <input type="file" accept=".csv,text/csv" onChange={ler} aria-label="Arquivo CSV"/>
       </div>
       {erro&&<p role="alert">{erro}</p>}

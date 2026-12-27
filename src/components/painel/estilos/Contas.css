@@ -76,6 +76,8 @@
 .co .cb-total strong,.co .cb-fluxo dd,.co-saldo>strong { white-space:nowrap; }
 @media (max-width:1500px) { .ts-nav-layout .ts-fin .co .cb-total strong { font-size:40px; } .ts-nav-layout .ts-fin .co .cb { column-gap:24px; } .co .cb-fluxo { gap:20px; } }
 @media (max-width:1300px) { .ts-nav-layout .ts-fin .co .cb { grid-template-columns:minmax(0,1fr); } }
+/* Com o menu aberto em telas médias, a carteira cede espaço para a coluna de valores. */
+@media (min-width:900.02px) and (max-width:1180px) { .co { grid-template-columns:minmax(220px,260px) minmax(0,1fr); gap:20px; } }
 @media (max-width:900px) {
   .co { grid-template-columns:minmax(0,1fr); gap:32px; }
   .co-trilho { display:flex; gap:12px; margin-inline:calc(var(--lado,20px)*-1); padding:4px var(--lado,20px) 26px; margin-bottom:-14px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding-inline:var(--lado,20px); scrollbar-width:none; overscroll-behavior-x:contain; position:relative; }

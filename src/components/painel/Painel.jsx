@@ -10,11 +10,11 @@ import { Resumo } from './Resumo'
 import { TrocaMes } from './TrocaMes'
 import { moeda } from './regras/financas'
 import { parcelasDe, restante } from './regras/motor'
-import { areas, modulos, tipos, curta, porData } from './regras/dados'
+import { tipos, curta, porData } from './regras/dados'
 
 const abas = [['bancos','Contas e cartões',PiBank],['patrimonio','Patrimônio',PiScales]]
 
-export function Painel({automatico,todos,gravar,area,pedido,perfil,ativos,mes,setMes,hoje,filtro,setFiltro,oculto,setOculto,navegar,disponiveis,resumo:r,itens,abrir}) {
+export function Painel({automatico,todos,gravar,area,pedido,perfil,ativos,nomes,mes,setMes,hoje,filtro,oculto,setOculto,navegar,disponiveis,resumo:r,itens,abrir,banco}) {
   const inicio = area==='inicio'
   const tem = id=>ativos.includes(id)
   const mostra = id=>area===id || inicio && tem(id)
@@ -23,8 +23,8 @@ export function Painel({automatico,todos,gravar,area,pedido,perfil,ativos,mes,se
   const padrao = disponiveis.find(k=>tipos[k][1]===area) || disponiveis[0]
   const nome = perfil.nome?.split(' ')[0]
   const especial = ['bancos','assistente','relatorios','alertas'].includes(area)
-  const props = {itens,todos,gravar,hoje,mes,filtro,oculto,area,disponiveis,navegar:id=>navegar(tem(id)?id:'perfil'),abrir,ativos,agenda:r.agenda}
-  const titulo = inicio ? (nome?'Olá, '+nome+'!':'Visão geral') : modulos[area]
+  const props = {itens,todos,gravar,hoje,mes,filtro,oculto,area,disponiveis,navegar:id=>navegar(tem(id)?id:'perfil'),abrir,ativos,banco,agenda:r.agenda}
+  const titulo = inicio ? (nome?'Olá, '+nome+'!':'Visão geral') : nomes[area]
   const mesTexto = new Date(mes+'-01T12:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'})
   const porId = new Map(itens.map(i=>[i.id,i]))
   const buscar = id=>porId.get(id)
@@ -67,10 +67,6 @@ export function Painel({automatico,todos,gravar,area,pedido,perfil,ativos,mes,se
     <div className="fin-row"><span>Ativos <b>{dinheiro(r.ativos)}</b></span><span>Passivos <b>{dinheiro(r.passivos)}</b></span></div>
   </article>
   const filtros = <div className="fin-filtros">
-      <select aria-label="Área financeira" value={filtro} onChange={e=>setFiltro(e.target.value)}>
-        <option value="todos">Tudo</option>
-        {Object.entries(areas).map(([k,v])=><option value={k} key={k}>{v}</option>)}
-      </select>
       {mensal && <TrocaMes {...{mes,setMes,hoje}}/>}
       {(!mostra('movimentos')) && <button className="fin-olho" aria-label={oculto?'Mostrar valores':'Ocultar valores'} onClick={()=>setOculto(!oculto)}>{oculto?<PiEyeSlash/>:<PiEye/>}<span>{oculto?'Mostrar':'Ocultar'} valores</span></button>}
     </div>
@@ -79,7 +75,7 @@ export function Painel({automatico,todos,gravar,area,pedido,perfil,ativos,mes,se
       <div><h1>{titulo}</h1></div>
       {!especial && <button className="fin-btn" onClick={()=>abrir({tipo:padrao})}><PiPlus/><span>Novo registro</span></button>}
     </div>
-    {abas.some(([id])=>id===area) && <nav className="fin-abas" aria-label="Carteira">{abas.filter(([id])=>tem(id)).map(([id,texto,Icone])=>
+    {area==='patrimonio' && <nav className="fin-abas" aria-label="Carteira">{abas.filter(([id])=>tem(id)).map(([id,texto,Icone])=>
       <button key={id} aria-current={id===area?'page':undefined} onClick={()=>navegar(id)}><Icone/>{texto}</button>)}</nav>}
     {area!=='assistente' && filtros}
     {especial && (area==='bancos' ? <Carteira key={pedido} pedido={pedido} {...props}/> : <Analise key={area} {...props}/>)}
@@ -108,8 +104,8 @@ export function Painel({automatico,todos,gravar,area,pedido,perfil,ativos,mes,se
       {mostra('movimentos') && <article className="fin-card fin-wide">
         {cabecalho('Movimentações','movimentos')}
         <Extrato key={filtro} {...{palavras:automatico?.palavras,extrato,todos,gravar,filtro,mes,oculto,ativos,setMes}}
-          linha={(i,banco)=>linha(i,[areas[i.area],banco,i.categoria].filter(Boolean).join(' · '),
-            (i.tipo==='entrada'?'+ ':'− ')+dinheiro(i.valor),i.origem?<small>Pagamento</small>:acoes(i))}/>
+          linha={(i,banco)=>linha(i,[banco,i.categoria].filter(Boolean).join(' · '),
+            (i.tipo==='entrada'?'+ ':'− ')+dinheiro(i.valor),i.origem?<small>{i.tipo==='entrada'?'Recebimento':'Pagamento'}</small>:acoes(i))}/>
       </article>}
       {area==='patrimonio' && <>
         <article className="fin-card"><h2>Como ler seu patrimônio</h2>
@@ -118,12 +114,12 @@ export function Painel({automatico,todos,gravar,area,pedido,perfil,ativos,mes,se
         </article>
         {itens.some(i=>['banco','investimento'].includes(i.tipo)) && <article className="fin-card fin-wide">
           <h2>Saldos incluídos automaticamente</h2>
-          {itens.filter(i=>['banco','investimento'].includes(i.tipo)).map(i=>linha(i,areas[i.area],dinheiro(i.tipo==='banco'?saldoBanco(i,itens):i.valor),i.tipo==='banco'?null:acoes(i)))}
+          {itens.filter(i=>['banco','investimento'].includes(i.tipo)).map(i=>linha(i,i.tipo==='banco'?'Conta bancária':'Investimento',dinheiro(i.tipo==='banco'?saldoBanco(i,itens):i.valor),i.tipo==='banco'?null:acoes(i)))}
         </article>}
         {['ativo','passivo'].map(t=><article key={t} className="fin-card">
           <div className="fin-row"><h2>{t==='ativo'?'Meus ativos':'Outros passivos'}</h2><button className="fin-link" onClick={()=>abrir({tipo:t})}><PiPlus/> Adicionar</button></div>
           {!bens.some(i=>i.tipo===t) && vazio(t==='ativo'?'Inclua veículos, imóveis, equipamentos e dinheiro aplicado.':'Inclua obrigações ainda não registradas em contas ou parcelas.')}
-          {bens.filter(i=>i.tipo===t).map(i=>linha(i,areas[i.area],dinheiro(i.valor)))}
+          {bens.filter(i=>i.tipo===t).map(i=>linha(i,i.categoria,dinheiro(i.valor)))}
         </article>)}
       </>}
       {['dividas','contas'].includes(area) && <>

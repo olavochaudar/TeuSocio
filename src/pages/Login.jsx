@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { PiArrowRightBold, PiEyeDuotone, PiEyeSlashDuotone } from 'react-icons/pi'
 import { avisoAuth, entrarComEmail } from '../auth'
+import { avisoEspera, espera, limparFalhas, registrarFalha } from '../acesso/protecao'
+import { useRobo } from '../acesso/useRobo'
+import { Reenviar } from '../components/acesso/Reenviar'
 import { Inicio } from '../components/acesso/Inicio'
 import './Login.css'
 
@@ -8,17 +11,26 @@ export function Login({ pj = false }) {
   const [visivel, setVisivel] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
+  const [semConfirmar, setSemConfirmar] = useState('')
+  const robo = useRobo()
 
   async function entrar(evento) {
     evento.preventDefault()
     if (enviando) return
     const { email, senha } = evento.currentTarget.elements
+    const falta = espera()
+    if (falta) return setErro(avisoEspera(falta))
     setEnviando(true)
     setErro('')
+    setSemConfirmar('')
     try {
-      await entrarComEmail(email.value.trim(), senha.value)
+      await robo.usar(t => entrarComEmail(email.value.trim(), senha.value, t))
+      limparFalhas()
     } catch (falha) {
-      setErro(avisoAuth(falha))
+      if (falha?.code === 'invalid_credentials') registrarFalha()
+      const pausa = espera()
+      setErro(pausa ? avisoEspera(pausa) : avisoAuth(falha))
+      if (falha?.code === 'email_not_confirmed') setSemConfirmar(email.value.trim())
     } finally {
       setEnviando(false)
     }
@@ -40,14 +52,17 @@ export function Login({ pj = false }) {
             {visivel ? <PiEyeSlashDuotone /> : <PiEyeDuotone />}
           </button>
         </div>
+        <a className="esqueci-senha" href={pj ? '/esqueci-senha-pj' : '/esqueci-senha'}>Esqueci minha senha</a>
         {erro && <p role="alert" className="erro-acesso">{erro}</p>}
+        {semConfirmar && <Reenviar key={semConfirmar} email={semConfirmar} />}
+        {robo.campo}
         <button className="botao-acesso" disabled={enviando} type="submit">
           {enviando ? 'Entrando…' : pj ? 'Entrar na conta PJ' : 'Entrar'} <PiArrowRightBold aria-hidden="true" />
         </button>
-        <a className="botao-acesso" href="/demonstracao">Ver demonstração, sem login</a>
+        <a className="botao-acesso" href={pj ? '/demonstracao-pj' : '/demonstracao'}>Ver demonstração, sem login</a>
         <div className="links-login">
           <a href="/">Voltar</a>
-          <a href={pj ? '/criar-conta-pj' : '/cadastro'}>{pj ? 'Criar conta PJ' : 'Criar conta pessoal'}</a>
+          <a href={pj ? '/criar-conta-pj' : '/criar-conta'}>{pj ? 'Criar conta PJ' : 'Criar conta pessoal'}</a>
         </div>
       </form>
     </Inicio>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { FaApple, FaFacebook } from 'react-icons/fa'
 import { FcGoogle } from 'react-icons/fc'
 import { avisoAuth, entrarComProvedor } from '../../auth'
+import { lembrar } from '../../acesso/lembrete'
 import './LoginSocial.css'
 
 const provedores = [
@@ -10,7 +11,7 @@ const provedores = [
   { id: 'apple', nome: 'Apple', Icone: FaApple },
 ]
 
-export function LoginSocial({ expandido = false }) {
+export function LoginSocial({ expandido = false, produto }) {
   const [pendente, setPendente] = useState('')
   const [erro, setErro] = useState('')
 
@@ -18,6 +19,8 @@ export function LoginSocial({ expandido = false }) {
     if (pendente) return
     setErro('')
     setPendente(id)
+    // Depois de entrar pela rede social, abre o produto em que a pessoa estava.
+    if (produto) lembrar(produto)
     try {
       await entrarComProvedor(id)
     } catch (falha) {

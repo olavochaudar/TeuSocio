@@ -46,4 +46,8 @@
 .login-email .botao-acesso { background: white; color: #102e26; }
 .login-email .botao-acesso:hover { background: #e0fff1; }
 .login-email .botao-acesso:disabled { opacity: .7; cursor: wait; }
+.esqueci-senha { justify-self: end; padding: 4px 0 10px; font-size: 14px; }
+.login-email > p:not([class]) { font-size: 15px; font-weight: 500; line-height: 1.5; margin-bottom: 8px; }
+.login-email strong { overflow-wrap: anywhere; }
+.robo:empty { display: none; }
 .links-login { display: flex; justify-content: space-between; padding: 10px 0; }

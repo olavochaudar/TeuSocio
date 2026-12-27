@@ -1,5 +1,5 @@
 import { calcular } from './motor.js'
-import { curta, deslocar, iso, areas } from './dados.js'
+import { curta, deslocar, iso } from './dados.js'
 
 export function normalizar(texto) {
   return texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -53,7 +53,7 @@ export function alertasDe(itens, mes, hoje) {
     const gasto = totais.get(chave(i)) ?? 0
     if (gasto < 0.8 * i.valor) continue
     const estado = gasto > i.valor ? 'Acima do limite' : gasto === i.valor ? 'Limite atingido' : 'Perto do limite'
-    adicionar('orcamento', i.categoria + ' · ' + areas[i.area], estado + ' mensal. Total gasto', gasto, 'orcamento')
+    adicionar('orcamento', i.categoria, estado + ' mensal. Total gasto', gasto, 'orcamento')
   }
 
   const medianas = new Map()
@@ -65,7 +65,7 @@ export function alertasDe(itens, mes, hoje) {
   }
   const repetidos = new Set()
   for (const { item, assinatura, vezes } of grupos.values()) {
-    const nome = item.nome + ' · ' + areas[item.area]
+    const nome = item.nome
     if (vezes > 1) {
       adicionar('duplicada', nome, vezes + ' saídas iguais em ' + curta(item.data) + '. Confira cada registro.',
         item.valor, 'movimentos')

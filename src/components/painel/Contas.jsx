@@ -1,25 +1,28 @@
-// Contas e cartões em uma tela só: o item escolhido, o panorama das contas e o extrato ou a fatura do mês.
+// Contas e cartões em uma tela só. A carteira mostra tudo; ao tocar em um item, abre o extrato ou a fatura dele.
 import { useEffect, useRef, useState } from 'react'
 import {
-  PiArrowDownLeft, PiArrowUpRight, PiArrowsLeftRight, PiCaretRight, PiCheck, PiCheckCircle, PiLinkSimple, PiPlus, PiReceipt, PiShoppingBag,
+  PiArrowDownLeft, PiArrowUpRight, PiArrowsLeftRight, PiCaretLeft, PiCaretRight, PiCreditCard, PiCheck, PiCheckCircle, PiLinkSimple, PiPlus, PiReceipt, PiShoppingBag,
   PiTrash,
 } from 'react-icons/pi'
 import { Atalhos } from './Atalhos'
+import { Bolso } from './Bolso'
 import { CampoValor, Janela, Opcoes } from './Campos'
 import { IconeRegistro } from './Icones'
 import { CartaoVisual, SeletorCartao } from './CartaoVisual'
 import { Marca } from './Marca'
 import { Numero } from './Numero'
+import { Categorias, Estatisticas } from './Panorama'
 import { marcaDoBanco, nomeDe } from './regras/marcas'
 import { fundo } from './regras/cores'
-import { areas } from './regras/dados'
 import { saldoBanco } from './regras/bancos'
 import { evolucaoDoSaldo } from './regras/evolucao'
 import { valorEmCentavos } from './regras/financas'
 import { conferir, diasDesde, semConta, sobra, vincular } from './regras/contas'
 import './estilos/Contas.css'
+import './estilos/Bolso.css'
 
 const NA_LISTA = 8
+const RECENTES = 6
 const COM_SELETOR = 4 // a partir daqui, deslizar um por um cansa
 const total = lista => lista.reduce((s, i) => s + i.valor, 0)
 const curto = data => new Date(data + 'T12:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })
@@ -144,21 +147,20 @@ function Extrato({ banco, todos, mes, mesNome, hoje, oculto, exibir, registravel
   </>
 }
 
-export function Contas({ bancos: lista, cartoes, atual, emAberto, resumoCartoes, fatura, escolher, abrir, acoes, itens, todos, gravar, hoje, mes, mesNome, oculto, exibir, agenda, ativos, navegar, registravel, lancar, registrar, conectadas = null }) {
+// Uma conta ou um cartão por vez, com os outros do mesmo tipo ao lado.
+function Detalhe({ bancos, cartoes: todosCartoes, atual, emAberto, fatura, escolher, voltar, abrir, acoes, todos, gravar, hoje, mes, mesNome, oculto, exibir, ativos, navegar, registravel, lancar, registrar, conectadas = null }) {
   const [janela, setJanela] = useState(null)
   const trilho = useRef(null)
   const espera = useRef(0)
+  const volta = useRef(null)
   const ehCartao = atual.tipo === 'cartao'
-  const podeTransferir = !ehCartao && lista.some(i => i.id !== atual.id && i.area === atual.area)
-  const saldo = lista.reduce((s, b) => s + saldoBanco(b, todos), 0)
-  const daConta = new Set(lista.map(b => b.id))
-  const fluxo = tipo => total(itens.filter(i => i.tipo === tipo && daConta.has(i.bancoId) && i.data.startsWith(mes)))
+  const lista = ehCartao ? [] : bancos
+  const cartoes = ehCartao ? todosCartoes : []
+  const podeTransferir = !ehCartao && lista.some(i => i.id !== atual.id && i.tipo === 'banco')
   // No cartão, a transferência também conta: o dinheiro entrou ou saiu daquela conta.
   const daContaNoMes = (b, tipo) => total(todos.filter(i => i.data.startsWith(mes) && (tipo === 'entrada'
     ? i.tipo === 'entrada' && i.bancoId === b.id || i.destinoId === b.id : ['saida', 'transferencia'].includes(i.tipo) && i.bancoId === b.id)))
-  const { contas, quantidade, livre } = sobra(saldo, agenda, hoje)
   const soltos = ehCartao ? [] : semConta(todos, mes, atual.area)
-  const fimDoMes = curto(hoje.slice(0, 8) + new Date(+hoje.slice(0, 4), +hoje.slice(5, 7), 0).getDate()).replace(/\.$/, '')
 
   // No celular as contas passam de lado: a escolhida fica no centro.
   useEffect(() => {
@@ -168,7 +170,11 @@ export function Contas({ bancos: lista, cartoes, atual, emAberto, resumoCartoes,
     const suave = !matchMedia('(prefers-reduced-motion:reduce)').matches
     caixa.scrollTo({ left: cartao.offsetLeft - (caixa.clientWidth - cartao.offsetWidth) / 2, behavior: suave ? 'smooth' : 'auto' })
   }, [atual.id])
-  useEffect(() => () => clearTimeout(espera.current), [])
+  useEffect(() => {
+    volta.current.focus({ preventScroll: true })
+    if (volta.current.getBoundingClientRect().top < 0) volta.current.scrollIntoView({ block: 'center' })
+    return () => clearTimeout(espera.current)
+  }, [])
   function deslizar() {
     clearTimeout(espera.current)
     espera.current = setTimeout(() => {
@@ -183,11 +189,12 @@ export function Contas({ bancos: lista, cartoes, atual, emAberto, resumoCartoes,
   }
 
   return <div className="co">
+    <button type="button" className="co-volta" ref={volta} onClick={voltar}><PiCaretLeft aria-hidden="true" />Voltar para a carteira</button>
     <div className="co-carteira">
-      {lista.length + cartoes.length >= COM_SELETOR && <SeletorCartao cartoes={[...lista, ...cartoes]} atual={atual} escolher={escolher} novo={() => abrir('banco')} />}
-      <div className="co-trilho" ref={trilho} onScroll={deslizar} role="group" aria-label="Suas contas e cartões">
+      {lista.length + cartoes.length >= COM_SELETOR && <SeletorCartao cartoes={[...lista, ...cartoes]} atual={atual} escolher={escolher} novo={() => abrir(atual.tipo)} />}
+      <div className="co-trilho" ref={trilho} onScroll={deslizar} role="group" aria-label={ehCartao ? 'Seus cartões' : 'Suas contas'}>
         {lista.map(b => <button type="button" className="co-cartao" key={b.id} data-id={b.id} data-atual={b === atual || undefined} aria-pressed={b === atual} style={fundo(b)} onClick={() => escolher(b.id)}>
-          <span className="co-topo"><Marca id={marcaDoBanco(b)} /><span><b>{b.nome}</b><small>Conta, {areas[b.area].toLowerCase()}</small></span><strong>{exibir(saldoBanco(b, todos))}</strong></span>
+          <span className="co-topo"><Marca id={marcaDoBanco(b)} /><span><b>{b.nome}</b><small>Conta bancária</small></span><strong>{exibir(saldoBanco(b, todos))}</strong></span>
           <span className="co-base"><span><small>Entrou</small><b>{exibir(daContaNoMes(b, 'entrada'))}</b></span><span><small>Saiu</small><b>{exibir(daContaNoMes(b, 'saida'))}</b></span></span>
         </button>)}
         {cartoes.map(c => <button type="button" className={c === atual ? 'co-cartao co-visual' : 'co-cartao'} key={c.id} data-id={c.id} data-atual={c === atual || undefined} aria-pressed={c === atual} style={fundo(c)} onClick={() => escolher(c.id)}>
@@ -195,14 +202,14 @@ export function Contas({ bancos: lista, cartoes, atual, emAberto, resumoCartoes,
             <span className="co-topo"><Marca id={marcaDoBanco(c)} /><span><b>{c.nome}</b><small>Cartão de crédito</small></span><strong>{exibir(emAberto(c))}</strong></span>
             <span className="co-base"><span><small>Compras em aberto</small><b>{exibir(emAberto(c))}</b></span></span></>}
         </button>)}
-        <button type="button" className="ct-outra" onClick={() => abrir('banco')}><PiPlus aria-hidden="true" /><span><b>Adicionar conta ou cartão</b></span></button>
+        <button type="button" className="ct-outra" onClick={() => abrir(atual.tipo)}><PiPlus aria-hidden="true" /><span><b>{ehCartao ? 'Adicionar cartão' : 'Adicionar conta'}</b></span></button>
       </div>
       {ehCartao ? <div className="co-saldo">
         <span>{atual.valor == null ? 'Compras em aberto' : 'Limite disponível'}</span>
         <strong><Numero>{exibir(atual.valor == null ? emAberto(atual) : atual.valor - emAberto(atual))}</Numero></strong>
         {atual.valor != null && !oculto && <progress aria-label="Limite utilizado" value={emAberto(atual)} max={atual.valor} />}
         <p>{atual.valor == null ? 'Sem limite cadastrado. Edite o cartão se quiser acompanhar.' : exibir(emAberto(atual)) + ' em uso de ' + exibir(atual.valor)}</p>
-        <div><small>{[atual.bandeira && nomeDe(atual.bandeira), areas[atual.area]].filter(Boolean).join(', ')}</small>{acoes(atual)}</div>
+        <div><small>{atual.bandeira ? nomeDe(atual.bandeira) : ehCartao ? 'Cartão' : 'Conta bancária'}</small>{acoes(atual)}</div>
       </div> : <div className="co-saldo">
         <span>Saldo no {atual.nome}</span>
         <strong><Numero>{exibir(saldoBanco(atual, todos))}</Numero></strong>
@@ -218,21 +225,7 @@ export function Contas({ bancos: lista, cartoes, atual, emAberto, resumoCartoes,
       ]} />
     </div>
     <div className="co-lado">
-      {ehCartao ? <div className="co-cartoes">{resumoCartoes}</div> : <section className="cb" aria-label="Todas as contas">
-        <div className="cb-total"><span>{lista.length > 1 ? 'Saldo das ' + lista.length + ' contas' : 'Saldo total'}</span><strong><Numero>{exibir(saldo)}</Numero></strong></div>
-        <dl className="cb-fluxo">
-          <div><i aria-hidden="true"><PiArrowDownLeft /></i><dt>Entrou no mês</dt><dd><Numero>{exibir(fluxo('entrada'))}</Numero></dd></div>
-          <div data-saiu=""><i aria-hidden="true"><PiArrowUpRight /></i><dt>Saiu no mês</dt><dd><Numero>{exibir(fluxo('saida'))}</Numero></dd></div>
-        </dl>
-        <div className="co-sobra" data-falta={livre < 0 || undefined}>
-          {!oculto && saldo > 0 && contas > 0 && <progress aria-label="Parte do saldo que já tem destino" max={saldo} value={Math.min(contas, saldo)} />}
-          <p>{!quantidade ? <>Nada vence até {fimDoMes}. O saldo está livre.</>
-            : livre < 0 ? <><b>Faltam {exibir(-livre)}</b> para pagar os {exibir(contas)} que vencem até {fimDoMes}.</>
-              : <><b>Sobram {exibir(livre)}</b> depois dos {exibir(contas)} que vencem até {fimDoMes}.</>}</p>
-          {quantidade > 0 && ativos.includes('agenda') && <button type="button" className="fin-link" onClick={() => navegar('agenda')}>Ver vencimentos</button>}
-        </div>
-      </section>}
-      {/* Lugar do bloco "Contas conectadas". Recebe o componente pela prop `conectadas`; vazio, não ocupa espaço. */}
+            {/* Lugar do bloco "Contas conectadas". Recebe o componente pela prop `conectadas`; vazio, não ocupa espaço. */}
       <div className="co-conectadas" data-lugar="contas-conectadas">{conectadas}</div>
       {soltos.length > 0 && <button type="button" className="co-aviso" onClick={() => setJanela('vincular')}>
         <i aria-hidden="true"><PiLinkSimple /></i>
@@ -247,4 +240,113 @@ export function Contas({ bancos: lista, cartoes, atual, emAberto, resumoCartoes,
     {janela === 'conferir' && <Conferir banco={atual} {...{ todos, hoje, exibir, gravar }} fechar={() => setJanela(null)} />}
     {janela === 'vincular' && <Vincular banco={atual} {...{ soltos, todos, exibir, gravar }} fechar={() => setJanela(null)} />}
   </div>
+}
+
+function Panorama({ bancos, itens, mes, hoje, agenda, oculto, exibir, ativos, navegar }) {
+  const saldo = bancos.reduce((s, b) => s + saldoBanco(b, itens), 0)
+  const daConta = new Set(bancos.map(b => b.id))
+  const fluxo = tipo => total(itens.filter(i => i.tipo === tipo && daConta.has(i.bancoId) && i.data.startsWith(mes)))
+  const { contas, quantidade, livre } = sobra(saldo, agenda, hoje)
+  const fimDoMes = curto(hoje.slice(0, 8) + new Date(+hoje.slice(0, 4), +hoje.slice(5, 7), 0).getDate()).replace(/\.$/, '')
+  return <section className="cb bv-fluxo" aria-label="Entradas, saídas e o que sobra">
+    <dl className="cb-fluxo">
+      <div><i aria-hidden="true"><PiArrowDownLeft /></i><dt>Entrou no mês</dt><dd><Numero>{exibir(fluxo('entrada'))}</Numero></dd></div>
+      <div data-saiu=""><i aria-hidden="true"><PiArrowUpRight /></i><dt>Saiu no mês</dt><dd><Numero>{exibir(fluxo('saida'))}</Numero></dd></div>
+    </dl>
+    <div className="co-sobra" data-falta={livre < 0 || undefined}>
+      {!oculto && saldo > 0 && contas > 0 && <progress aria-label="Parte do saldo que já tem destino" max={saldo} value={Math.min(contas, saldo)} />}
+      <p>{!quantidade ? <>Nada vence até {fimDoMes}. O saldo está livre.</>
+        : livre < 0 ? <><b>Faltam {exibir(-livre)}</b> para pagar os {exibir(contas)} que vencem até {fimDoMes}.</>
+          : <><b>Sobram {exibir(livre)}</b> depois dos {exibir(contas)} que vencem até {fimDoMes}.</>}</p>
+      {quantidade > 0 && ativos.includes('agenda') && <button type="button" className="fin-link" onClick={() => navegar('agenda')}>Ver vencimentos</button>}
+    </div>
+  </section>
+}
+
+// O selo pequeno no canto diz de qual conta ou cartão é o lançamento.
+function Linha({ item, dono, detalhe, valor, entrou, quando, acao }) {
+  const Caixa = acao ? 'button' : 'div'
+  return <Caixa className="tr" {...(acao && { type: 'button', onClick: acao })}>
+    <span className="tr-icone">{item.tipo === 'transferencia' ? <i className="tr-troca" aria-hidden="true"><PiArrowsLeftRight /></i> : <IconeRegistro item={item} />}
+      {dono && <span className="tr-dono"><Marca id={marcaDoBanco(dono)} /></span>}</span>
+    <span><b>{item.nome}</b><small>{detalhe}</small></span>
+    <span><b className={entrou ? 'fin-positivo' : undefined}>{valor}</b><small>{quando}</small></span>
+  </Caixa>
+}
+
+function Recentes({ titulo, linhas, vazio }) {
+  const [tudo, setTudo] = useState(false)
+  return <section className="bv-lista">
+    <header><h2>{titulo}</h2>{linhas.length > RECENTES && <button type="button" className="fin-link" aria-expanded={tudo} onClick={() => setTudo(!tudo)}>{tudo ? 'Ver menos' : 'Ver todas'}</button>}</header>
+    {linhas.length ? <div>{linhas.slice(0, tudo ? undefined : RECENTES)}</div> : <p className="ct-vazio">{vazio}</p>}
+  </section>
+}
+
+const abas = [['cartoes', 'Cartões'], ['contas', 'Contas'], ['categorias', 'Categorias'], ['estatisticas', 'Estatísticas']]
+
+export function Contas(props) {
+  const { bancos, cartoes, atual, escolher, inicial, foco, convite, conectadas, itens, todos, abrir, exibir, mes, mesNome, emAberto, aPagar, registravel, registrar } = props
+  const [aba, setAba] = useState(inicial)
+  const barra = useRef(null)
+  const vista = atual ? (atual.tipo === 'cartao' ? 'cartoes' : 'contas') : aba
+  // Depois de conectar um banco, a lista dele precisa estar na tela.
+  if (foco && !['cartoes', 'contas'].includes(aba)) setAba('contas')
+  function trocar(id) {
+    setAba(id)
+    escolher(null)
+  }
+  function voltar() {
+    trocar(vista)
+    barra.current.querySelector('[aria-current]').focus({ preventScroll: true })
+  }
+  const donos = new Map([...bancos, ...cartoes].map(i => [i.id, i]))
+  const somar = (lista, ler) => lista.reduce((s, i) => s + ler(i), 0)
+  const quantos = (n, um, varios) => n === 1 ? 'Ver ' + um : 'Ver ' + n + ' ' + varios
+
+  function carteira() {
+    const cartao = vista === 'cartoes'
+    const compras = cartao ? todos.filter(i => i.tipo === 'divida' && donos.has(i.cartaoId)) : []
+    const movimentos = cartao ? [] : todos.filter(i => ['entrada', 'saida', 'transferencia'].includes(i.tipo) && (donos.has(i.bancoId) || donos.has(i.destinoId)) && i.data.startsWith(mes))
+    const recentes = (cartao ? compras : movimentos).sort((a, b) => b.data.localeCompare(a.data))
+    const lancar = tipo => registrar({ tipo, area: bancos[0].area, bancoId: bancos.length === 1 ? bancos[0].id : undefined })
+    return <div className="bv">
+      <div className="bv-bolso">
+        {cartao ? <Bolso key="cartoes" itens={cartoes} rotulo="Total devido" valor={exibir(somar(cartoes, emAberto))} ver={quantos(cartoes.length, 'cartão', 'cartões')} abrir={escolher}
+          detalhe={c => c.bandeira ? nomeDe(c.bandeira) : 'Crédito'} rodape={cartoes.length > 0 && 'Em ' + mesNome + ': ' + exibir(somar(cartoes, aPagar))} novo={() => abrir('cartao')} textoNovo="Adicionar cartão" />
+          : <Bolso key="contas" itens={bancos} rotulo="Saldo total" valor={exibir(somar(bancos, b => saldoBanco(b, todos)))} ver={quantos(bancos.length, 'conta', 'contas')} abrir={escolher}
+            detalhe={b => exibir(saldoBanco(b, todos))} novo={() => abrir('banco')} textoNovo="Adicionar conta" />}
+        <Atalhos rotulo={cartao ? 'Ações dos cartões' : 'Ações das contas'} itens={cartao ? [
+          cartoes.length > 0 && ['Anotar compra', PiShoppingBag, () => abrir('compra')],
+          ['Novo cartão', PiCreditCard, () => abrir('cartao')],
+        ] : [
+          bancos.length > 0 && registravel('entrada') && ['Entrada', PiArrowDownLeft, () => lancar('entrada')],
+          bancos.length > 0 && registravel('saida') && ['Saída', PiArrowUpRight, () => lancar('saida')],
+          bancos.length > 1 && ['Entre contas', PiArrowsLeftRight, () => abrir('transferencia', bancos[0])],
+          ['Nova conta', PiPlus, () => abrir('banco')],
+        ]} />
+      </div>
+      <Recentes key={vista} titulo={cartao ? 'Compras recentes' : 'Movimentações de ' + mesNome}
+        vazio={cartao ? 'As compras que você anotar no cartão aparecem aqui.' : 'Nada entrou nem saiu das contas em ' + mesNome + '.'}
+        linhas={recentes.map(i => cartao
+          ? <Linha key={i.id} item={i} dono={donos.get(i.cartaoId)} detalhe={i.categoria + (i.parcelas > 1 ? ', em ' + i.parcelas + 'x' : '')} valor={exibir(i.valor)}
+            quando={'1ª fatura ' + curto(i.data)} acao={() => escolher(i.cartaoId)} />
+          : <Linha key={i.id} item={i} dono={donos.get(i.bancoId) || donos.get(i.destinoId)} detalhe={i.categoria} entrou={i.tipo === 'entrada'} quando={curto(i.data)}
+            valor={(i.tipo === 'entrada' ? '+ ' : i.tipo === 'saida' ? '− ' : '') + exibir(i.valor)}
+            acao={i.tipo !== 'transferencia' && !i.origem && registravel(i.tipo) ? () => registrar({ item: i }) : null} />)} />
+      <div className="bv-extra">
+        {!cartao && bancos.length > 0 && <Panorama {...props} />}
+        {convite}
+        <div className="co-conectadas" data-lugar="contas-conectadas">{conectadas}</div>
+        <p className="co-nota">O Teu Sócio só anota: não faz Pix, transferência nem pagamento.</p>
+      </div>
+    </div>
+  }
+
+  return <>
+    <nav className="bv-abas" aria-label="Contas e cartões" ref={barra}>{abas.map(([id, texto]) =>
+      <button type="button" key={id} aria-current={id === vista ? 'true' : undefined} onClick={() => trocar(id)}>{texto}</button>)}</nav>
+    {atual ? <Detalhe {...props} voltar={voltar} />
+      : vista === 'categorias' ? <Categorias {...{ itens, cartoes, mes, mesNome, exibir }} oculto={props.oculto} />
+        : vista === 'estatisticas' ? <Estatisticas {...props} /> : carteira()}
+  </>
 }

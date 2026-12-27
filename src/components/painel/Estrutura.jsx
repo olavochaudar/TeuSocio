@@ -1,10 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import {
-  PiArrowsDownUp, PiArrowsDownUpFill, PiBank, PiBankFill, PiBell, PiBellFill, PiCalendarDots, PiCalendarDotsFill, PiCaretDown, PiChartDonut,
-  PiChartDonutFill, PiCheckSquare, PiCheckSquareFill, PiFileText, PiFileTextFill, PiForkKnife, PiForkKnifeFill, PiHouse, PiHouseFill, PiList,
-  PiReceipt, PiReceiptFill, PiRepeat, PiRepeatFill, PiScales, PiScalesFill, PiSidebarSimple, PiSlidersHorizontal, PiSlidersHorizontalFill,
-  PiSquaresFour, PiSquaresFourFill, PiStack, PiStackFill, PiTarget, PiTargetFill, PiX,
-} from 'react-icons/pi'
+import { PiCaretDown, PiList, PiSidebarSimple, PiX } from 'react-icons/pi'
+import { menus } from './menus'
 import { MenuPerfil } from './MenuPerfil'
 import './estilos/Header.css'
 
@@ -14,39 +10,6 @@ function menuFechado() {
   try { return localStorage.getItem(CHAVE_MENU) === 'fechado' } catch { return false }
 }
 
-const principais = [
-  ['inicio', 'Visão geral', PiSquaresFour, PiSquaresFourFill],
-  ['movimentos', 'Movimentações', PiArrowsDownUp, PiArrowsDownUpFill],
-  ['agenda', 'CalenSócio', PiCalendarDots, PiCalendarDotsFill],
-  ['automatico', 'Automático', PiRepeat, PiRepeatFill],
-  ['alertas', 'Alertas', PiBell, PiBellFill],
-]
-const grupos = [
-  { titulo: 'Dia a dia', links: [
-    ['tarefas', 'Tarefas', PiCheckSquare, PiCheckSquareFill],
-    ['cotidiano', 'Comida e transporte', PiForkKnife, PiForkKnifeFill],
-    ['planejador', 'Planejar gastos', PiSlidersHorizontal, PiSlidersHorizontalFill],
-  ] },
-  { titulo: 'Carteira', fixo: true, links: [
-    ['bancos', 'Contas e cartões', PiBank, PiBankFill],
-    ['patrimonio', 'Ativos e passivos', PiScales, PiScalesFill],
-  ] },
-  { titulo: 'Planejamento', links: [
-    ['contas', 'Contas a pagar', PiReceipt, PiReceiptFill],
-    ['dividas', 'Dívidas e parcelas', PiStack, PiStackFill],
-    ['orcamento', 'Orçamento', PiChartDonut, PiChartDonutFill],
-    ['metas', 'Metas', PiTarget, PiTargetFill],
-    ['relatorios', 'Relatórios', PiFileText, PiFileTextFill],
-  ] },
-]
-
-const atalhos = [
-  ['inicio', 'Início', PiHouse, PiHouseFill],
-  ['movimentos', 'Extrato', PiArrowsDownUp, PiArrowsDownUpFill],
-  ['agenda', 'Calendário', PiCalendarDots, PiCalendarDotsFill],
-  ['contas', 'A pagar', PiReceipt, PiReceiptFill],
-]
-
 function Marca({ ir }) {
   return (
     <button className="ts-nav-marca" type="button" onClick={() => ir('inicio')} aria-label="Teu Sócio — visão geral">
@@ -55,9 +18,10 @@ function Marca({ ir }) {
   )
 }
 
-function Menu({ area, ir, modulos, alertas, fechar, recolhido, alternar, dica }) {
+function Menu({ produto, area, ir, modulos, alertas, fechar, recolhido, alternar, dica }) {
   // Cada grupo segue a tela atual até a pessoa abrir ou fechar por conta própria.
   const [escolhas, setEscolhas] = useState({})
+  const { principais, grupos } = menus[produto.id]
   const lista = useRef(null)
   // A tela aberta fica sempre à vista, mesmo com o menu rolado.
   useEffect(() => {
@@ -115,7 +79,7 @@ function Menu({ area, ir, modulos, alertas, fechar, recolhido, alternar, dica })
   )
 }
 
-export function Estrutura({ previa, usuario, perfil, area, navegar, modulos = [], alertas, sair, children, aviso }) {
+export function Estrutura({ produto, outro, lugar, previa, usuario, perfil, area, navegar, modulos = [], alertas, sair, children, aviso }) {
   const painel = useRef(null)
   const principal = useRef(null)
   const anterior = useRef(area)
@@ -155,13 +119,13 @@ export function Estrutura({ previa, usuario, perfil, area, navegar, modulos = []
     window.scrollTo(0, 0)
   }
 
-  const dock = atalhos.filter(([id]) => id === 'inicio' || modulos.includes(id))
+  const dock = menus[produto.id].dock.filter(([id]) => id === 'inicio' || modulos.includes(id))
   const posicao = dock.findIndex(([id]) => id === area)
-  const propsMenu = { area, ir, modulos, alertas }
-  const conta = <MenuPerfil {...{ usuario, perfil, previa, ir, sair }} ativo={area === 'perfil'} />
+  const propsMenu = { produto, area, ir, modulos, alertas }
+  const conta = <MenuPerfil {...{ produto, outro, lugar, usuario, perfil, previa, ir, sair }} ativo={area === 'perfil'} />
 
   return (
-    <div className="ts-nav-layout" data-menu={recolhido ? 'fechado' : undefined}>
+    <div className="ts-nav-layout" data-produto={produto.id} data-menu={recolhido ? 'fechado' : undefined}>
       <button type="button" className="ts-nav-pular" onClick={() => principal.current?.focus()}>Pular para o conteúdo</button>
       <aside className="ts-nav-lateral"><Menu {...propsMenu} {...{ recolhido, alternar }} dica={mostrarDica} /></aside>
       {dica && <span className="ts-nav-dica vidro" aria-hidden="true" style={{ left: dica.x, top: dica.y }}>{dica.texto}</span>}
@@ -179,7 +143,7 @@ export function Estrutura({ previa, usuario, perfil, area, navegar, modulos = []
       </dialog>
       <main ref={principal} tabIndex={-1} className="ts-nav-principal">
         <div className="pf-lugar">{conta}</div>
-        {previa && <p className="ts-demo"><b>Demonstração.</b> Os dados são fictícios e o que você mudar fica só neste aparelho.</p>}
+        {previa && <p className="ts-demo"><b>Demonstração {produto.curto}.</b> Os dados são fictícios e o que você mudar fica só neste aparelho. <a href={outro.href}>Ver a demonstração {outro.id === 'pj' ? 'da empresa' : 'pessoal'}</a></p>}
         {aviso && <p className="ts-nav-aviso" role="alert">{aviso}</p>}
         {children}
       </main>

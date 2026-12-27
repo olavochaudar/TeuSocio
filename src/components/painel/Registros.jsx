@@ -1,7 +1,7 @@
 // Cards dos registros: lançamentos por dia, contas, dívidas, metas e limites.
 import { PiArrowUUpLeft, PiCheck, PiCheckCircle, PiCreditCard, PiPencilSimple, PiTrash } from 'react-icons/pi'
 import { IconeCategoria, IconeRegistro } from './Icones'
-import { areas, curta, iso } from './regras/dados'
+import { curta, iso } from './regras/dados'
 import { parcelasDe, restante } from './regras/motor'
 
 const DIA = 86400000
@@ -52,7 +52,7 @@ export function ListaPorDia({ registros, limite, linha, dinheiro }) {
 function Topo({ item, icone, children }) {
   return <div className="rg-topo">
     {icone || <IconeRegistro item={item} />}
-    <div><h2>{item.nome}</h2><small>{areas[item.area]}</small></div>
+    <div><h2>{item.nome}</h2><small>{item.categoria}</small></div>
     {children}
   </div>
 }

@@ -9,10 +9,14 @@ const retorno = pagina === '/auth/callback'
 // Cada tela pesada fica em um arquivo próprio, baixado só quando é usada.
 const baixarCadastro = () => import('./components/acesso/Cadastro')
 const baixarConta = () => import('./components/acesso/CriaçãoConta')
-const baixarPainel = () => import('./components/painel/Header')
 const Cadastro = lazy(() => baixarCadastro().then(m => ({ default: m.Cadastro })))
 const CriaçãoConta = lazy(() => baixarConta().then(m => ({ default: m.CriaçãoConta })))
-const Header = lazy(() => baixarPainel().then(m => ({ default: m.Header })))
+const EsqueciSenha = lazy(() => import('./pages/Senha').then(m => ({ default: m.EsqueciSenha })))
+const NovaSenha = lazy(() => import('./pages/Senha').then(m => ({ default: m.NovaSenha })))
+const Portal = lazy(() => import('./acesso/Portal').then(m => ({ default: m.Portal })))
+const Demonstracao = lazy(() => import('./acesso/Demonstracao').then(m => ({ default: m.Demonstracao })))
+// Cada produto tem a própria demonstração. A prévia é o mesmo painel, com funções ainda em teste.
+const demonstracoes = { '/demonstracao': 'pf', '/demonstracao-pj': 'pj', ...(import.meta.env.DEV && { '/previa': 'pf', '/previa-pj': 'pj' }) }
 
 export default function App() {
   return <Suspense fallback={null}><Telas /></Suspense>
@@ -22,6 +26,7 @@ function Telas() {
   const [usuario, setUsuario] = useState(null)
   const [carregando, setCarregando] = useState(configurado || retorno)
   const [aviso, setAviso] = useState('')
+  const [recuperar, setRecuperar] = useState(false)
 
   useEffect(() => {
     let ativo = true
@@ -39,9 +44,10 @@ function Telas() {
       setCarregando(false)
     })
     if (retorno) {
-      concluirRetorno().then(mensagem => {
+      concluirRetorno().then(resultado => {
         if (!ativo) return
-        setAviso(mensagem)
+        setAviso(resultado.aviso)
+        setRecuperar(!!resultado.recuperar)
         setCarregando(false)
       })
     }
@@ -63,14 +69,14 @@ function Telas() {
   }
 
   // Demonstração pública: dados fictícios, salvos só no aparelho. Não usa nem altera a sessão de quem tem conta.
-  if (pagina === '/demonstracao' || import.meta.env.DEV && pagina === '/previa') {
-    const visitante = { id: 'demonstracao', email: 'visitante@exemplo.com', user_metadata: { full_name: 'Visitante' } }
-    return <Header usuario={visitante} sair={() => window.location.assign('/')} />
-  }
+  if (Object.hasOwn(demonstracoes, pagina)) return <Demonstracao id={demonstracoes[pagina]} />
   if (carregando) return <main className="tela-sessao" role="status">Verificando acesso…</main>
-  if (usuario) return <Header key={usuario.id} usuario={usuario} sair={sair} aviso={aviso} />
-  if (pagina === '/login') return <Login />
-  if (pagina === '/login-pj') return <Login pj />
+  if (usuario && recuperar) return <NovaSenha {...{ usuario, sair }} pronto={() => setRecuperar(false)} />
+  if (usuario) return <Portal key={usuario.id} {...{ usuario, pagina, sair, aviso }} />
+  if (pagina === '/login' || pagina === '/pf') return <Login />
+  if (pagina === '/login-pj' || pagina === '/pj') return <Login pj />
+  if (pagina === '/esqueci-senha') return <EsqueciSenha />
+  if (pagina === '/esqueci-senha-pj') return <EsqueciSenha pj />
   if (pagina === '/cadastro') return <Cadastro />
   if (pagina === '/criar-conta-pj') return <CriaçãoConta pj />
   if (pagina === '/criar-conta') return <CriaçãoConta />

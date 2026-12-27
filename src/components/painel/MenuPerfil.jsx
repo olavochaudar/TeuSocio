@@ -1,10 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { PiCaretDown, PiSignOut, PiSlidersHorizontal } from 'react-icons/pi'
+import { PiArrowsLeftRight, PiCaretDown, PiSignOut, PiSlidersHorizontal } from 'react-icons/pi'
 
 const mascote = '/favicon.png'
 
 // Perfil no alto da tela: foto, preferências e saída da conta.
-export function MenuPerfil({ usuario, perfil, ativo, previa, ir, sair }) {
+export function MenuPerfil({ produto, outro, lugar, usuario, perfil, ativo, previa, ir, sair }) {
   const [aberto, setAberto] = useState(false)
   const [semFoto, setSemFoto] = useState(false)
   const caixa = useRef(null)
@@ -39,10 +39,11 @@ export function MenuPerfil({ usuario, perfil, ativo, previa, ir, sair }) {
     <button type="button" className="pf-botao vidro" ref={botao} aria-label={'Abrir perfil de ' + nome} aria-expanded={aberto} aria-controls={id}
       onClick={() => setAberto(!aberto)}>{imagem}<PiCaretDown aria-hidden="true" /></button>
     {aberto && <div className="pf-lista vidro" id={id}>
-      <div className="pf-quem">{imagem}<div><strong>{nome}</strong>{email && <small>{email}</small>}</div></div>
+      <div className="pf-quem">{imagem}<div><strong>{nome}</strong><small>{produto.nome}</small>{email && <small>{email}</small>}</div></div>
       <button type="button" aria-current={ativo ? 'page' : undefined} onClick={escolher(() => ir('perfil'))}><PiSlidersHorizontal aria-hidden="true" />Perfil e preferências</button>
+      {outro && <button type="button" onClick={() => window.location.assign(outro.href)}><PiArrowsLeftRight aria-hidden="true" />Ir para {outro.nome}</button>}
       <button type="button" onClick={escolher(sair)}><PiSignOut aria-hidden="true" />{previa ? 'Sair da demonstração' : 'Sair da conta'}</button>
-      <p>{previa ? 'Demonstração. ' : ''}Seus registros ficam salvos neste navegador.</p>
+      <p>{previa ? 'Demonstração. ' : ''}Seus registros ficam salvos {lugar}.</p>
     </div>}
   </div>
 }

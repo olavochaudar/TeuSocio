@@ -6,7 +6,7 @@ import { EscolhaServico } from './Servico'
 import { categorizar } from './regras/automatico'
 import { marcaDoServico } from './regras/marcas'
 import { nomeDoServico, servicoDe, servicos } from './regras/servicos'
-import { tipos, areas, curta, iso } from './regras/dados'
+import { tipos, curta, iso } from './regras/dados'
 import { decimal, moeda, valorEmCentavos } from './regras/financas'
 import { parcelasDe } from './regras/motor'
 
@@ -18,13 +18,13 @@ const icones = {saida:PiArrowUpRight,entrada:PiArrowDownLeft,conta:PiReceipt,div
   limite:PiChartDonut,investimento:PiChartLineUp,ativo:PiHouseLine,passivo:PiScales}
 const diaAnterior = data => {const d=new Date(data+'T12:00');d.setDate(d.getDate()-1);return iso(d)}
 
-export function Editor({editor,itens,palavras,fechar,gravar,hoje,mes,filtro,disponiveis,excluirItem}) {
+export function Editor({editor,itens,contatos=[],palavras,fechar,gravar,hoje,mes,filtro,disponiveis,excluirItem}) {
   const {acao,item} = editor
-  const [escopo,definirEscopo]=useState(item?.area || editor.area || (filtro==='negocio'?'negocio':'pessoal'))
+  const escopo=filtro
   const [categoria,definirCategoria]=useState(item?.categoria || editor.atalho?.categoria || 'Outros')
   const manual=useRef(!!item || !!editor.atalho)
-  const bancos=itens.filter(i=>i.tipo==='banco' && i.area===escopo)
-  const conta=bancos.length>0 && <label>Conta bancária<select key={escopo} name="bancoId" defaultValue={item?.bancoId||editor.bancoId||''}>
+  const bancos=itens.filter(i=>i.tipo==='banco')
+  const conta=bancos.length>0 && <label>Conta bancária<select name="bancoId" defaultValue={item?.bancoId||editor.bancoId||''}>
     <option value="">Sem vínculo bancário</option>
     {bancos.map(b=><option key={b.id} value={b.id}>{b.nome}</option>)}
   </select></label>
@@ -36,6 +36,9 @@ export function Editor({editor,itens,palavras,fechar,gravar,hoje,mes,filtro,disp
   const [servico,setServico] = useState((item ? servicoDe(item) : editor.atalho?.id) || 'sem')
   const [app,setApp] = useState(item?.app ?? editor.atalho?.app ?? '')
   const [quando,setQuando] = useState(item?.data || editor.data || (mes===hoje.slice(0,7)?hoje:mes+'-01'))
+  // No produto Empresa, a entrada pode ter um cliente; a saída e a conta, um fornecedor.
+  const papel = escopo==='negocio' && {entrada:'cliente',saida:'fornecedor',conta:'fornecedor'}[tipo]
+  const pessoas = contatos.filter(c=>c.tipo===papel)
   const comServico = tipo==='saida' && Object.hasOwn(servicos,categoria)
   const servicoAtual = comServico && servicos[categoria].some(([id])=>id===servico) ? servico : 'sem'
   // O nome acompanha o app escolhido enquanto a pessoa não escrever outro.
@@ -64,7 +67,7 @@ export function Editor({editor,itens,palavras,fechar,gravar,hoje,mes,filtro,disp
     if (excluir) {
       novos = itens.filter(i=>i.id!==item.id).map(i=>i.origem===item.id?{...i,origem:null}:i)
     } else if (cobrar) {
-      const saida = {id:chave(),bancoId:f.bancoId||null,origem:item.id,tipo:'saida',valor:proxima.valor,area:item.area,
+      const saida = {id:chave(),bancoId:f.bancoId||null,origem:item.id,tipo:'saida',valor:proxima.valor,area:item.area,contatoId:item.contatoId||null,
         categoria:item.categoria,data:f.data,nome:item.nome+(parcelada?' · '+proxima.numero+'/'+item.parcelas:'')}
       novos = [saida,...itens.map(i=>i.id===item.id?{...i,pagas:i.pagas+1}:i)]
     } else if (estornar) {
@@ -74,16 +77,18 @@ export function Editor({editor,itens,palavras,fechar,gravar,hoje,mes,filtro,disp
       if (!nome) return setErro('Informe um nome.')
       const zero = ['meta','investimento'].includes(tipo) && /^0(,0{1,2})?$/.test(valorTexto.trim())
       if (!zero && (!valor || valor>99999999999)) return setErro('Digite um valor positivo em reais, como 125,50. Limite de R$ 999.999.999,99.')
-      const area = f.area ?? item?.area
+      const area = escopo
       const alvo = tipo==='meta'?valorEmCentavos(f.alvo):undefined
       if (tipo==='meta' && !alvo) return setErro('Informe o valor que deseja alcançar.')
       const parcelas = parcelada?Number(qtd):1
       const pagas = fixo ? item.pagas : Number(f.pagas ?? item?.pagas ?? 0)
       if (pagas>parcelas || parcelas>(valor??0) && parcelada) return setErro('Confira o número de parcelas e quantas já foram pagas.')
-      if (tipo==='limite' && itens.some(i=>i.tipo===tipo && i.area===area && i.categoria===f.categoria && i.id!==item?.id))
-        return setErro('Essa categoria já tem um limite nesta área. Edite o limite existente.')
+      if (tipo==='limite' && itens.some(i=>i.tipo===tipo && i.categoria===f.categoria && i.id!==item?.id))
+        return setErro('Essa categoria já tem um limite. Edite o limite existente.')
       const registro = {id:item?.id || chave(),tipo,nome,area,categoria:f.categoria || 'Outros',
         valor:valor??0,parcelas,pagas,alvo,data:f.data || item?.data || hoje}
+      if (papel && (f.contatoId || item?.contatoId)) registro.contatoId = f.contatoId || null
+      if (item?.guia) registro.guia = item.guia
       if (comServico) {
         // "Sem app" só é gravado quando muda o que o nome já indicava.
         if (servicoAtual!=='sem' || item?.servico || servicoDe(registro)) registro.servico = servicoAtual
@@ -117,7 +122,7 @@ export function Editor({editor,itens,palavras,fechar,gravar,hoje,mes,filtro,disp
         <h2>{moeda(proxima.valor)}</h2>
         {conta}
         <label>Data do pagamento<input type="date" name="data" required min="1900-01-01" max={hoje} defaultValue={hoje}/></label>
-        <p>Só anota o que você já pagou: entra uma saída em {areas[item.area]} e a conta sai dos vencimentos. O Teu Sócio não faz o pagamento.</p>
+        <p>Só anota o que você já pagou: entra uma saída no extrato e a conta sai dos vencimentos. O Teu Sócio não faz o pagamento.</p>
       </> : <>
         {!item && !editor.atalho?.categoria && <Opcoes legenda="O que você quer registrar?" nome="tipo" modo="chips" valor={tipo}
           mudar={k=>{setTipo(k);setErro('');setQtd(1)}}
@@ -127,7 +132,7 @@ export function Editor({editor,itens,palavras,fechar,gravar,hoje,mes,filtro,disp
         {tipo!=='limite' && <label>Nome
           <span className="cp-nome">{marca && <Marca id={marca}/>}
             <input name="nome" required maxLength={65} value={nomeTexto} autoComplete="off"
-              placeholder={tipo==='ativo'?'Ex. Reserva de emergência':tipo==='entrada'?'Ex. Venda no balcão':'Ex. Mercado do bairro'}
+              placeholder={tipo==='ativo'?'Ex. Reserva de emergência':tipo==='entrada'?(escopo==='negocio'?'Ex. Venda no balcão':'Ex. Salário'):'Ex. Mercado do bairro'}
               onChange={e=>{setNomeTexto(e.target.value);if(!manual.current)definirCategoria(categorizar(e.target.value,palavras))}}/></span></label>}
         {['divida','conta','limite','entrada','saida'].includes(tipo) &&
           <EscolhaCategoria valor={categoria} mudar={c=>{manual.current=true;definirCategoria(c)}}/>}
@@ -152,7 +157,10 @@ export function Editor({editor,itens,palavras,fechar,gravar,hoje,mes,filtro,disp
         {tipo==='conta'&&!item&&<label>Repetir por quantos meses?
           <input type="number" name="repetir" required min="1" max="60" defaultValue="1"/>
           <small>Cada vencimento será uma conta independente. Use 1 para uma conta avulsa.</small></label>}
-        <Opcoes legenda="Área" nome="area" valor={escopo} mudar={definirEscopo} disabled={fixo} opcoes={Object.entries(areas)}/>
+        {pessoas.length>0 && <label>{papel==='cliente'?'Cliente':'Fornecedor'}<select key={papel} name="contatoId" defaultValue={item?.contatoId||editor.contatoId||''}>
+          <option value="">Não informar</option>
+          {pessoas.map(c=><option key={c.id} value={c.id}>{c.nome}</option>)}
+        </select></label>}
         {['entrada','saida'].includes(tipo) && conta}
         {tipo==='passivo' && <p>Inclua apenas obrigações que ainda não estão em contas ou dívidas.</p>}
         {tipo==='meta' && <p>Acompanhe aqui o valor guardado. Isso não cria uma movimentação.</p>}

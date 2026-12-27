@@ -1,3 +1,11 @@
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://challenges.cloudflare.com 'sha256-BkKP2XO6WOEc3kXOiLr2ZoY83hamalKjPY9xBcbXVuw='; style-src 'self' https://fonts.googleapis.com 'sha256-EDuAiIeCax5Yd70+JWcGdVNOVY6XwgKY6bB+//78AE8='; frame-src https://challenges.cloudflare.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://ipqzuhufnpjapcmewzbd.supabase.co https://api.bcb.gov.br; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
@@ -5,4 +13,7 @@
   Cache-Control: public, max-age=86400
 
 /demonstracao
+  X-Robots-Tag: noindex
+
+/demonstracao-pj
   X-Robots-Tag: noindex

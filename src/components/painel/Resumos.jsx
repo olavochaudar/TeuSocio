@@ -21,7 +21,7 @@ export function SeuDinheiro({ itens, resumo, mes, tem, dinheiro, navegar }) {
     ['metas', 'Guardado em metas', total(metas), PiTargetFill, 'azul', metas.length ? 'De ' + dinheiro(objetivo) : 'Nenhuma meta criada', objetivo],
     ['dividas', 'Dívidas em aberto', resumo.dividas, PiStackFill, 'rosa', parcelas ? (parcelas === 1 ? 'Falta ' : 'Faltam ') + plural(parcelas, 'parcela', 'parcelas') : 'Nenhuma parcela em aberto'],
     ['patrimonio', 'Patrimônio líquido', resumo.liquido, PiScalesFill, 'verde', 'Já sem as dívidas'],
-  ].filter(([id]) => tem(id))
+  ].filter(l => tem(l[0]))
   return linhas.length > 0 && <section className="n-dinheiro">
     <h2>Seu dinheiro</h2>
     {linhas.map(([id, nome, valor, Icone, tom, detalhe, teto]) =>

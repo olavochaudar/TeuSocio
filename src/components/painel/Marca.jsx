@@ -13,8 +13,8 @@ const desenhos = {
   burgerking: [SiBurgerking, '#d62300'], playstation: [SiPlaystation, '#0070d1'], paypal: [SiPaypal, '#003087'],
   googleplay: [SiGoogleplay, '#01875f'], duolingo: [SiDuolingo, '#3f8f01'],
 }
-// Sem desenho com licença conferida: aparecem com o nome ou a inicial, na cor da marca.
-const letras = { '99food': ['99', '#1a1a1a', '#ffdd00'], '99': ['99', '#1a1a1a', '#ffdd00'], rappi: ['R', '#ffffff', '#d93a16'], keeta: ['K', '#1a1a1a', '#ffd100'], indrive: ['in', '#1a1a1a', '#c1f11d'] }
+// Sem desenho com licença conferida, ou com logo que não se lê em tamanho pequeno: aparecem com o nome ou a inicial, na cor da marca.
+const letras = { c6: ['C6', '#ffffff', '#242424'], '99food': ['99', '#1a1a1a', '#ffdd00'], '99': ['99', '#1a1a1a', '#ffdd00'], rappi: ['R', '#ffffff', '#d93a16'], keeta: ['K', '#1a1a1a', '#ffd100'], indrive: ['in', '#1a1a1a', '#c1f11d'] }
 // Logos largos cujo símbolo fica à esquerda aparecem só com o símbolo no quadrado.
 const arquivos = ['itau', 'bradesco', 'bb', 'caixa', 'santander', 'inter', 'c6', 'btg', 'xp', 'sicoob', 'sicredi',
   'pagbank', 'pan', 'will', 'banrisul', 'bv', 'elo', 'hipercard']

@@ -1,8 +1,10 @@
 import { useRef, useState, useSyncExternalStore } from 'react'
 import { PiArrowLeftBold, PiArrowRightBold, PiBriefcaseDuotone, PiHashBold, PiAtBold, PiPencilSimpleDuotone, PiEyeDuotone, PiEyeSlashDuotone, PiKeyDuotone, PiLockDuotone, PiEnvelopeSimpleDuotone, PiPhoneDuotone, PiUserDuotone } from 'react-icons/pi'
 import { avisoAuth, cadastrar } from '../../auth'
+import { erroSenha } from '../../acesso/protecao'
+import { useRobo } from '../../acesso/useRobo'
 import { ArteConta } from './ArteConta'
-import { TipoConta } from './TipoConta'
+import { Reenviar } from './Reenviar'
 import { LoginSocial } from './LoginSocial'
 import './CriaçãoConta.css'
 
@@ -11,7 +13,7 @@ const camposPessoais = [
   { nome: 'celular', titulo: 'Celular com DDD', exemplo: '(11) 91234-5678', tipo: 'tel', completar: 'tel', Icone: PiPhoneDuotone },
   { nome: 'email', titulo: 'E-mail', exemplo: 'voce@exemplo.com', tipo: 'email', completar: 'email', Icone: PiEnvelopeSimpleDuotone },
   { nome: 'confirmacao', titulo: 'Confirme seu e-mail', exemplo: 'Repita seu e-mail', tipo: 'email', completar: 'off', Icone: PiAtBold },
-  { nome: 'senha', titulo: 'Senha', exemplo: 'Crie uma senha', tipo: 'password', completar: 'new-password', Icone: PiLockDuotone },
+  { nome: 'senha', titulo: 'Senha', exemplo: '10 caracteres, letras e números', tipo: 'password', completar: 'new-password', Icone: PiLockDuotone },
   { nome: 'confirmarSenha', titulo: 'Confirme sua senha', exemplo: 'Repita a senha', tipo: 'password', completar: 'new-password', Icone: PiKeyDuotone },
 ]
 
@@ -56,7 +58,8 @@ function validar(form, apenasDados = false) {
   else if (email.value.toLowerCase() !== confirmacao.value.toLowerCase()) {
     erros.confirmacao = 'Os e-mails estão diferentes. Confira os dois campos.'
   }
-  if (!senha.value) erros.senha = 'Crie uma senha.'
+  const fraca = erroSenha(senha.value, { email: email.value, nome: nome.value })
+  if (fraca) erros.senha = fraca
   if (!confirmarSenha.value) erros.confirmarSenha = 'Repita sua senha.'
   else if (senha.value !== confirmarSenha.value) {
     erros.confirmarSenha = 'As senhas não coincidem.'
@@ -64,8 +67,7 @@ function validar(form, apenasDados = false) {
   return erros
 }
 
-export const CriaçãoConta = ({ pj: pjInicial = false }) => {
-  const [pj, setPj] = useState(pjInicial)
+export const CriaçãoConta = ({ pj = false }) => {
   const campos = pj ? camposEmpresa : camposPessoais
   const camposResumo = campos.filter(({ nome }) => ['empresa', 'cnpj', 'nome', 'celular', 'email'].includes(nome))
   const login = pj ? '/login-pj' : '/login'
@@ -76,6 +78,7 @@ export const CriaçãoConta = ({ pj: pjInicial = false }) => {
   const [falha, setFalha] = useState('')
   const [verificarEmail, setVerificarEmail] = useState(false)
   const titulo = useRef(null)
+  const robo = useRobo()
   const mobile = useSyncExternalStore(observarTela, lerTela)
   const [acesso, setAcesso] = useState(false)
   const etapa = revisao ? 3 : mobile && acesso ? 2 : 1
@@ -96,12 +99,6 @@ export const CriaçãoConta = ({ pj: pjInicial = false }) => {
     })
   }
 
-  function mudarTipo(empresa) {
-    setPj(empresa)
-    setErros({})
-    window.history.replaceState(null, '', empresa ? '/criar-conta-pj' : '/criar-conta')
-  }
-
   async function confirmar(event) {
     event.preventDefault()
     if (enviando) return
@@ -110,7 +107,7 @@ export const CriaçãoConta = ({ pj: pjInicial = false }) => {
     setEnviando(true)
     setFalha('')
     try {
-      const dados = await cadastrar(revisao, senha.value)
+      const dados = await robo.usar(t => cadastrar(revisao, senha.value, t))
       if (!dados.session) {
         form.reset()
         setVerificarEmail(true)
@@ -171,9 +168,11 @@ export const CriaçãoConta = ({ pj: pjInicial = false }) => {
       <main className="tela-sessao">
         <section className="painel-sessao" role="status">
           <img src="/icones/envelope.webp" alt="" width="68" height="68" />
-          <h1>Confira seu e-mail</h1>
-          <p>Procure a mensagem de confirmação em <strong>{revisao.email}</strong> e abra o link neste navegador.</p>
-          <a className="acao-conta" href={login}>Voltar para entrar</a>
+          <h1>Confirme seu e-mail</h1>
+          <p>Enviamos um link para <strong>{revisao.email}</strong>. Abra-o neste navegador. Só depois disso dá para entrar.</p>
+          <p>Não chegou? Veja o spam.</p>
+          <Reenviar email={revisao.email} />
+          <a className="acao-conta" href={login}>Já confirmei, quero entrar</a>
         </section>
       </main>
     )
@@ -202,13 +201,12 @@ export const CriaçãoConta = ({ pj: pjInicial = false }) => {
               <img src="/icones/cracha.webp" alt="" width="60" height="60" />
               <div>
                 <h1 className="title-form" id="titulo-conta" ref={titulo} tabIndex={-1}>
-                  {revisao ? 'Confira seus dados' : etapa === 2 ? 'Seu acesso' : 'Crie sua conta'}
+                  {revisao ? 'Confira seus dados' : etapa === 2 ? 'Seu acesso' : pj ? 'Crie a conta da empresa' : 'Crie sua conta pessoal'}
                 </h1>
                 <p>{orientarCadastro(etapa, pj, mobile)}</p>
               </div>
             </header>
 
-            {etapa === 1 && <TipoConta pj={pj} onChange={mudarTipo} />}
             <div className="campos-conta" hidden={!!revisao}>
               {campos.map(({ nome, titulo, exemplo, tipo, completar, Icone }) => (
                 <div className="campo-conta" key={nome} hidden={!mostrarCampo(nome)}>
@@ -249,6 +247,7 @@ export const CriaçãoConta = ({ pj: pjInicial = false }) => {
               )}
             </div>
 
+            {robo.campo}
             {revisao && (
               <>
                 <dl className="resumo-conta">
@@ -276,7 +275,8 @@ export const CriaçãoConta = ({ pj: pjInicial = false }) => {
             )}
             <div className="acoes-acesso">
               <p className="acesso-conta">Já é sócio? <a href={login}>{pj ? 'Entrar na conta PJ' : 'Entrar na minha conta'}</a></p>
-              {!pj && etapa === 1 && <LoginSocial />}
+              {etapa === 1 && <p className="acesso-conta">{pj ? <>Já usa o Teu Sócio Pessoal? <a href="/login-pj">Entre com o mesmo e-mail</a></> : <>É para uma empresa? <a href="/criar-conta-pj">Criar conta PJ</a></>}</p>}
+              {!pj && etapa === 1 && <LoginSocial produto="pf" />}
             </div>
           </form>
 

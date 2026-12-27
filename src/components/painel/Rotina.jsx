@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { PiCalendarDots, PiCaretRight, PiCheck, PiCheckSquare, PiClock, PiEye, PiEyeSlash, PiPencilSimple, PiPlus, PiSlidersHorizontal, PiTrash } from 'react-icons/pi'
-import { iso, modulos } from './regras/dados'
+import { iso } from './regras/dados'
 import { moeda, valorEmCentavos } from './regras/financas'
 import { Calendario } from './Calendario'
 import { IconeRegistro } from './Icones'
@@ -15,7 +15,7 @@ const ordem = (a,b) => (a.data+a.hora).localeCompare(b.data+b.hora)
 const views = [['agenda','Calendário',PiCalendarDots],['tarefas','Tarefas',PiCheckSquare],['planejador','Planejar',PiSlidersHorizontal]]
 
 export function Rotina(props) {
-  const {area,ativos,navegar,filtro,setFiltro,oculto,setOculto,rotina,salvarRotina,hoje} = props
+  const {area,ativos,nomes,navegar,filtro,oculto,setOculto,rotina,salvarRotina,hoje} = props
   const [erro,setErro] = useState('')
   function salvar(campos) {
     const msg = salvarRotina({...rotina,...campos})
@@ -24,11 +24,8 @@ export function Rotina(props) {
   }
   const reais = n => oculto ? '••••' : moeda(n)
   return <div className="rd">
-    <header className="rd-row"><div><small>Dia a dia</small><h1>{modulos[area]}</h1></div>
+    <header className="rd-row"><div><small>Dia a dia</small><h1>{nomes[area]}</h1></div>
       <div className="rd-actions">
-        <select aria-label="Perfil do dia a dia" value={filtro} onChange={e=>setFiltro(e.target.value)}>
-          <option value="todos">Tudo</option><option value="pessoal">Pessoal</option><option value="negocio">Negócio</option>
-        </select>
         {area!=='tarefas' && <button className="fin-olho" onClick={()=>setOculto(!oculto)}>{oculto?<PiEyeSlash aria-hidden="true"/>:<PiEye aria-hidden="true"/>}<span>{oculto?'Mostrar':'Ocultar'} valores</span></button>}
       </div>
     </header>
@@ -46,7 +43,7 @@ function Agenda({area,mes,setMes,hoje,filtro,resumo,rotina,salvar,reais,ativos,n
   const [edicao,editar] = useState(null)
   const [remover,confirmar] = useState(null)
   const todas = rotina.tarefas || []
-  const tarefas = todas.filter(t=>filtro==='todos'||t.area===filtro).sort(ordem)
+  const tarefas = [...todas].sort(ordem)
   const agenda = area==='agenda'
   const contas = resumo.agenda.filter(c=>c.data===dia)
   const movimentos = agenda ? itens.filter(i=>['entrada','saida'].includes(i.tipo)&&i.data===dia) : []
@@ -68,7 +65,7 @@ function Agenda({area,mes,setMes,hoje,filtro,resumo,rotina,salvar,reais,ativos,n
     const novas = Array.from({length:Number(campos.vezes||1)},(_,i)=>{
       const d = data(campos.data)
       d.setDate(d.getDate()+i*Number(campos.intervalo||0))
-      return {id:edicao.id || crypto.randomUUID(),nome,data:iso(d),hora:campos.hora,area:campos.area,feita:!!edicao.feita}
+      return {id:edicao.id || crypto.randomUUID(),nome,data:iso(d),hora:campos.hora,area:filtro,feita:!!edicao.feita}
     })
     if(salvar({tarefas:[...todas.filter(t=>t.id!==edicao.id),...novas]})){
       selecionar(campos.data)
@@ -87,9 +84,6 @@ function Agenda({area,mes,setMes,hoje,filtro,resumo,rotina,salvar,reais,ativos,n
         <label>Tarefa<input name="nome" required pattern=".*\S.*" maxLength="100" placeholder="Ex. Conferir a fatura" defaultValue={edicao.nome}/></label>
         <div className="rd-pair"><label>Data<input type="date" name="data" required min="1900-01-01" max="9998-12-31" defaultValue={edicao.data}/></label>
           <label>Hora opcional<input type="time" name="hora" defaultValue={edicao.hora}/></label></div>
-        <label>Área<select name="area" defaultValue={edicao.area||filtro}>
-          {filtro!=='negocio'&&<option value="pessoal">Pessoal</option>}{filtro!=='pessoal'&&<option value="negocio">Negócio</option>}
-        </select></label>
         {!edicao.id && <div className="rd-pair"><label>Frequência<select name="intervalo"><option value="1">Diária</option><option value="7">Semanal</option></select></label>
           <label>Ocorrências<input type="number" name="vezes" defaultValue="1" min="1" max="52" required/></label></div>}
         <div className="rd-actions"><button className="fin-btn">Salvar tarefa</button><button type="button" onClick={()=>editar(null)}>Cancelar</button></div>
@@ -102,7 +96,7 @@ function Agenda({area,mes,setMes,hoje,filtro,resumo,rotina,salvar,reais,ativos,n
       {visiveis.map(t=><div className="rd-item" key={t.id}>
         <button className="rd-check" aria-label={(t.feita?'Reabrir ':'Concluir ')+t.nome} aria-pressed={t.feita}
           onClick={()=>salvar({tarefas:todas.map(v=>v.id===t.id?{...v,feita:!v.feita}:v)})}>{t.feita&&<PiCheck/>}</button>
-        <div>{t.feita?<del>{t.nome}</del>:t.nome}<small>{t.area==='pessoal'?'Pessoal':'Negócio'} · {curto(t.data)} {t.hora}
+        <div>{t.feita?<del>{t.nome}</del>:t.nome}<small>{curto(t.data)} {t.hora}
           {!t.feita&&t.data<hoje&&' · Atrasada'}</small></div>
         {remover===t.id?<><button onClick={()=>{if(salvar({tarefas:todas.filter(v=>v.id!==t.id)}))editar(null)}}>Excluir</button>
           <button onClick={()=>confirmar(null)}>Voltar</button></>:<>
@@ -145,7 +139,7 @@ function Plano({hoje,itens,rotina,salvar,filtro,reais,oculto}) {
         {plano.base && <small>O saldo manual fica fixo até você atualizar ou limpar o campo.</small>}
         <label>Quanto quero guardar (R$)<input type={oculto?'password':'text'} inputMode="decimal" value={plano.reserva} placeholder="0,00" onChange={e=>mudar({reserva:e.target.value})}/></label>
         <div className="rd-row">Contas e parcelas até o fim do mês<b>{reais(contas)}</b></div>
-        <small>Inclui vencimentos anteriores em aberto. O plano vale para o perfil selecionado e fica salvo neste navegador.</small>
+        <small>Inclui vencimentos anteriores em aberto. O plano vale só para este ambiente.</small>
         {!valido&&<p role="alert">Confira os valores. Use o formato 150,00.</p>}
         <button className="fin-btn" disabled={!valido}>Salvar plano</button>
       </form>

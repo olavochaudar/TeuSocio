@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useContext, useEffect, useRef } from 'react'
 import { PiX } from 'react-icons/pi'
-import { categorias } from './regras/dados'
+import { ContextoProduto } from './produto'
+import { categoriasDe } from './regras/produtos'
 import { IconeCategoria } from './Icones'
 import { Marca } from './Marca'
 
@@ -37,6 +38,7 @@ export function Opcoes({ legenda, nome, opcoes, valor, mudar, modo = 'faixa', ..
 }
 
 export function EscolhaCategoria({ valor, mudar }) {
+  const categorias = categoriasDe(useContext(ContextoProduto), valor)
   return <Opcoes legenda="Categoria" nome="categoria" modo="grade" valor={valor} mudar={mudar}
     opcoes={categorias.map(c => [c, c, <IconeCategoria key={c} categoria={c} />])} />
 }

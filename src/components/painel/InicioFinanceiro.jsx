@@ -9,10 +9,11 @@ import { IconeRegistro, Selo } from './Icones'
 import './estilos/Noite.css'
 import { Numero } from './Numero'
 import { Atalhos } from './Atalhos'
+import { BotaoBanco, ConviteBanco } from './Conectadas'
 import { TrocaMes } from './TrocaMes'
 import { ParaOndeFoi, SeuDinheiro } from './Resumos'
 
-export function InicioFinanceiro({perfil,ativos,mes,setMes,hoje,filtro,setFiltro,oculto,setOculto,navegar,disponiveis,resumo:r,avisos,itens,abrir}) {
+export function InicioFinanceiro({perfil,ativos,mes,setMes,hoje,oculto,setOculto,navegar,disponiveis,resumo:r,avisos,itens,abrir,banco}) {
   const [aba,setAba] = useState('agenda')
   const tem = id=>ativos.includes(id)
   const dinheiro = n=>oculto?'••••':moeda(n)
@@ -56,13 +57,11 @@ export function InicioFinanceiro({perfil,ativos,mes,setMes,hoje,filtro,setFiltro
     <div className="n-top">
       <div><h1>{nome?'Olá, '+nome:'Visão geral'}</h1><small>Resumo do seu mês</small></div>
       <div className="fin-filtros">
-        <select aria-label="Área financeira" value={filtro} onChange={e=>setFiltro(e.target.value)}>
-          <option value="todos">Tudo</option><option value="pessoal">Pessoal</option><option value="negocio">Negócio</option>
-        </select>
         <TrocaMes {...{mes,setMes,hoje}}/>
         <button className="fin-olho" aria-label={oculto?'Mostrar valores':'Ocultar valores'} onClick={()=>setOculto(!oculto)}>{oculto?<PiEyeSlash/>:<PiEye/>}</button>
       </div>
     </div>
+    {tem('bancos') && <BotaoBanco banco={banco}/>}
     <section className="n-heroi" aria-label="Resumo do mês">
     <img className="n-moedas" src="/icones/moedas.webp" alt=""/>
     <div className="n-cartao" aria-hidden="true"><img src="/img/logoteusocio.webp" alt="" width="3256" height="920"/><span>{mesNome}</span></div>
@@ -89,6 +88,7 @@ export function InicioFinanceiro({perfil,ativos,mes,setMes,hoje,filtro,setFiltro
       {tem('assistente')&&<button onClick={()=>navegar('assistente')}><PiChatCircleDots/> Perguntar ao Sócio</button>}
       {tem('alertas')&&<button onClick={()=>navegar('alertas')}><PiBell/> Alertas ({avisos.length})</button>}
     </div>}
+    {tem('bancos') && <ConviteBanco banco={banco} resumo={()=>navegar('bancos')}/>}
     {verAgenda && <button className="n-alert" onClick={()=>novidades.length===1?abrirParcela(urgente):focarAgenda()}>
       <Selo icone={novidades.length?PiBellFill:PiCheckCircleFill} tom={urgente?.atrasada?'rosa':urgente?'ambar':'verde'}/><div><b>{aviso[0]}</b>
       <small>{aviso[1]}</small></div><PiCaretRight/>

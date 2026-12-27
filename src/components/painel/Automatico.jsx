@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { PiMagicWand, PiPause, PiPencilSimple, PiPlay, PiPlus, PiRepeat, PiTag, PiTrash } from 'react-icons/pi'
 import { CampoValor, EscolhaCategoria, Janela, Opcoes } from './Campos'
 import { IconeCategoria, IconeRegistro } from './Icones'
-import { areas, curta } from './regras/dados'
+import { curta } from './regras/dados'
 import { decimal, moeda, valorEmCentavos } from './regras/financas'
 import { categorizar, organizar, retomar, sugestoes, vazio } from './regras/automatico'
 import './estilos/Automatico.css'
@@ -14,7 +14,6 @@ export function Automatico({ itens, todos, automatico = vazio, salvarAutomatico,
   const [aviso, setAviso] = useState('')
   const mostrar = v => oculto ? '••••' : moeda(v)
   const { fixos, palavras } = automatico
-  const visiveis = fixos.filter(f => filtro === 'todos' || f.area === filtro)
   const ideias = useMemo(() => sugestoes(itens, fixos, hoje).slice(0, 4), [itens, fixos, hoje])
   const arrumar = useMemo(() => organizar(todos, palavras), [todos, palavras])
   const mudar = (campos, novosItens) => {
@@ -49,10 +48,10 @@ export function Automatico({ itens, todos, automatico = vazio, salvarAutomatico,
     <section className="fin-card">
       <h2><PiRepeat /> Todo mês</h2>
       <p>Salário, aluguel, assinaturas. Entradas e saídas entram no dia marcado, quando você abre o app. Contas a pagar aparecem 30 dias antes.</p>
-      {!visiveis.length && <p className="au-vazio">Nenhum registro automático por enquanto.</p>}
-      {visiveis.map(f => <div className="au-linha" key={f.id} data-pausado={f.pausado || undefined}>
+      {!fixos.length && <p className="au-vazio">Nenhum registro automático por enquanto.</p>}
+      {fixos.map(f => <div className="au-linha" key={f.id} data-pausado={f.pausado || undefined}>
         <IconeRegistro item={f} />
-        <div><b>{f.nome}</b><small>{verbos[f.tipo]} · {areas[f.area]} · {f.pausado ? 'Pausado' : 'Próximo em ' + curta(f.proxima)}</small></div>
+        <div><b>{f.nome}</b><small>{verbos[f.tipo]} · {f.pausado ? 'Pausado' : 'Próximo em ' + curta(f.proxima)}</small></div>
         <b>{f.tipo === 'entrada' ? '+' : '−'} {mostrar(f.valor)}</b>
         <div className="fin-acoes">
           <button aria-label={(f.pausado ? 'Retomar ' : 'Pausar ') + f.nome}
@@ -88,7 +87,7 @@ function Regra({ janela, automatico, mudar, hoje, filtro, fechar }) {
   const { fixos, palavras } = automatico
   const [erro, setErro] = useState('')
   const [tipo, setTipo] = useState(base?.tipo || 'saida')
-  const [area, setArea] = useState(base?.area || (filtro === 'negocio' ? 'negocio' : 'pessoal'))
+  const area = filtro
   const [categoria, setCategoria] = useState(base?.categoria || 'Outros')
   const [escolheu, setEscolheu] = useState(!!base)
 
@@ -128,6 +127,5 @@ function Regra({ janela, automatico, mudar, hoje, filtro, fechar }) {
     <EscolhaCategoria valor={categoria} mudar={c => { setEscolheu(true); setCategoria(c) }} />
     <label>{item ? 'Próxima data' : 'Começar em'}<input type="date" name="proxima" required max="2200-12-31" defaultValue={base?.proxima || hoje} />
       <small>Depois repete no mesmo dia de cada mês.</small></label>
-    <Opcoes legenda="Área" nome="area" valor={area} mudar={setArea} opcoes={Object.entries(areas)} />
   </Janela>
 }

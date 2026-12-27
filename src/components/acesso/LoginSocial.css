@@ -56,6 +56,19 @@
   font: 500 14px/1.5 system-ui, sans-serif;
 }
 
+.reenviar {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.reenviar:disabled { opacity: .6; cursor: default; }
+.aviso-reenvio { font-size: 14px; line-height: 1.5; }
+
 .editar-conta {
   display: flex;
   justify-content: center;
