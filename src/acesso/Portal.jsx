@@ -1,7 +1,7 @@
 // Leva quem entrou ao produto certo. A tela só orienta: o banco é quem libera ou nega os dados.
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { PiArrowRightBold, PiBriefcaseDuotone, PiUserDuotone } from 'react-icons/pi'
-import { cliente as conexao } from '../auth'
+import { cliente as conexao, sessaoEncerrada } from '../auth'
 import { produtos } from '../components/painel/regras/produtos'
 import { moeda } from '../components/painel/regras/financas'
 import { decidir } from './decidir'
@@ -27,7 +27,10 @@ export function Portal({ usuario, pagina, sair, aviso }) {
 
   useEffect(() => {
     let ativo = true
-    conexao.then(buscarAmbientes).then(lista => { if (ativo) setAmbientes(lista) })
+    conexao.then(buscarAmbientes).then(async lista => {
+      if (!lista.length && await sessaoEncerrada()) return
+      if (ativo) setAmbientes(lista)
+    })
       .catch(() => { if (ativo) setErro('Não foi possível carregar sua conta. Confira a internet e tente de novo.') })
     return () => { ativo = false }
   }, [usuario.id, vez])

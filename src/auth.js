@@ -4,10 +4,23 @@ const retorno = window.location.origin + '/auth/callback'
 
 export const configurado = !!url && URL.canParse(url) && !!chave?.startsWith('sb_publishable_')
 
+// Login, cadastro, nova senha e reenvio passam pela nossa porta de entrada (supabase/functions/entrada),
+// que responde igual exista ou não a conta e limita tentativas. O resto vai direto ao Supabase.
+export function pelaPorta(endereco) {
+  const u = new URL(endereco)
+  const acao = u.pathname.match(/^\/auth\/v1\/(signup|recover|resend|token)$/)?.[1]
+  if (!acao || (acao === 'token' && u.searchParams.get('grant_type') !== 'password')) return endereco
+  u.pathname = '/functions/v1/entrada/' + acao
+  return u.href
+}
+
 // A biblioteca do Supabase só é baixada quando o acesso está configurado.
 export const cliente = configurado
   ? import('@supabase/supabase-js').then(({ createClient }) =>
-    createClient(url, chave, { auth: { flowType: 'pkce', detectSessionInUrl: false } }))
+    createClient(url, chave, {
+      auth: { flowType: 'pkce', detectSessionInUrl: false },
+      global: { fetch: (endereco, opcoes) => fetch(typeof endereco === 'string' ? pelaPorta(endereco) : endereco, opcoes) },
+    }))
   : Promise.resolve(null)
 export const acesso = cliente.then(c => c?.auth ?? null)
 // Quem usa o acesso trata a falha. Isto só evita o aviso de promessa sem tratamento.
@@ -18,15 +31,15 @@ export function avisoAuth(erro) {
   if (!configurado) return 'Acesso indisponível. A configuração do Supabase ainda está pendente.'
   if (erro?.status === 429) return 'Muitas tentativas. Aguarde um pouco e tente novamente.'
   switch (erro?.code) {
-    case 'email_not_confirmed': return 'Falta confirmar seu e-mail. Abra o link que enviamos e depois entre. Veja também o spam.'
-    case 'invalid_credentials': return 'Confira seu e-mail e sua senha.'
+    // Mesma frase para senha errada, conta que não existe e e-mail sem confirmar.
+    case 'email_not_confirmed':
+    case 'user_banned':
+    case 'invalid_credentials': return 'E-mail ou senha inválidos'
+    case 'mfa_verification_failed': return 'Código incorreto. Confira o código atual no aplicativo autenticador.'
     case 'weak_password': return 'Esta senha é fraca. Escolha uma mais longa, com letras e números.'
     case 'provider_disabled': return 'Esta forma de entrar ainda não está disponível. Use seu e-mail e senha.'
     case 'same_password': return 'Escolha uma senha diferente da atual.'
     case 'captcha_failed': return 'Não foi possível confirmar que você não é um robô. Desative bloqueadores de anúncio nesta página e tente de novo.'
-    case 'email_address_not_authorized': return 'Ainda não conseguimos enviar e-mails para este endereço.'
-    case 'user_already_exists':
-    case 'email_exists': return 'Não foi possível cadastrar esse e-mail. Se já tem conta, tente entrar.'
     default: return 'Não foi possível concluir a solicitação. Tente novamente em instantes.'
   }
 }
@@ -124,4 +137,43 @@ export function concluirRetorno() {
     }
   })()
   return troca
+}
+
+// Verificação em duas etapas (aplicativo autenticador). Quem exige o código de verdade é o banco.
+const ativos = usuario => (usuario?.factors || []).filter(f => f.factor_type === 'totp' && f.status === 'verified')
+export function faltaCodigo(sessao) {
+  if (!ativos(sessao?.user).length) return false
+  try {
+    const meio = sessao.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    return JSON.parse(atob(meio)).aal !== 'aal2'
+  } catch {
+    return true
+  }
+}
+
+async function pedir(acao) {
+  const auth = await acesso
+  if (!auth) throw new Error()
+  const { data, error } = await acao(auth)
+  if (error) throw error
+  return data
+}
+export const conferirCodigo = (fator, codigo) => pedir(auth => auth.mfa.challengeAndVerify({ factorId: fator, code: codigo }))
+export const listarFatores = async () => (await pedir(auth => auth.mfa.listFactors())).all.filter(f => f.factor_type === 'totp')
+export const desativarFator = fator => pedir(auth => auth.mfa.unenroll({ factorId: fator }))
+export async function iniciarFator() {
+  const lista = await listarFatores()
+  // Sobras de uma ativação que não terminou.
+  for (const f of lista) if (f.status !== 'verified') await desativarFator(f.id)
+  const nome = 'Autenticador ' + (lista.filter(f => f.status === 'verified').length + 1) + ' · ' + new Date().toLocaleString('pt-BR')
+  return pedir(auth => auth.mfa.enroll({ factorType: 'totp', friendlyName: nome, issuer: 'Teu Sócio' }))
+}
+
+// Sessão encerrada em outro lugar: o banco já nega tudo, então a tela volta para a entrada.
+export async function sessaoEncerrada() {
+  const auth = await acesso
+  const { error } = await auth.getUser()
+  if (error?.status !== 401 && error?.status !== 403) return false
+  await auth.signOut({ scope: 'local' })
+  return true
 }

@@ -169,8 +169,8 @@ export const CriaçãoConta = ({ pj = false }) => {
         <section className="painel-sessao" role="status">
           <img src="/icones/envelope.webp" alt="" width="68" height="68" />
           <h1>Confirme seu e-mail</h1>
-          <p>Enviamos um link para <strong>{revisao.email}</strong>. Abra-o neste navegador. Só depois disso dá para entrar.</p>
-          <p>Não chegou? Veja o spam.</p>
+          <p>Se <strong>{revisao.email}</strong> ainda não tiver conta, você vai receber um link. Abra-o neste navegador para poder entrar.</p>
+          <p>Não chegou? Veja o spam. Se você já tem conta, entre ou use “Esqueci minha senha”.</p>
           <Reenviar email={revisao.email} />
           <a className="acao-conta" href={login}>Já confirmei, quero entrar</a>
         </section>

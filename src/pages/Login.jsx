@@ -11,7 +11,7 @@ export function Login({ pj = false }) {
   const [visivel, setVisivel] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
-  const [semConfirmar, setSemConfirmar] = useState('')
+  const [recusado, setRecusado] = useState('')
   const robo = useRobo()
 
   async function entrar(evento) {
@@ -22,15 +22,16 @@ export function Login({ pj = false }) {
     if (falta) return setErro(avisoEspera(falta))
     setEnviando(true)
     setErro('')
-    setSemConfirmar('')
+    setRecusado('')
     try {
       await robo.usar(t => entrarComEmail(email.value.trim(), senha.value, t))
       limparFalhas()
     } catch (falha) {
-      if (falha?.code === 'invalid_credentials') registrarFalha()
+      const invalido = ['invalid_credentials', 'email_not_confirmed'].includes(falha?.code)
+      if (invalido) registrarFalha()
       const pausa = espera()
       setErro(pausa ? avisoEspera(pausa) : avisoAuth(falha))
-      if (falha?.code === 'email_not_confirmed') setSemConfirmar(email.value.trim())
+      if (invalido) setRecusado(email.value.trim())
     } finally {
       setEnviando(false)
     }
@@ -54,7 +55,7 @@ export function Login({ pj = false }) {
         </div>
         <a className="esqueci-senha" href={pj ? '/esqueci-senha-pj' : '/esqueci-senha'}>Esqueci minha senha</a>
         {erro && <p role="alert" className="erro-acesso">{erro}</p>}
-        {semConfirmar && <Reenviar key={semConfirmar} email={semConfirmar} />}
+        {recusado && <Reenviar key={recusado} email={recusado} dica="Criou a conta agora? Confirme pelo link enviado ao seu e-mail." />}
         {robo.campo}
         <button className="botao-acesso" disabled={enviando} type="submit">
           {enviando ? 'Entrando…' : pj ? 'Entrar na conta PJ' : 'Entrar'} <PiArrowRightBold aria-hidden="true" />

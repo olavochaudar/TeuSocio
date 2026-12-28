@@ -1,0 +1,7 @@
+.login-email .codigo, .duas-etapas .codigo { font-size: 22px; letter-spacing: .3em; text-align: center; font-variant-numeric: tabular-nums; }
+.duas-etapas { margin-top: 16px; }
+.duas-aparelho { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.duas-aparelho span { flex: 1 1 200px; overflow-wrap: anywhere; }
+.duas-link { min-height: 44px; padding: 0 8px; border: none; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.duas-qr { display: block; padding: 10px; border-radius: 12px; background: white; }
+.duas-etapas code { overflow-wrap: anywhere; user-select: all; }

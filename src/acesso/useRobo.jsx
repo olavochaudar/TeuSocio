@@ -1,5 +1,5 @@
 // Verificação contra robôs (Cloudflare Turnstile). Fica desligada enquanto VITE_TURNSTILE_SITE_KEY não existir.
-// Aqui só se pede o comprovante. Quem confere é o Supabase Auth, com a chave secreta guardada no painel dele.
+// Aqui só se pede o comprovante. Quem confere é a porta de entrada (supabase/functions/entrada), com a chave secreta guardada no Supabase.
 import { useEffect, useRef } from 'react'
 
 const chave = import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim()

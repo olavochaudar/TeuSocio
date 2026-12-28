@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Login } from './pages/Login'
 import { Inicio } from './components/acesso/Inicio'
-import { acesso, avisoAuth, concluirRetorno, configurado } from './auth'
+import { acesso, avisoAuth, concluirRetorno, configurado, faltaCodigo } from './auth'
 
 const pagina = window.location.pathname.toLowerCase().replace(/\/$/, '')
 const retorno = pagina === '/auth/callback'
@@ -13,6 +13,7 @@ const Cadastro = lazy(() => baixarCadastro().then(m => ({ default: m.Cadastro })
 const CriaçãoConta = lazy(() => baixarConta().then(m => ({ default: m.CriaçãoConta })))
 const EsqueciSenha = lazy(() => import('./pages/Senha').then(m => ({ default: m.EsqueciSenha })))
 const NovaSenha = lazy(() => import('./pages/Senha').then(m => ({ default: m.NovaSenha })))
+const Desafio = lazy(() => import('./pages/DuasEtapas').then(m => ({ default: m.Desafio })))
 const Portal = lazy(() => import('./acesso/Portal').then(m => ({ default: m.Portal })))
 const Demonstracao = lazy(() => import('./acesso/Demonstracao').then(m => ({ default: m.Demonstracao })))
 // Cada produto tem a própria demonstração. A prévia é o mesmo painel, com funções ainda em teste.
@@ -27,6 +28,7 @@ function Telas() {
   const [carregando, setCarregando] = useState(configurado || retorno)
   const [aviso, setAviso] = useState('')
   const [recuperar, setRecuperar] = useState(false)
+  const [codigo, setCodigo] = useState(false)
 
   useEffect(() => {
     let ativo = true
@@ -36,6 +38,7 @@ function Telas() {
       inscricao = auth?.onAuthStateChange((evento, sessao) => {
         if (!ativo) return
         setUsuario(sessao?.user ?? null)
+        setCodigo(faltaCodigo(sessao))
         if (evento === 'INITIAL_SESSION' && !retorno) setCarregando(false)
       })
     }).catch(erro => {
@@ -71,6 +74,7 @@ function Telas() {
   // Demonstração pública: dados fictícios, salvos só no aparelho. Não usa nem altera a sessão de quem tem conta.
   if (Object.hasOwn(demonstracoes, pagina)) return <Demonstracao id={demonstracoes[pagina]} />
   if (carregando) return <main className="tela-sessao" role="status">Verificando acesso…</main>
+  if (usuario && codigo) return <Desafio {...{ usuario, sair }} />
   if (usuario && recuperar) return <NovaSenha {...{ usuario, sair }} pronto={() => setRecuperar(false)} />
   if (usuario) return <Portal key={usuario.id} {...{ usuario, pagina, sair, aviso }} />
   if (pagina === '/login' || pagina === '/pf') return <Login />

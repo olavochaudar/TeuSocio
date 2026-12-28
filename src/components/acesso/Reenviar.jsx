@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { avisoAuth, reenviarConfirmacao } from '../../auth'
 import { useRobo } from '../../acesso/useRobo'
 
-export function Reenviar({ email }) {
+export function Reenviar({ email, dica }) {
   const [estado, setEstado] = useState('')
   const [aviso, setAviso] = useState('')
   const robo = useRobo()
@@ -13,15 +13,16 @@ export function Reenviar({ email }) {
     try {
       await robo.usar(t => reenviarConfirmacao(email, t))
       setEstado('enviado')
-      setAviso('Enviamos outro e-mail. Abra o link mais recente.')
+      setAviso('Se este e-mail tiver uma conta para confirmar, o link chega em alguns minutos. Abra o mais recente.')
     } catch (erro) {
       setEstado('')
-      setAviso(erro?.status === 429 ? 'O limite de envios foi atingido. Procure o e-mail que já chegou ou tente de novo em uma hora.' : avisoAuth(erro))
+      setAviso(avisoAuth(erro))
     }
   }
 
   return (
     <>
+      {dica && <p className="aviso-reenvio">{dica}</p>}
       {robo.campo}
       <button type="button" className="reenviar" disabled={!!estado} onClick={reenviar}>
         {estado === 'enviando' ? 'Enviando…' : 'Reenviar e-mail de confirmação'}
