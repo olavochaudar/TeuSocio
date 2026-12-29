@@ -1,3 +1,5 @@
+import { marcarUso } from './acesso/ocioso'
+
 const url = import.meta.env.VITE_SUPABASE_URL?.trim()
 const chave = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
 const retorno = window.location.origin + '/auth/callback'
@@ -15,13 +17,21 @@ export function pelaPorta(endereco) {
 }
 
 // A biblioteca do Supabase só é baixada quando o acesso está configurado.
-export const cliente = configurado
-  ? import('@supabase/supabase-js').then(({ createClient }) =>
-    createClient(url, chave, {
-      auth: { flowType: 'pkce', detectSessionInUrl: false },
-      global: { fetch: (endereco, opcoes) => fetch(typeof endereco === 'string' ? pelaPorta(endereco) : endereco, opcoes) },
-    }))
-  : Promise.resolve(null)
+// O código que chega por e-mail vai junto da senha, no mesmo pedido de login.
+let codigoEmail = ''
+function buscar(endereco, pedido) {
+  if (typeof endereco !== 'string') return fetch(endereco, pedido)
+  const destino = pelaPorta(endereco)
+  if (!codigoEmail || !destino.includes('/entrada/token')) return fetch(destino, pedido)
+  return fetch(destino, { ...pedido, body: JSON.stringify({ ...JSON.parse(pedido.body), codigo: codigoEmail }) })
+}
+
+const criar = opcoes => import('@supabase/supabase-js').then(({ createClient }) =>
+  createClient(url, chave, {
+    auth: { flowType: 'pkce', detectSessionInUrl: false, ...opcoes },
+    global: { fetch: buscar },
+  }))
+export const cliente = configurado ? criar() : Promise.resolve(null)
 export const acesso = cliente.then(c => c?.auth ?? null)
 // Quem usa o acesso trata a falha. Isto só evita o aviso de promessa sem tratamento.
 cliente.catch(() => {})
@@ -36,6 +46,8 @@ export function avisoAuth(erro) {
     case 'user_banned':
     case 'invalid_credentials': return 'E-mail ou senha inválidos'
     case 'mfa_verification_failed': return 'Código incorreto. Confira o código atual no aplicativo autenticador.'
+    case 'codigo_invalido': return 'Código ou senha incorretos. Confira os dois e tente de novo.'
+    case 'codigo_email': return 'Muitas tentativas com a senha errada. Aguarde 15 minutos e tente de novo.'
     case 'weak_password': return 'Esta senha é fraca. Escolha uma mais longa, com letras e números.'
     case 'provider_disabled': return 'Esta forma de entrar ainda não está disponível. Use seu e-mail e senha.'
     case 'same_password': return 'Escolha uma senha diferente da atual.'
@@ -75,11 +87,17 @@ export async function entrarComProvedor(provider) {
   if (error) throw error
 }
 
-export async function entrarComEmail(email, senha, captchaToken) {
+export async function entrarComEmail(email, senha, captchaToken, codigo = '') {
   const auth = await acesso
   if (!auth) throw new Error()
-  const { error } = await auth.signInWithPassword({ email, password: senha, options: { captchaToken } })
-  if (error) throw error
+  marcarUso()
+  codigoEmail = codigo
+  try {
+    const { error } = await auth.signInWithPassword({ email, password: senha, options: { captchaToken } })
+    if (error) throw error
+  } finally {
+    codigoEmail = ''
+  }
 }
 
 export async function reenviarConfirmacao(email, captchaToken) {
@@ -97,13 +115,35 @@ export async function pedirNovaSenha(email, captchaToken) {
 }
 
 // Depois da troca, encerra as sessões dos outros aparelhos. Devolve se conseguiu encerrar.
-export async function trocarSenha(senha) {
+export async function trocarSenha(senha, atual) {
   const auth = await acesso
   if (!auth) throw new Error()
-  const { error } = await auth.updateUser({ password: senha })
+  const { error } = await auth.updateUser({ password: senha, ...(atual && { current_password: atual }) })
   if (error) throw error
   const saida = await auth.signOut({ scope: 'others' })
   return !saida.error
+}
+
+// Quem pega o aparelho aberto não troca a senha sem saber a atual. A conferência é um login à parte,
+// que passa pelo mesmo limite de tentativas e é encerrado em seguida, sem mexer na sessão em uso.
+export async function conferirSenha(email, senha, captchaToken) {
+  const { auth } = await criar({ persistSession: false, autoRefreshToken: false, storageKey: 'teusocio-conferir' })
+  const { error } = await auth.signInWithPassword({ email, password: senha, options: { captchaToken } })
+  if (error) throw error
+  await auth.signOut({ scope: 'local' })
+}
+
+// Aparelhos conectados. O banco só mostra e encerra as sessões da própria pessoa.
+async function chamar(nome, dados) {
+  const { data, error } = await (await cliente).rpc(nome, dados)
+  if (error) throw error
+  return data
+}
+export const listarAparelhos = () => chamar('minhas_sessoes')
+export const encerrarAparelho = id => chamar('encerrar_sessao', { p_id: id })
+export async function sairDosOutros() {
+  const { error } = await (await acesso).signOut({ scope: 'others' })
+  if (error) throw error
 }
 
 // Um código PKCE só pode ser usado uma vez, inclusive no StrictMode do React.
@@ -127,6 +167,7 @@ export function concluirRetorno() {
     if (!code) return { aviso: falha }
     try {
       const auth = await acesso
+      marcarUso()
       const { data, error } = await auth.exchangeCodeForSession(code)
       return error ? { aviso: semSessao } : { aviso: '', recuperar: data.redirectType === 'recovery' }
     } catch {

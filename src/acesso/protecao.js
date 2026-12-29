@@ -1,4 +1,4 @@
-// Regras de senha e pausa depois de erros seguidos no login.
+// Regras de senha e pausa depois de erros seguidos ao trocar a senha no perfil. No login, quem conta é o servidor.
 // A pausa é só um freio neste navegador e dá para contornar. Quem limita de verdade é o servidor (Supabase Auth).
 
 // Repetir a mesma regra em Authentication → Providers → Email, no Supabase: é lá que ela vale para todos.

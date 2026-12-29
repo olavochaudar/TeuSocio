@@ -3,6 +3,7 @@ import { Login } from './pages/Login'
 import { Inicio } from './components/acesso/Inicio'
 import { Abertura } from './components/acesso/Abertura'
 import { acesso, avisoAuth, concluirRetorno, configurado, faltaCodigo } from './auth'
+import { vigiar } from './acesso/ocioso'
 
 const pagina = window.location.pathname.toLowerCase().replace(/\/$/, '')
 const retorno = pagina === '/auth/callback'
@@ -71,6 +72,10 @@ function Telas() {
       setAviso(avisoAuth(erro))
     }
   }
+
+  // Só age em quem ligou "sair sozinho" neste aparelho (perfil).
+  const id = usuario?.id
+  useEffect(() => { if (id) return vigiar(sair) }, [id])
 
   // Demonstração pública: dados fictícios, salvos só no aparelho. Não usa nem altera a sessão de quem tem conta.
   if (Object.hasOwn(demonstracoes, pagina)) return <Demonstracao id={demonstracoes[pagina]} />

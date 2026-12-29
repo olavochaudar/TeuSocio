@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { PiArrowRightBold, PiEyeDuotone, PiEyeSlashDuotone } from 'react-icons/pi'
 import { avisoAuth, entrarComEmail } from '../auth'
-import { avisoEspera, espera, limparFalhas, registrarFalha } from '../acesso/protecao'
+import { limparFalhas } from '../acesso/protecao'
+import { CodigoEmail } from '../components/acesso/CodigoEmail'
 import { useRobo } from '../acesso/useRobo'
 import { Reenviar } from '../components/acesso/Reenviar'
 import { Inicio, TipoConta } from '../components/acesso/Inicio'
@@ -12,14 +13,14 @@ export function Login({ pj = false }) {
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
   const [recusado, setRecusado] = useState('')
+  // Depois de 5 erros, o servidor pede o código que chega por e-mail. Aqui ficam o e-mail e a senha digitados.
+  const [pedido, setPedido] = useState(null)
   const robo = useRobo()
 
   async function entrar(evento) {
     evento.preventDefault()
     if (enviando) return
     const { email, senha } = evento.currentTarget.elements
-    const falta = espera()
-    if (falta) return setErro(avisoEspera(falta))
     setEnviando(true)
     setErro('')
     setRecusado('')
@@ -27,15 +28,15 @@ export function Login({ pj = false }) {
       await robo.usar(t => entrarComEmail(email.value.trim(), senha.value, t))
       limparFalhas()
     } catch (falha) {
-      const invalido = ['invalid_credentials', 'email_not_confirmed'].includes(falha?.code)
-      if (invalido) registrarFalha()
-      const pausa = espera()
-      setErro(pausa ? avisoEspera(pausa) : avisoAuth(falha))
-      if (invalido) setRecusado(email.value.trim())
+      if (falha?.code === 'codigo_email') return setPedido({ email: email.value.trim(), senha: senha.value })
+      setErro(avisoAuth(falha))
+      if (['invalid_credentials', 'email_not_confirmed'].includes(falha?.code)) setRecusado(email.value.trim())
     } finally {
       setEnviando(false)
     }
   }
+
+  if (pedido) return <CodigoEmail {...pedido} voltar={() => setPedido(null)} />
 
   return (
     <Inicio voltar="/">

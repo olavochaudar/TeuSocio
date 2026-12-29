@@ -27,7 +27,7 @@ import './estilos/Limpo.css'
 import './estilos/Celular.css'
 import './estilos/Animacoes.css'
 
-const DuasEtapas = lazy(()=>import('../../pages/DuasEtapas').then(m=>({default:m.DuasEtapas})))
+const Seguranca = lazy(()=>import('../../pages/Seguranca').then(m=>({default:m.Seguranca})))
 
 // A conexão com bancos só existe na prévia, com dados fictícios. No site publicado ela fica desligada.
 const bancoFicticio = import.meta.env.DEV ? area => criarBancoFicticio(localStorage, undefined, area) : () => null
@@ -111,7 +111,7 @@ export function Header({ produto, fonte, outro, usuario, sair, aviso }) {
     <ContextoProduto value={produto}>
     <Estrutura {...{produto,outro}} lugar={fonte.lugar} previa={previa} usuario={usuario} perfil={perfil} area={area} navegar={navegar} modulos={[...ativos,...produto.fixas]} alertas={avisos.length} sair={sair} aviso={falha || aviso}>
       <section className="ts-fin">
-        {area==='perfil' ? <><Perfil {...{dados,salvar,produto,nomes,ativos}} lugar={fonte.lugar} />{!previa && <Suspense fallback={null}><DuasEtapas /></Suspense>}</> :
+        {area==='perfil' ? <><Perfil {...{dados,salvar,produto,nomes,ativos}} lugar={fonte.lugar} />{!previa && <Suspense fallback={null}><Seguranca usuario={usuario} /></Suspense>}</> :
           <Conteudo pedido={aba} {...{area,perfil,ativos,nomes,previa,banco,mes,setMes,hoje,filtro,oculto,setOculto,navegar,disponiveis,resumo,avisos}}
             automatico={automatico} salvarAutomatico={(novo,novosItens=itens)=>salvar({...dados,automatico:novo,itens:novosItens})}
             dados={dados} salvarDados={salvar}
