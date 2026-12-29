@@ -1,5 +1,5 @@
 import { useRef, useState, useSyncExternalStore } from 'react'
-import { PiArrowLeftBold, PiArrowRightBold, PiBriefcaseDuotone, PiHashBold, PiAtBold, PiPencilSimpleDuotone, PiEyeDuotone, PiEyeSlashDuotone, PiKeyDuotone, PiLockDuotone, PiEnvelopeSimpleDuotone, PiPhoneDuotone, PiUserDuotone } from 'react-icons/pi'
+import { PiArrowLeftBold, PiArrowRightBold, PiBriefcaseDuotone, PiAtBold, PiPencilSimpleDuotone, PiEyeDuotone, PiEyeSlashDuotone, PiKeyDuotone, PiLockDuotone, PiEnvelopeSimpleDuotone, PiUserDuotone } from 'react-icons/pi'
 import { avisoAuth, cadastrar } from '../../auth'
 import { erroSenha } from '../../acesso/protecao'
 import { useRobo } from '../../acesso/useRobo'
@@ -9,8 +9,7 @@ import { LoginSocial } from './LoginSocial'
 import './CriaçãoConta.css'
 
 const camposPessoais = [
-  { nome: 'nome', titulo: 'Nome completo', exemplo: 'Seu nome e sobrenome', tipo: 'text', completar: 'name', Icone: PiUserDuotone },
-  { nome: 'celular', titulo: 'Celular com DDD', exemplo: '(11) 91234-5678', tipo: 'tel', completar: 'tel', Icone: PiPhoneDuotone },
+  { nome: 'nome', titulo: 'Seu nome', exemplo: 'Como quer ser chamado', tipo: 'text', completar: 'given-name', Icone: PiUserDuotone },
   { nome: 'email', titulo: 'E-mail', exemplo: 'voce@exemplo.com', tipo: 'email', completar: 'email', Icone: PiEnvelopeSimpleDuotone },
   { nome: 'confirmacao', titulo: 'Confirme seu e-mail', exemplo: 'Repita seu e-mail', tipo: 'email', completar: 'off', Icone: PiAtBold },
   { nome: 'senha', titulo: 'Senha', exemplo: '10 caracteres, letras e números', tipo: 'password', completar: 'new-password', Icone: PiLockDuotone },
@@ -18,8 +17,7 @@ const camposPessoais = [
 ]
 
 const camposEmpresa = [
-  { nome: 'empresa', titulo: 'Nome da empresa', exemplo: 'Razão social', tipo: 'text', completar: 'organization', Icone: PiBriefcaseDuotone },
-  { nome: 'cnpj', titulo: 'CNPJ', exemplo: '00.000.000/0000-00', tipo: 'text', completar: 'off', Icone: PiHashBold },
+  { nome: 'empresa', titulo: 'Nome da empresa', exemplo: 'Como você chama a empresa', tipo: 'text', completar: 'organization', Icone: PiBriefcaseDuotone },
   ...camposPessoais,
 ]
 
@@ -30,27 +28,20 @@ function observarTela(atualizar) {
   return () => telaPequena.removeEventListener('change', atualizar)
 }
 
-const camposAcesso = ['email', 'confirmacao', 'senha', 'confirmarSenha']
+const camposAcesso = ['senha', 'confirmarSenha']
 
-function orientarCadastro(etapa, pj, mobile) {
-  if (etapa === 3) return 'Confira seu e-mail e celular antes de confirmar.'
-  if (etapa === 2) return 'Use um e-mail que você acessa e escolha uma senha exclusiva para o Teu Sócio.'
-  if (pj) return 'Informe os dados da empresa e do responsável.'
-  return mobile ? 'Comece com seu nome e celular.' : 'Use seus dados pessoais para começar.'
+function orientarCadastro(etapa, pj) {
+  if (etapa === 3) return 'Confira seu e-mail antes de confirmar.'
+  if (etapa === 2) return 'Escolha uma senha exclusiva para o Teu Sócio.'
+  if (pj) return 'Pedimos só o necessário. CNPJ e CPF não são pedidos.'
+  return 'Pedimos só o necessário. CPF e telefone não são pedidos.'
 }
 
 function validar(form, apenasDados = false) {
-  const { nome, celular, email, confirmacao, senha, confirmarSenha, empresa, cnpj } = form.elements
+  const { nome, email, confirmacao, senha, confirmarSenha, empresa } = form.elements
   const erros = {}
   if (empresa && !empresa.value.trim()) erros.empresa = 'Informe o nome da empresa.'
-  if (cnpj && !/^[a-z0-9]{12}\d{2}$/i.test(cnpj.value.replace(/[./\s-]/g, ''))) {
-    erros.cnpj = 'Use os 14 caracteres do CNPJ, com ou sem pontuação.'
-  }
   if (!nome.value.trim()) erros.nome = 'Informe seu nome.'
-  if (!/^(?:\+?55)?[1-9]\d9\d{8}$/.test(celular.value.replace(/[\s().-]/g, ''))) {
-    erros.celular = 'Informe o DDD e os 9 dígitos do celular.'
-  }
-  if (apenasDados) return erros
   if (!email.validity.valid || !email.value.split('@')[1]?.includes('.')) {
     erros.email = 'Informe um e-mail como voce@exemplo.com.'
   }
@@ -58,6 +49,7 @@ function validar(form, apenasDados = false) {
   else if (email.value.toLowerCase() !== confirmacao.value.toLowerCase()) {
     erros.confirmacao = 'Os e-mails estão diferentes. Confira os dois campos.'
   }
+  if (apenasDados) return erros
   const fraca = erroSenha(senha.value, { email: email.value, nome: nome.value })
   if (fraca) erros.senha = fraca
   if (!confirmarSenha.value) erros.confirmarSenha = 'Repita sua senha.'
@@ -69,7 +61,7 @@ function validar(form, apenasDados = false) {
 
 export const CriaçãoConta = ({ pj = false }) => {
   const campos = pj ? camposEmpresa : camposPessoais
-  const camposResumo = campos.filter(({ nome }) => ['empresa', 'cnpj', 'nome', 'celular', 'email'].includes(nome))
+  const camposResumo = campos.filter(({ nome }) => ['empresa', 'nome', 'email'].includes(nome))
   const login = pj ? '/login-pj' : '/login'
   const [erros, setErros] = useState({})
   const [revisao, setRevisao] = useState(null)
@@ -203,7 +195,7 @@ export const CriaçãoConta = ({ pj = false }) => {
                 <h1 className="title-form" id="titulo-conta" ref={titulo} tabIndex={-1}>
                   {revisao ? 'Confira seus dados' : etapa === 2 ? 'Seu acesso' : pj ? 'Crie a conta da empresa' : 'Crie sua conta pessoal'}
                 </h1>
-                <p>{orientarCadastro(etapa, pj, mobile)}</p>
+                <p>{orientarCadastro(etapa, pj)}</p>
               </div>
             </header>
 

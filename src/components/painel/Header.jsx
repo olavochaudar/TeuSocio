@@ -147,8 +147,8 @@ function Perfil({dados,salvar,produto,nomes,ativos,lugar}) {
     <form className="fin-grid" onSubmit={atualizar}>
       <div className="fin-card fin-form">
         <h2>Seus dados</h2>
-        {Object.entries({nome:'Nome',email:'E-mail de contato',celular:'Celular',...(produto.id==='pj' && {empresa:'Empresa'})}).map(([k,label])=>
-          <label key={k}>{label}<input name={k} type={k==='email'?'email':k==='celular'?'tel':'text'} maxLength={80} required={k==='nome'} defaultValue={dados.perfil[k]} /></label>)}
+        {Object.entries({nome:'Nome',...(produto.id==='pj' && {empresa:'Empresa'})}).map(([k,label])=>
+          <label key={k}>{label}<input name={k} maxLength={80} required={k==='nome'} defaultValue={dados.perfil[k]} /></label>)}
       </div>
       <div className="fin-card fin-form">
         <h2>Minhas ferramentas</h2>

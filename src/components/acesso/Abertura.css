@@ -1,0 +1,37 @@
+.abertura {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  border: 0;
+  overflow: hidden;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.abertura:focus-visible { outline: 3px solid #52e6b0; outline-offset: -6px; }
+.abertura-fundo, .abertura-tinta { position: absolute; inset: 0; background: #003d34; }
+
+/* O verde da gravata do mascote, de onde a câmera sai. */
+.abertura-tinta { background: #007a58; opacity: 0; }
+.abertura:not(.tocando) .abertura-marca { visibility: hidden; }
+
+/* Mesmas proporções da marca na tela de entrada (Inicio.css), para o encaixe ser exato. */
+.abertura-marca {
+  --marca: 118px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--marca) * .13);
+  height: var(--marca);
+  transform-origin: 0 0;
+}
+.abertura-marca img { display: block; width: auto; max-width: none; }
+.abertura-marca .marca-mascote { position: relative; z-index: 1; height: 100%; transform-origin: 57.5% 67.3%; }
+.abertura-marca .marca-nome { height: 27%; }
+
+@media (max-width: 369px) { .abertura-marca { --marca: 100px; } }
+@media (min-width: 960px) { .abertura-marca { --marca: 144px; } }

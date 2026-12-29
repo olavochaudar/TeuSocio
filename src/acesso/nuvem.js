@@ -105,8 +105,8 @@ export async function buscarAmbientes(cliente) {
   if (error) throw error
   return data.map(({ assinaturas, ...a }) => ({ ...a, assinatura: Array.isArray(assinaturas) ? assinaturas[0] : assinaturas }))
 }
-export async function criarAmbiente(cliente, { modalidade, nome, documento }) {
-  const { error } = await cliente.from('ambientes').insert({ modalidade, nome, documento: documento || null })
+export async function criarAmbiente(cliente, { modalidade, nome }) {
+  const { error } = await cliente.from('ambientes').insert({ modalidade, nome })
   // Já existir não é problema: duas abas podem criar ao mesmo tempo.
   if (error && error.code !== '23505') throw error
 }

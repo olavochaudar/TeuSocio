@@ -47,7 +47,7 @@ export function EsqueciSenha({ pj = false }) {
       <input id="esqueci-email" type="email" name="email" autoComplete="username" placeholder="voce@exemplo.com" required />
       {erro && <p role="alert" className="erro-acesso">{erro}</p>}
       {robo.campo}
-      <button className="botao-acesso" disabled={enviando} type="submit">
+      <button className="botao-acesso principal" disabled={enviando} type="submit">
         {enviando ? 'Enviando…' : 'Enviar link'} <PiArrowRightBold aria-hidden="true" />
       </button>
       <div className="links-login"><a href={login}>Voltar</a></div>
@@ -88,7 +88,7 @@ export function NovaSenha({ usuario, pronto, sair }) {
     <div className="login-email" role="status">
       <h1>Senha trocada</h1>
       <p>{aviso}</p>
-      <button type="button" className="botao-acesso" onClick={pronto}>Abrir minha conta <PiArrowRightBold aria-hidden="true" /></button>
+      <button type="button" className="botao-acesso principal" onClick={pronto}>Abrir minha conta <PiArrowRightBold aria-hidden="true" /></button>
     </div>
   </Inicio>
 
@@ -107,7 +107,7 @@ export function NovaSenha({ usuario, pronto, sair }) {
       <label htmlFor="repetir-senha">Repita a nova senha</label>
       <input id="repetir-senha" type={visivel ? 'text' : 'password'} name="repetir" autoComplete="new-password" required />
       {erro && <p role="alert" className="erro-acesso">{erro}</p>}
-      <button className="botao-acesso" disabled={enviando} type="submit">
+      <button className="botao-acesso principal" disabled={enviando} type="submit">
         {enviando ? 'Salvando…' : 'Salvar nova senha'} <PiArrowRightBold aria-hidden="true" />
       </button>
       <div className="links-login"><button type="button" className="reenviar" onClick={sair}>Cancelar e sair</button></div>

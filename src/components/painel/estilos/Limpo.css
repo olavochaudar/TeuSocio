@@ -23,7 +23,7 @@
 .ts-nav-layout .ts-nav-coluna :is(button.ts-nav-item,.ts-nav-perfil)[aria-current] { background:#15352b; color:white; box-shadow:none; }
 .ts-nav-layout .ts-nav-item[aria-current]>i svg { color:var(--accent); }
 .ts-nav-layout .ts-nav-perguntar { background:var(--surface); box-shadow:none; }
-.ts-nav-layout .ts-nav-perguntar[aria-current] { background:#15352b; }
+.ts-nav-layout .ts-nav-perguntar[aria-current] { border-color:#5b8475; background:#172f28; }
 .ts-nav-layout .ts-nav-conta { border-color:var(--edge); }
 @media (max-width:959.98px) {
 }
@@ -236,31 +236,6 @@
 }
 .ts-fin .fin-mes button { white-space:nowrap; }
 
-/* Assistente: a pergunta no centro, sem caixa em volta */
-.as { display:grid; align-content:center; gap:20px; width:100%; max-width:640px; min-height:min(58vh,520px); margin:0 auto; }
-.as[data-conversa] { align-content:start; padding-top:4vh; }
-.as-abre { text-align:center; }
-.as-abre img { border-radius:50%; }
-.ts-nav-layout .ts-fin .as-abre h2 { margin:18px 0 6px; padding:0; font-size:clamp(26px,3vw,36px); letter-spacing:-.045em; }
-.ts-nav-layout .ts-fin .as-abre p { margin:0; }
-.as form { position:relative; }
-.ts-nav-layout .ts-fin .as form input { width:100%; min-height:64px; margin:0; padding:0 74px 0 24px; border:1px solid #ffffff2b; border-radius:32px; background:linear-gradient(180deg,#ffffff1f,#ffffff0d); box-shadow:inset 0 1px 0 #ffffff3d,0 10px 28px #0006; color:white; font-size:17px; }
-.ts-nav-layout .ts-fin .as form input::placeholder { color:#b4ccc1; opacity:1; }
-.ts-nav-layout .ts-fin .as form button { position:absolute; top:8px; right:8px; display:grid; place-items:center; width:48px; min-width:0; height:48px; min-height:0; margin:0; padding:0; border:0; border-radius:50%; background:#bbffe1; color:#00382d; cursor:pointer; }
-.ts-nav-layout .ts-fin .as form button:hover { background:white; }
-.ts-nav-layout .ts-fin .as form button svg { display:block; width:21px; height:21px; margin:0; padding:0; background:none; }
-.ts-nav-layout .ts-fin .as-ideias button { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:52px; padding:0 6px; border:0; border-bottom:1px solid var(--edge); border-radius:0; background:none; color:#e0f3eb; font-size:15px; font-weight:500; text-align:left; cursor:pointer; }
-.as-ideias button svg { color:var(--muted); }
-.ts-nav-layout .ts-fin .as-ideias button:hover { color:var(--accent); }
-.ts-nav-layout .ts-fin .as-ideias .as-mais { justify-content:center; border:0; color:var(--muted); font-size:14px; }
-.ts-nav-layout .ts-fin .as .ts-resposta { display:grid; gap:18px; margin:0; padding:0 0 10px; background:none; }
-.as .ts-resposta>b { justify-self:end; max-width:85%; padding:12px 18px; border-radius:20px 20px 5px 20px; background:#1a3f33; font-weight:600; }
-.as .ts-resposta>div { display:grid; grid-template-columns:36px minmax(0,1fr); gap:14px; }
-.as .ts-resposta img { border-radius:50%; }
-.ts-nav-layout .ts-fin .as .ts-resposta p { margin:4px 0 0; color:white; font-size:18px; line-height:1.6; white-space:pre-line; overflow-wrap:anywhere; }
-.as-periodo { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 14px; margin-top:26px; color:var(--muted); font-size:14px; }
-.as-periodo .fin-filtros { margin:0; }
-
 .ts-nav-layout .ts-fin .selo-letra { font-size:17px; font-weight:800; letter-spacing:-.05em; }
 
 /* Barra do celular: quatro atalhos em vidro */
@@ -278,7 +253,6 @@
   :is(.fin-top,.ct-alto) .fin-btn>span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .ts-nav-layout .ts-fin .fin-abas { overflow-x:auto; scrollbar-width:none; }
   .ts-nav-layout .ts-fin .fin-abas button[aria-current] { background:#1a3f33; color:white; box-shadow:inset 0 0 0 1px #70efbb66; }
-  .as { min-height:52vh; }
 }
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more) {
   .ts-nav-layout .vidro,.ts-nav-layout .ts-fin :is(.fin-mes,.fin-toast),.ts-dock::before { background:#16302a; -webkit-backdrop-filter:none; backdrop-filter:none; }
@@ -291,7 +265,6 @@
 .ts-nav-layout .ts-fin p.cv-venc { display:flex; justify-content:space-between; margin:0; padding:14px 0; }
 .ts-nav-layout .ts-fin p.cot-dica { margin:20px 0 14px; }
 .ts-nav-layout .ts-fin .cot-lista h2+p { margin:4px 0 10px; }
-.as { padding-top:24px; }
 @media (max-width:560px) {
   .ts-nav-layout .ts-fin :is(.fin-top,.ct-alto) .fin-btn:has(svg):has(span) { display:grid; place-items:center; gap:0; padding:0; }
   .ts-nav-layout .ts-fin :is(.fin-top,.ct-alto) .fin-btn svg { margin:0; }
@@ -310,7 +283,6 @@
   .ct-alto { position:relative; }
   .ct-alto .rs>:first-child { width:100%; padding-right:60px; }
   .ts-nav-layout .ts-fin .ct-alto>.fin-btn { position:absolute; top:0; right:0; }
-  .as-periodo .fin-filtros { width:100%; }
   .ts-nav-layout .ts-fin .rd nav button[aria-current] { background:#1a3f33; color:white; box-shadow:inset 0 0 0 1px #70efbb66; }
   .ts-nav-layout .ts-fin .au-topo>img { width:84px; right:-6px; margin-bottom:-30px; }
   .ts-nav-layout .ts-fin .au-topo .fin-btn { padding-inline:16px; font-size:14px; }

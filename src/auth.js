@@ -44,7 +44,7 @@ export function avisoAuth(erro) {
   }
 }
 
-export async function cadastrar({ nome, email, celular, empresa, cnpj }, senha, captchaToken) {
+export async function cadastrar({ nome, email, empresa }, senha, captchaToken) {
   const auth = await acesso
   if (!auth) throw new Error()
   const { data, error } = await auth.signUp({
@@ -53,14 +53,11 @@ export async function cadastrar({ nome, email, celular, empresa, cnpj }, senha, 
     options: {
       emailRedirectTo: retorno,
       captchaToken,
+      // Só o necessário para abrir a conta. CPF, CNPJ e telefone não são pedidos.
       data: {
         full_name: nome.trim(),
-        celular: celular.trim(),
         tipo_conta: empresa ? 'pj' : 'pessoal',
-        ...(empresa && {
-          empresa: empresa.trim(),
-          cnpj: cnpj.replace(/[./\s-]/g, '').toUpperCase(),
-        }),
+        ...(empresa && { empresa: empresa.trim() }),
       },
     },
   })

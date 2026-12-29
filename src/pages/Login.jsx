@@ -4,7 +4,7 @@ import { avisoAuth, entrarComEmail } from '../auth'
 import { avisoEspera, espera, limparFalhas, registrarFalha } from '../acesso/protecao'
 import { useRobo } from '../acesso/useRobo'
 import { Reenviar } from '../components/acesso/Reenviar'
-import { Inicio } from '../components/acesso/Inicio'
+import { Inicio, TipoConta } from '../components/acesso/Inicio'
 import './Login.css'
 
 export function Login({ pj = false }) {
@@ -40,8 +40,9 @@ export function Login({ pj = false }) {
   return (
     <Inicio>
       <form className="login-email" onSubmit={entrar} method="post" aria-labelledby="titulo-login">
-        <h1 id="titulo-login">{pj ? 'Entrar na conta PJ' : 'Entrar na conta pessoal'}</h1>
-        <label htmlFor="login-email">{pj ? 'E-mail da conta PJ' : 'E-mail'}</label>
+        <h1 id="titulo-login">{pj ? 'Entrar na conta da empresa' : 'Entrar na conta pessoal'}</h1>
+        <TipoConta atual={pj ? 'pj' : 'pf'} />
+        <label htmlFor="login-email">{pj ? 'E-mail da conta da empresa' : 'E-mail'}</label>
         <input id="login-email" type="email" name="email" autoComplete="username"
           placeholder={pj ? 'voce@empresa.com.br' : 'voce@exemplo.com'} required />
         <label htmlFor="login-senha">Senha</label>
@@ -57,13 +58,13 @@ export function Login({ pj = false }) {
         {erro && <p role="alert" className="erro-acesso">{erro}</p>}
         {recusado && <Reenviar key={recusado} email={recusado} dica="Criou a conta agora? Confirme pelo link enviado ao seu e-mail." />}
         {robo.campo}
-        <button className="botao-acesso" disabled={enviando} type="submit">
-          {enviando ? 'Entrando…' : pj ? 'Entrar na conta PJ' : 'Entrar'} <PiArrowRightBold aria-hidden="true" />
+        <button className="botao-acesso principal" disabled={enviando} type="submit">
+          {enviando ? 'Entrando…' : 'Entrar'} <PiArrowRightBold aria-hidden="true" />
         </button>
-        <a className="botao-acesso" href={pj ? '/demonstracao-pj' : '/demonstracao'}>Ver demonstração, sem login</a>
+        <a className="botao-acesso" href={pj ? '/demonstracao-pj' : '/demonstracao'}>Ver demonstração</a>
         <div className="links-login">
           <a href="/">Voltar</a>
-          <a href={pj ? '/criar-conta-pj' : '/criar-conta'}>{pj ? 'Criar conta PJ' : 'Criar conta pessoal'}</a>
+          <a href={pj ? '/criar-conta-pj' : '/criar-conta'}>{pj ? 'Criar conta da empresa' : 'Criar conta pessoal'}</a>
         </div>
       </form>
     </Inicio>

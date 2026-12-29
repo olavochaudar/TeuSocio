@@ -40,7 +40,7 @@ export function Desafio({ usuario, sair }) {
       <label htmlFor="codigo-entrada">Código de 6 números</label>
       <Codigo id="codigo-entrada" />
       {erro && <p role="alert" className="erro-acesso">{erro}</p>}
-      <button className="botao-acesso" disabled={enviando} type="submit">{enviando ? 'Conferindo…' : 'Confirmar'} <PiArrowRightBold aria-hidden="true" /></button>
+      <button className="botao-acesso principal" disabled={enviando} type="submit">{enviando ? 'Conferindo…' : 'Confirmar'} <PiArrowRightBold aria-hidden="true" /></button>
       <div className="links-login"><button type="button" className="reenviar" onClick={sair}>Sair e usar outra conta</button></div>
     </form>
   </Inicio>

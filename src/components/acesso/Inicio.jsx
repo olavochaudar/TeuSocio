@@ -1,6 +1,23 @@
-import { PiBriefcaseDuotone, PiUserDuotone } from 'react-icons/pi'
+import { useState } from 'react'
+import { PiArrowRightBold, PiBriefcaseDuotone, PiUserDuotone } from 'react-icons/pi'
 import { LoginSocial } from './LoginSocial'
 import './Inicio.css'
+
+const tipos = {
+  pf: { nome: 'Pessoal', Icone: PiUserDuotone, frase: 'Para o dinheiro da sua casa e da sua rotina.', login: '/login', criar: '/criar-conta', demo: '/demonstracao' },
+  pj: { nome: 'Empresa', Icone: PiBriefcaseDuotone, frase: 'Para o caixa e as contas do seu negócio.', login: '/login-pj', criar: '/criar-conta-pj', demo: '/demonstracao-pj' },
+}
+
+// Pessoal e Empresa são produtos separados. No início a escolha só troca os botões; no login, troca de página.
+export function TipoConta({ atual, escolher }) {
+  return (
+    <div className="tipo-conta" data-tipo={atual} role="group" aria-label="Tipo de conta">
+      {Object.entries(tipos).map(([id, { nome, Icone, login }]) => escolher
+        ? <button key={id} type="button" aria-pressed={id === atual} onClick={() => escolher(id)}><Icone aria-hidden="true" /> {nome}</button>
+        : <a key={id} href={login} aria-current={id === atual ? 'page' : undefined}><Icone aria-hidden="true" /> {nome}</a>)}
+    </div>
+  )
+}
 
 export function Inicio({ aviso, children }) {
   return (
@@ -9,29 +26,35 @@ export function Inicio({ aviso, children }) {
         <img src="/img/empreendedorismo.webp" alt="" fetchPriority="high" />
       </div>
       <section className="acesso-inicio" aria-label="Acesso ao Teu Sócio">
-        <a className="logo-inicio" href="/" aria-label="Teu Sócio – início">
-          <img src="/img/logoteusocio.webp" alt="Teu Sócio" width="3256" height="920" />
+        <a className="marca-inicio" href="/" aria-label="Teu Sócio – início">
+          <img className="marca-mascote" src="/img/abertura.webp" alt="" width="461" height="654" />
+          <img className="marca-nome" src="/img/abertura-nome.webp" alt="" width="694" height="132" />
         </a>
-        {children ?? (
-          <>
-            <LoginSocial expandido />
-            <p className="ou-email">ou use seu e-mail</p>
-            {aviso && <p className="erro-acesso" role="alert">{aviso}</p>}
-            <div className="acesso-tipo">
-              <span><PiUserDuotone aria-hidden="true" /> Pessoal (PF)</span>
-              <a href="/login" aria-label="Entrar na conta pessoal">Entrar</a>
-              <a href="/criar-conta" aria-label="Criar conta pessoal">Criar conta</a>
-            </div>
-            <div className="acesso-tipo">
-              <span><PiBriefcaseDuotone aria-hidden="true" /> Empresa (PJ)</span>
-              <a href="/login-pj" aria-label="Entrar na conta PJ">Entrar</a>
-              <a href="/criar-conta-pj" aria-label="Criar conta PJ">Criar conta</a>
-            </div>
-            <p className="chamada-button">Conheça o Teu Sócio. <a href="/cadastro">Comece agora</a></p>
-            <p className="chamada-button chamada-demo">Quer ver por dentro? Demonstração <a href="/demonstracao">pessoal</a> ou <a href="/demonstracao-pj">da empresa</a></p>
-          </>
-        )}
+        <div className="folha-inicio">{children ?? <Entrada aviso={aviso} />}</div>
       </section>
     </main>
+  )
+}
+
+function Entrada({ aviso }) {
+  const [escolha, setEscolha] = useState('')
+  const tipo = tipos[escolha || 'pf']
+  return (
+    <>
+      <header className="titulo-inicio">
+        <h1>Que bom ter você aqui</h1>
+        <p>Escolha a conta que você quer abrir.</p>
+      </header>
+      {aviso && <p className="erro-acesso" role="alert">{aviso}</p>}
+      <TipoConta atual={escolha || 'pf'} escolher={setEscolha} />
+      <p className="frase-tipo" aria-live="polite">{tipo.frase}</p>
+      <div className="botoes-inicio">
+        <a className="botao-acesso principal" href={tipo.login}>Entrar com e-mail <PiArrowRightBold aria-hidden="true" /></a>
+        <a className="botao-acesso" href={tipo.criar}>Criar conta</a>
+      </div>
+      <p className="ou-email">ou continue com</p>
+      <LoginSocial produto={escolha} />
+      <p className="chamada-button"><a href={tipo.demo}>Ver demonstração</a><a href="/cadastro">Conhecer o Teu Sócio</a></p>
+    </>
   )
 }

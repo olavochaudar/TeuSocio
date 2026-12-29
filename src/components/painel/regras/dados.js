@@ -107,6 +107,6 @@ export function carregarAntigo(usuario, memoria = localStorage) {
   if (!anteriores) return null
   const itens = anteriores.map(i=>({...i,nome:i.descricao,data:iso(new Date(i.data)),parcelas:1,pagas:0}))
   const meta = usuario.user_metadata ?? {}
-  const perfil = {nome:meta.full_name || meta.name || '',email:usuario.email || '',empresa:meta.empresa || '',celular:meta.celular || '',filtro:'todos'}
+  const perfil = {nome:meta.full_name || meta.name || '',empresa:meta.empresa || '',filtro:'todos'}
   return {versaoEmpresa:1,versaoAutomatico:1,versaoCotidiano:1,versaoRotina:1,versaoFerramentas:1,itens,perfil,modulos:Object.keys(modulos)}
 }

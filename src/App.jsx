@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Login } from './pages/Login'
 import { Inicio } from './components/acesso/Inicio'
+import { Abertura } from './components/acesso/Abertura'
 import { acesso, avisoAuth, concluirRetorno, configurado, faltaCodigo } from './auth'
 
 const pagina = window.location.pathname.toLowerCase().replace(/\/$/, '')
@@ -20,7 +21,7 @@ const Demonstracao = lazy(() => import('./acesso/Demonstracao').then(m => ({ def
 const demonstracoes = { '/demonstracao': 'pf', '/demonstracao-pj': 'pj', ...(import.meta.env.DEV && { '/previa': 'pf', '/previa-pj': 'pj' }) }
 
 export default function App() {
-  return <Suspense fallback={null}><Telas /></Suspense>
+  return <><Abertura /><Suspense fallback={null}><Telas /></Suspense></>
 }
 
 function Telas() {

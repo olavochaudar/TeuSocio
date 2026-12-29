@@ -53,6 +53,6 @@ export function novos(usuario, produto, itens = []) {
   const meta = usuario.user_metadata ?? {}
   return {
     versao: 3, itens, modulos: [...produto.inicial, 'cartoes'],
-    perfil: { nome: meta.full_name || meta.name || '', email: usuario.email || '', celular: meta.celular || '', ...(produto.id === 'pj' && { empresa: meta.empresa || '' }) },
+    perfil: { nome: meta.full_name || meta.name || '', ...(produto.id === 'pj' && { empresa: meta.empresa || '' }) },
   }
 }

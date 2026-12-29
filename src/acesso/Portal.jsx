@@ -92,12 +92,10 @@ function Criar({ produto, meta, email, tem, pronto, sair }) {
   async function enviar(evento) {
     evento.preventDefault()
     const f = Object.fromEntries(new FormData(evento.currentTarget))
-    const documento = f.documento?.replace(/[./\s-]/g, '').toUpperCase()
-    if (documento && !/^[0-9A-Z]{12}\d{2}$/.test(documento)) return setErro('Confira o CNPJ.')
     setEnviando(true)
     setErro('')
     try {
-      await criarAmbiente(await conexao, { modalidade: produto.id, nome: f.nome.trim(), documento })
+      await criarAmbiente(await conexao, { modalidade: produto.id, nome: f.nome.trim() })
       pronto()
     } catch {
       setErro('Não foi possível criar agora. Tente de novo em instantes.')
@@ -108,7 +106,6 @@ function Criar({ produto, meta, email, tem, pronto, sair }) {
     {tem && <p>O e-mail {email} tem o {tem.nome}. O {produto.nome} é outro produto, com plano e dados separados.</p>}
     <form className="portal-form" onSubmit={enviar}>
       <label>{pj ? 'Nome da empresa' : 'Seu nome'}<input name="nome" required maxLength={120} pattern=".*\S.*" autoComplete={pj ? 'organization' : 'name'} defaultValue={pj ? meta.empresa : meta.full_name || meta.name} /></label>
-      {pj && <label>CNPJ (opcional)<input name="documento" maxLength={20} autoComplete="off" placeholder="00.000.000/0000-00" defaultValue={meta.cnpj} /></label>}
       {erro && <p className="erro-acesso" role="alert">{erro}</p>}
       <button className="acao-conta" disabled={enviando}>{enviando ? 'Criando…' : 'Continuar'} <PiArrowRightBold aria-hidden="true" /></button>
     </form>

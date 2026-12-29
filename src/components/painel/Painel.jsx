@@ -77,9 +77,8 @@ export function Painel({automatico,todos,gravar,area,pedido,perfil,ativos,nomes,
     </div>
     {area==='patrimonio' && <nav className="fin-abas" aria-label="Carteira">{abas.filter(([id])=>tem(id)).map(([id,texto,Icone])=>
       <button key={id} aria-current={id===area?'page':undefined} onClick={()=>navegar(id)}><Icone/>{texto}</button>)}</nav>}
-    {area!=='assistente' && filtros}
+    {filtros}
     {especial && (area==='bancos' ? <Carteira key={pedido} pedido={pedido} {...props}/> : <Analise key={area} {...props}/>)}
-    {area==='assistente' && <div className="as-periodo"><span>Respostas sobre</span>{filtros}</div>}
     <div className="fin-grid">
       {mostra('movimentos') && saldo}
       {mostra('patrimonio') && patrimonio}

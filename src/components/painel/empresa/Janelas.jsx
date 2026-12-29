@@ -36,27 +36,29 @@ export function Janelas({ janela, fechar, empresa, itens, hoje, mes, salvarEmpre
     if (!salario || salario > LIMITE) return setErro(ERRO_VALOR)
     gravar({ equipe: trocar(empresa.equipe, { id: item?.id || novoId(), nome: f.nome.trim(), cargo: f.cargo.trim(), salario, vinculo, dia: Number(f.dia), inicio: f.inicio }) })
   }}>
-    <label>Nome<input name="nome" required maxLength={65} autoComplete="off" defaultValue={item?.nome} placeholder="Ex. Ana Souza" /></label>
-    <label>Função<input name="cargo" maxLength={40} autoComplete="off" defaultValue={item?.cargo} placeholder="Ex. Atendente" /></label>
+    <label>Nome ou apelido<input name="nome" required maxLength={65} autoComplete="off" defaultValue={item?.nome} placeholder="Ex. Ana" /></label>
+    <label>Função (opcional)<input name="cargo" maxLength={40} autoComplete="off" defaultValue={item?.cargo} placeholder="Ex. Atendente" /></label>
     <Opcoes legenda="Vínculo" nome="vinculo" modo="chips" valor={vinculo} mudar={setVinculo} opcoes={Object.entries(vinculos)} />
     <CampoValor rotulo={vinculo === 'clt' ? 'Salário bruto por mês' : 'Valor por mês'} name="salario" required defaultValue={decimal(item?.salario)} />
     <div className="cp-par">
       <label>Dia de pagar<input name="dia" type="number" min="1" max="31" required defaultValue={item?.dia ?? 5} /></label>
       <label>Começou em<input name="inicio" type="date" min="1950-01-01" max="2200-12-31" required defaultValue={item?.inicio || hoje} /></label>
     </div>
-    <p>Guarde só o necessário. Documentos e dados bancários não são pedidos aqui.</p>
+    <p>Guarde só o necessário. Não anote CPF, documentos nem dados bancários.</p>
     {excluir}
   </Janela>
 
   if (tipo === 'cliente' || tipo === 'fornecedor') return <Janela {...comum} titulo={(item ? 'Editar ' : 'Novo ') + papel(tipo)} acao="Salvar" salvar={e => {
     const f = ler(e)
     if (!f.nome.trim()) return setErro('Informe o nome.')
-    gravar({ contatos: trocar(empresa.contatos, { id: item?.id || novoId(), tipo, nome: f.nome.trim(), telefone: f.telefone.trim(), email: f.email.trim(), nota: f.nota.trim() }) })
+    gravar({ contatos: trocar(empresa.contatos, { id: item?.id || novoId(), tipo, nome: f.nome.trim(), telefone: f.telefone.trim(), email: f.email?.trim() ?? '', nota: f.nota.trim() }) })
   }}>
     <label>Nome<input name="nome" required maxLength={65} autoComplete="off" defaultValue={item?.nome} placeholder={tipo === 'cliente' ? 'Ex. Buffet da Praça' : 'Ex. Distribuidora Central'} /></label>
     <label>Telefone (opcional)<input name="telefone" type="tel" maxLength={20} autoComplete="off" defaultValue={item?.telefone} /></label>
-    <label>E-mail (opcional)<input name="email" type="email" maxLength={80} autoComplete="off" defaultValue={item?.email} /></label>
+    {/* Cadastro novo não pede e-mail. Quem já tem um guardado continua podendo ver, mudar ou apagar. */}
+    {item?.email && <label>E-mail (opcional)<input name="email" type="email" maxLength={80} autoComplete="off" defaultValue={item?.email} /></label>}
     <label>Anotação (opcional)<input name="nota" maxLength={120} autoComplete="off" defaultValue={item?.nota} placeholder={tipo === 'cliente' ? 'Ex. Prefere entrega de manhã' : 'Ex. Entrega às terças'} /></label>
+    <p>Só o nome é necessário. Não anote CPF, CNPJ, endereço nem dados bancários.</p>
     {excluir}
   </Janela>
 
