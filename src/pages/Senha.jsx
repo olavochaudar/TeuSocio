@@ -39,7 +39,7 @@ export function EsqueciSenha({ pj = false }) {
     </div>
   </Inicio>
 
-  return <Inicio>
+  return <Inicio voltar={login}>
     <form className="login-email" onSubmit={pedir} method="post" aria-labelledby="titulo-esqueci">
       <h1 id="titulo-esqueci">Esqueci minha senha</h1>
       <p>Informe o e-mail da sua conta. Vamos enviar um link para você criar outra senha.</p>
@@ -50,7 +50,6 @@ export function EsqueciSenha({ pj = false }) {
       <button className="botao-acesso principal" disabled={enviando} type="submit">
         {enviando ? 'Enviando…' : 'Enviar link'} <PiArrowRightBold aria-hidden="true" />
       </button>
-      <div className="links-login"><a href={login}>Voltar</a></div>
     </form>
   </Inicio>
 }

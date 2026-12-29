@@ -38,34 +38,33 @@ export function Login({ pj = false }) {
   }
 
   return (
-    <Inicio>
+    <Inicio voltar="/">
       <form className="login-email" onSubmit={entrar} method="post" aria-labelledby="titulo-login">
         <h1 id="titulo-login">{pj ? 'Entrar na conta da empresa' : 'Entrar na conta pessoal'}</h1>
         <TipoConta atual={pj ? 'pj' : 'pf'} />
-        <label htmlFor="login-email">{pj ? 'E-mail da conta da empresa' : 'E-mail'}</label>
+        <label htmlFor="login-email">E-mail</label>
         <input id="login-email" type="email" name="email" autoComplete="username"
           placeholder={pj ? 'voce@empresa.com.br' : 'voce@exemplo.com'} required />
-        <label htmlFor="login-senha">Senha</label>
-        <div className="senha-login">
-          <input id="login-senha" type={visivel ? 'text' : 'password'} name="senha"
-            placeholder="Sua senha" autoComplete="current-password" required />
-          <button type="button" onClick={() => setVisivel(!visivel)}
-            aria-label={visivel ? 'Ocultar senha' : 'Mostrar senha'}>
-            {visivel ? <PiEyeSlashDuotone /> : <PiEyeDuotone />}
-          </button>
+        <div className="campo-senha">
+          <label htmlFor="login-senha">Senha</label>
+          <div className="senha-login">
+            <input id="login-senha" type={visivel ? 'text' : 'password'} name="senha"
+              placeholder="Sua senha" autoComplete="current-password" required />
+            <button type="button" onClick={() => setVisivel(!visivel)}
+              aria-label={visivel ? 'Ocultar senha' : 'Mostrar senha'}>
+              {visivel ? <PiEyeSlashDuotone /> : <PiEyeDuotone />}
+            </button>
+          </div>
+          <a className="esqueci-senha" href={pj ? '/esqueci-senha-pj' : '/esqueci-senha'}>Esqueci minha senha</a>
         </div>
-        <a className="esqueci-senha" href={pj ? '/esqueci-senha-pj' : '/esqueci-senha'}>Esqueci minha senha</a>
         {erro && <p role="alert" className="erro-acesso">{erro}</p>}
         {recusado && <Reenviar key={recusado} email={recusado} dica="Criou a conta agora? Confirme pelo link enviado ao seu e-mail." />}
         {robo.campo}
         <button className="botao-acesso principal" disabled={enviando} type="submit">
           {enviando ? 'Entrando…' : 'Entrar'} <PiArrowRightBold aria-hidden="true" />
         </button>
-        <a className="botao-acesso" href={pj ? '/demonstracao-pj' : '/demonstracao'}>Ver demonstração</a>
-        <div className="links-login">
-          <a href="/">Voltar</a>
-          <a href={pj ? '/criar-conta-pj' : '/criar-conta'}>{pj ? 'Criar conta da empresa' : 'Criar conta pessoal'}</a>
-        </div>
+        <p className="nova-conta">Ainda não tem conta? <a href={pj ? '/criar-conta-pj' : '/criar-conta'}>Criar conta</a></p>
+        <div className="links-login"><a href={pj ? '/demonstracao-pj' : '/demonstracao'}>Ver demonstração</a></div>
       </form>
     </Inicio>
   )

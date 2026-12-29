@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { PiArrowRightBold, PiBriefcaseDuotone, PiUserDuotone } from 'react-icons/pi'
+import { PiArrowLeftBold, PiArrowRightBold, PiBriefcaseDuotone, PiUserDuotone } from 'react-icons/pi'
 import { LoginSocial } from './LoginSocial'
 import './Inicio.css'
 
@@ -19,13 +19,14 @@ export function TipoConta({ atual, escolher }) {
   )
 }
 
-export function Inicio({ aviso, children }) {
+export function Inicio({ aviso, voltar, children }) {
   return (
     <main className="inicio-principal">
       <div className="foto-inicio" aria-hidden="true">
         <img src="/img/empreendedorismo.webp" alt="" fetchPriority="high" />
       </div>
       <section className="acesso-inicio" aria-label="Acesso ao Teu Sócio">
+        {voltar && <a className="voltar-inicio" href={voltar} aria-label="Voltar"><PiArrowLeftBold aria-hidden="true" /> <span>Voltar</span></a>}
         <a className="marca-inicio" href="/" aria-label="Teu Sócio – início">
           <img className="marca-mascote" src="/img/abertura.webp" alt="" width="461" height="654" />
           <img className="marca-nome" src="/img/abertura-nome.webp" alt="" width="694" height="132" />
@@ -43,11 +44,10 @@ function Entrada({ aviso }) {
     <>
       <header className="titulo-inicio">
         <h1>Que bom ter você aqui</h1>
-        <p>Escolha a conta que você quer abrir.</p>
+        <p aria-live="polite">{tipo.frase}</p>
       </header>
       {aviso && <p className="erro-acesso" role="alert">{aviso}</p>}
       <TipoConta atual={escolha || 'pf'} escolher={setEscolha} />
-      <p className="frase-tipo" aria-live="polite">{tipo.frase}</p>
       <div className="botoes-inicio">
         <a className="botao-acesso principal" href={tipo.login}>Entrar com e-mail <PiArrowRightBold aria-hidden="true" /></a>
         <a className="botao-acesso" href={tipo.criar}>Criar conta</a>

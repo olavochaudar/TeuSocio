@@ -58,6 +58,8 @@ async function encenar(tela, todas) {
     [fundo, { opacity: [1, 1] }, { duration: 2550 }],
   ])
 
+  // A letra do app muda as medidas da tela: espera por ela, mas só um instante.
+  await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 400))])
   const destino = document.querySelector('.marca-inicio')
   if (!destino) return animar(todas, [[tela, { opacity: [1, 0] }, { duration: 350 }]])
   const d = destino.getBoundingClientRect()
@@ -67,7 +69,7 @@ async function encenar(tela, todas) {
     [destino, { opacity: [0, 0] }, { duration: 800, fill: 'none' }],
     [fundo, { opacity: [1, 0] }, { delay: 120, duration: 560 }],
     [document.querySelector('.foto-inicio img'), { transform: ['scale(1.14)', 'none'] }, { duration: 1100, easing: SAIDA, fill: 'backwards' }],
-    [folha, { transform: ['translateY(70%)', 'none'], opacity: [0, 1] }, { delay: 80, duration: 720, easing: TROCA, fill: 'backwards' }],
+    [folha, { transform: ['translateY(48px)', 'none'], opacity: [0, 1] }, { delay: 380, duration: 620, easing: SAIDA, fill: 'backwards' }],
   ].filter(([el]) => el))
 }
 
