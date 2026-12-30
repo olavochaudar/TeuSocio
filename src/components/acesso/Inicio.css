@@ -130,6 +130,17 @@
   text-shadow: 0 1px 2px #00321f8c;
 }
 .acesso-inicio.acesso-inicio .botao-acesso.principal::after { content: ""; position: absolute; inset: 6px; border: 2px dashed #a9dfc499; border-radius: 11px; pointer-events: none; }
+/* Criar conta: o mesmo couro em branco-pérola, com costura verde */
+.acesso-inicio .botoes-inicio .botao-acesso:not(.principal) {
+  position: relative;
+  isolation: isolate;
+  min-height: 60px;
+  border-color: #cdd6cc;
+  background: linear-gradient(120deg, #f1f2ea, #fafaf7 55%, #ffffff);
+  color: #00613b;
+}
+.acesso-inicio .botoes-inicio .botao-acesso:not(.principal)::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 15px; background: url(/img/couro.webp) 0 0/160px; opacity: .3; }
+.acesso-inicio .botoes-inicio .botao-acesso:not(.principal)::after { content: ""; position: absolute; inset: 5px; border: 2px dashed #009b608c; border-radius: 11px; pointer-events: none; }
 .botao-acesso svg { flex: none; width: 18px; height: 18px; }
 
 .ou-email { display: flex; align-items: center; gap: 14px; color: var(--suave); font-size: 13px; font-weight: 500; }
@@ -152,6 +163,7 @@
   .acesso-inicio .botao-acesso:hover { background: rgb(0 155 96 / 8%); }
   .acesso-inicio .botao-acesso.principal:hover { background: #00804f; }
   .acesso-inicio.acesso-inicio .botao-acesso.principal:hover { background: url(/img/couro.webp) 0 0/160px, linear-gradient(120deg, #005c38, #006b41 55%, #007548); }
+  .acesso-inicio .botoes-inicio .botao-acesso:not(.principal):hover { background: linear-gradient(120deg, #e2ebe0, #eef4ec 55%, #f6faf5); }
   .acesso-inicio .login-social button:hover { background: #e2f3e9; }
   .tipo-conta > :not([aria-pressed=true], [aria-current]):hover { color: var(--tinta); }
   .folha-inicio a:not(.botao-acesso, .tipo-conta a):hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -170,7 +182,7 @@
   .folha-inicio { gap: 15px; margin-top: 16px; }
   .titulo-inicio { gap: 2px; }
   .titulo-inicio h1 { font-size: 24px; }
-  .acesso-inicio .botao-acesso, .acesso-inicio.acesso-inicio .botao-acesso.principal { min-height: 50px; }
+  .acesso-inicio .botao-acesso, .acesso-inicio.acesso-inicio .botao-acesso.principal, .acesso-inicio .botoes-inicio .botao-acesso:not(.principal) { min-height: 50px; }
   .acesso-inicio .login-social button { width: 50px; height: 50px; }
 }
 
