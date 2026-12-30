@@ -117,3 +117,10 @@
     & .rs+.ts-analise { margin-top:32px; }
   }
 }
+
+/* Área da empresa: o card principal de cada tela no mesmo couro com costura */
+.ts-nav-layout.ts-nav-layout[data-produto=pj] .ts-fin.ts-fin.ts-fin .rs:not(.co-cartoes .rs) {
+  position:relative; padding:30px 34px; background:var(--couro); text-shadow:0 1px 2px #00321f8c;
+  &::after { content:''; position:absolute; inset:9px; border:2px dashed #a9dfc499; border-radius:15px; pointer-events:none; }
+  @media (max-width:560px) { padding:28px 18px; }
+}
