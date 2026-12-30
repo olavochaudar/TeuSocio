@@ -6,10 +6,12 @@ import { Automatico } from './Automatico'
 import { Rotina } from './Rotina'
 import { Painel } from './Painel'
 import { Editor } from './Editor'
+import { Perfil } from './Perfil'
+import { EsqueletoCard } from '../Esqueleto'
 import { JanelasBanco } from './Conectadas'
 import { Empresa } from './empresa/Empresa'
 import { ContextoProduto } from './produto'
-import { guardar, iso, tipos, visiveis } from './regras/dados'
+import { iso, tipos, visiveis } from './regras/dados'
 import { calcular } from './regras/motor'
 import { executar, vazio } from './regras/automatico'
 import { alertasDe } from './regras/alertas'
@@ -26,6 +28,7 @@ import './estilos/Registros.css'
 import './estilos/Limpo.css'
 import './estilos/Celular.css'
 import './estilos/Animacoes.css'
+import './estilos/Esmeralda.css'
 
 const Seguranca = lazy(()=>import('../../pages/Seguranca').then(m=>({default:m.Seguranca})))
 
@@ -111,7 +114,7 @@ export function Header({ produto, fonte, outro, usuario, sair, aviso }) {
     <ContextoProduto value={produto}>
     <Estrutura {...{produto,outro}} lugar={fonte.lugar} previa={previa} usuario={usuario} perfil={perfil} area={area} navegar={navegar} modulos={[...ativos,...produto.fixas]} alertas={avisos.length} sair={sair} aviso={falha || aviso}>
       <section className="ts-fin">
-        {area==='perfil' ? <><Perfil {...{dados,salvar,produto,nomes,ativos}} lugar={fonte.lugar} />{!previa && <Suspense fallback={null}><Seguranca usuario={usuario} /></Suspense>}</> :
+        {area==='perfil' ? <><Perfil {...{dados,salvar,produto,nomes,ativos,usuario}} lugar={fonte.lugar} />{!previa && <Suspense fallback={<EsqueletoCard />}><Seguranca usuario={usuario} /></Suspense>}</> :
           <Conteudo pedido={aba} {...{area,perfil,ativos,nomes,previa,banco,mes,setMes,hoje,filtro,oculto,setOculto,navegar,disponiveis,resumo,avisos}}
             automatico={automatico} salvarAutomatico={(novo,novosItens=itens)=>salvar({...dados,automatico:novo,itens:novosItens})}
             dados={dados} salvarDados={salvar}
@@ -125,40 +128,4 @@ export function Header({ produto, fonte, outro, usuario, sair, aviso }) {
     </Estrutura>
     </ContextoProduto>
   )
-}
-
-function Perfil({dados,salvar,produto,nomes,ativos,lugar}) {
-  const [erro,setErro] = useState('')
-  function atualizar(event) {
-    event.preventDefault()
-    const f = new FormData(event.currentTarget)
-    const selecionados = f.getAll('modulo')
-    if (!selecionados.length) return setErro('Escolha pelo menos uma ferramenta.')
-    f.delete('modulo')
-    if(!selecionados.some(k=>['movimentos','patrimonio','bancos','dividas','contas','metas','orcamento'].includes(k))) return setErro('Mantenha uma ferramenta de registro ativa.')
-    const perfil = {...dados.perfil,...Object.fromEntries(f)}
-    perfil.nome = perfil.nome.trim()
-    if (!perfil.nome) return setErro('Informe seu nome.')
-    setErro(salvar({...dados,perfil,modulos:guardar(selecionados,dados.modulos)}))
-  }
-  return <>
-    <h1>Perfil e preferências</h1>
-    <p>Estas alterações ficam salvas {lugar} e valem só para o {produto.nome}. O e-mail de login permanece o mesmo.</p>
-    <form className="fin-grid" onSubmit={atualizar}>
-      <div className="fin-card fin-form">
-        <h2>Seus dados</h2>
-        {Object.entries({nome:'Nome',...(produto.id==='pj' && {empresa:'Empresa'})}).map(([k,label])=>
-          <label key={k}>{label}<input name={k} maxLength={80} required={k==='nome'} defaultValue={dados.perfil[k]} /></label>)}
-      </div>
-      <div className="fin-card fin-form">
-        <h2>Minhas ferramentas</h2>
-        <p>Escolha o que aparece no menu e no painel. Ocultar uma ferramenta mantém os registros e os totais.</p>
-        {Object.entries(nomes).map(([k,v])=><label className="fin-toggle" key={k}>{v}
-          <input type="checkbox" name="modulo" value={k} defaultChecked={ativos.includes(k)} />
-        </label>)}
-        {erro && <p role="alert">{erro}</p>}
-        <button className="fin-btn">Salvar preferências</button>
-      </div>
-    </form>
-  </>
 }

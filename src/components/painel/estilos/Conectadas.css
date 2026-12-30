@@ -1,11 +1,11 @@
 /* Conexão com bancos: a chamada em destaque, o bloco das contas ligadas e as janelas de autorização. */
 .ts-nav-layout .ts-fin .bc-convite { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:18px; margin:16px 0; padding:20px 24px; border-radius:22px; background:var(--verde); }
 .fin-carteira>.bc-convite { margin:0 0 28px; }
-.ts-nav-layout .ts-fin .bc-convite h2 { margin:0; color:white; font-size:18px; font-weight:650; letter-spacing:-.03em; }
-.ts-nav-layout .ts-fin .bc-convite p { margin:4px 0 0; color:#d8f5e9; font-size:14.5px; line-height:1.5; text-wrap:pretty; }
-.ts-nav-layout .ts-fin.ts-fin .bc-convite .fin-btn { background:#bbffe1; color:#00382d; white-space:nowrap; }
-.ts-nav-layout .ts-fin.ts-fin .bc-convite .fin-btn:hover { background:white; }
-.bc-demo { display:inline-block; padding:3px 10px; border-radius:12px; background:#ffffff1f; color:#e0f3eb; font-size:12.5px; font-weight:600; line-height:18px; }
+.ts-nav-layout .ts-fin .bc-convite h2 { margin:0; color:#12261d; font-size:18px; font-weight:650; letter-spacing:-.03em; }
+.ts-nav-layout .ts-fin .bc-convite p { margin:4px 0 0; color:#12261d; font-size:14.5px; line-height:1.5; text-wrap:pretty; }
+.ts-nav-layout .ts-fin.ts-fin .bc-convite .fin-btn { background:#009b60; color:white; white-space:nowrap; }
+.ts-nav-layout .ts-fin.ts-fin .bc-convite .fin-btn:hover { background:#00804f; }
+.bc-demo { display:inline-block; padding:3px 10px; border-radius:12px; background:#0b3d2a11; color:#12261d; font-size:12.5px; font-weight:600; line-height:18px; }
 .bc-convite .bc-demo { margin-top:10px; }
 .ts-nav-layout .ts-fin .noite .bc-resumo { margin:16px 0; }
 
@@ -28,22 +28,22 @@
 .ts-nav-layout .ts-fin .bc>p { margin:14px 0 0; font-size:13px; }
 .fin-comeco~.bc { margin-top:28px; }
 
-.bc-lista { padding:14px 16px; border-radius:16px; background:#0a1d18; }
+.bc-lista { padding:14px 16px; border-radius:16px; background:#f6f7f2; }
 .ts-nav-layout .ts-fin .bc-lista h3 { margin:0 0 8px; font-size:14px; font-weight:650; }
 .bc-lista ul { display:grid; gap:8px; margin:0; padding:0; list-style:none; }
 .bc-lista li { display:grid; grid-template-columns:20px minmax(0,1fr); gap:10px; font-size:14px; line-height:20px; }
-.bc-lista svg { width:20px; height:20px; color:var(--accent); }
-.bc-lista[data-nao] svg { color:#ffa9ba; }
-.ts-nav-layout .ts-fin .fin-form .bc-aceite { display:grid; grid-template-columns:24px minmax(0,1fr); align-items:start; gap:12px; padding:14px 16px; border-radius:16px; box-shadow:inset 0 0 0 1px #426258; font-size:14.5px; font-weight:550; line-height:1.45; cursor:pointer; }
+.bc-lista svg { width:20px; height:20px; color:var(--accent-texto); }
+.bc-lista[data-nao] svg { color:#b4304c; }
+.ts-nav-layout .ts-fin .fin-form .bc-aceite { display:grid; grid-template-columns:24px minmax(0,1fr); align-items:start; gap:12px; padding:14px 16px; border-radius:16px; box-shadow:inset 0 0 0 1px #0b3d2a29; font-size:14.5px; font-weight:550; line-height:1.45; cursor:pointer; }
 .ts-nav-layout .ts-fin .bc-aceite input { scroll-margin-block:20px 200px; width:22px; height:22px; min-height:0; margin:0; accent-color:var(--accent); }
-.bc-aceite:has(:checked) { background:#1c5a47; }
-.ts-nav-layout .ts-fin .fin-form .bc-aviso { display:grid; grid-template-columns:22px minmax(0,1fr); gap:12px; padding:14px 16px; border-radius:16px; background:#2a2618; color:#f1e4c9; }
-.bc-aviso svg { width:22px; height:22px; color:#ffd09a; }
+.bc-aceite:has(:checked) { background:#d5ebdf; }
+.ts-nav-layout .ts-fin .fin-form .bc-aviso { display:grid; grid-template-columns:22px minmax(0,1fr); gap:12px; padding:14px 16px; border-radius:16px; background:#fdf3e0; color:#8a5300; }
+.bc-aviso svg { width:22px; height:22px; color:#8a5300; }
 .ts-nav-layout .ts-fin .cp-contas>div>label { justify-content:start; gap:14px; min-height:68px; padding:12px 16px; text-align:left; }
-.ts-nav-layout .ts-fin .cp-contas small { display:block; margin:2px 0 0; color:#c9e3d9; font-size:13px; font-weight:450; }
+.ts-nav-layout .ts-fin .cp-contas small { display:block; margin:2px 0 0; color:#4c6158; font-size:13px; font-weight:450; }
 .bc-pronto { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:14px; }
-.bc-pronto>svg { width:44px; height:44px; color:var(--accent); }
-.bc-pronto b { color:white; }
+.bc-pronto>svg { width:44px; height:44px; color:var(--accent-texto); }
+.bc-pronto b { color:#12261d; }
 
 @media (max-width:760px) {
   .ts-nav-layout .ts-fin .bc-convite { grid-template-columns:auto minmax(0,1fr); gap:16px 14px; padding:18px; align-items:start; }
@@ -51,7 +51,7 @@
 }
 @media (max-width:560px) {
   .ts-nav-layout .ts-fin .noite .bc-convite { display:none; }
-  .ts-nav-layout .ts-fin .noite .bc-topo { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:52px; margin:16px 0 24px; padding:0 18px; border-radius:26px; background:#bbffe1; color:#00382d; font-size:15px; font-weight:650; }
+  .ts-nav-layout .ts-fin .noite .bc-topo { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:52px; margin:16px 0 24px; padding:0 18px; border-radius:26px; background:#009b60; color:white; font-size:15px; font-weight:650; }
   .bc-topo svg { width:20px; height:20px; }
   .fin-carteira>.bc-convite { margin-top:24px; }
   .bc { padding:0; border-radius:0; background:none; }
@@ -59,5 +59,5 @@
 /* Pela largura do bloco, não da tela: entre 960 e 1200 px ele fica estreito ao lado da carteira. */
 @container (max-width:520px) {
   .bc-conta .bc-acoes { grid-column:1/-1; }
-  .ts-nav-layout .ts-fin .bc-acoes .fin-link { flex:1; padding-inline:10px; background:#ffffff0f; }
+  .ts-nav-layout .ts-fin .bc-acoes .fin-link { flex:1; padding-inline:10px; background:#0b3d2a08; }
 }

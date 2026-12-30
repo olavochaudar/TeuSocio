@@ -18,7 +18,7 @@ const perguntas = [
 function Resposta({ pergunta, itens, mes, hoje, mostrar, oculto, ativos, navegar }) {
   const { rotulo, valor, texto, linhas = [], ir } = responder(pergunta, itens, mes, hoje)
   return <div className="as-resposta">
-    <img src="/favicon.png" alt="" width="36" height="36" />
+    <img src="/img/socio-avatar.webp" alt="" width="36" height="36" />
     <div className="as-cartao">
       <small>{rotulo}</small>
       {valor !== undefined && <strong>{mostrar(valor)}</strong>}
@@ -39,7 +39,7 @@ function Abertura({ itens, mes, hoje, mostrar }) {
   const proxima = r.agenda.find(p => !p.atrasada)
   const temMes = r.entradas > 0 || r.saidas > 0
   return <div className="as-abre">
-    <img src="/favicon.png" alt="" width="64" height="64" />
+    <img src="/img/socio-avatar.webp" alt="" width="64" height="64" />
     <div>
       <h2>O que você quer saber?</h2>
       <p>{temMes ? <>{nomeDoMes(mes).split(' ')[0]} está com saldo de <b>{mostrar(r.saldo)}</b>.</> : 'Ainda não há entradas nem saídas neste mês.'}

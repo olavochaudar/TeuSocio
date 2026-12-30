@@ -1,0 +1,63 @@
+/* Tela esqueleto. Mesmas medidas do painel, para nada pular quando o conteúdo chega. */
+.sk { --bloco:#dcebe2; --verde:linear-gradient(105deg,#007a4b,#00844f 48%,#009b60); color:#12261d; }
+.sk i { display:block; border-radius:8px; background:var(--bloco); }
+.sk-texto { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.sk-titulo { width:min(240px,60%); height:30px; }
+.sk .sk-sub { width:42%; height:18px; }
+.sk-card { display:grid; gap:18px; align-content:start; padding:24px; border-radius:20px; background:white; box-shadow:0 0 0 1px #e4e8e0; }
+.sk-solto { margin-top:16px; }
+.sk-linha { display:grid; grid-template-columns:42px minmax(0,1fr) 72px; align-items:center; gap:14px; }
+.sk-linha>i:first-child { height:42px; border-radius:13px; }
+.sk-linha>i:last-child { height:14px; }
+.sk-linha>span { display:grid; gap:8px; }
+.sk-linha>span>i { width:62%; height:13px; }
+.sk-linha>span>i+i { width:38%; height:10px; }
+
+.sk-painel { min-height:100dvh; background:#fafaf7; }
+.sk-marca { background:var(--verde); }
+.sk-marca img { display:block; width:140px; height:auto; }
+.sk .sk-perguntar { height:60px; border-radius:18px; background:#00844f; }
+.sk-item { display:flex; align-items:center; gap:14px; height:46px; padding:0 12px; }
+.sk-item>i:first-child { width:22px; height:22px; border-radius:7px; }
+.sk-item>i:last-child { width:54%; height:13px; }
+.sk-item:nth-child(even)>i:last-child { width:40%; }
+.sk-conteudo { display:grid; grid-template-columns:minmax(0,1fr); gap:24px; align-content:start; max-width:1244px; margin-inline:auto; padding:32px; }
+.sk-principal { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; padding:26px; border-radius:22px; background:var(--verde); }
+.sk-principal i { width:110px; height:13px; background:#ffffff4d; }
+.sk-principal>i+i { width:min(260px,70%); height:40px; border-radius:12px; }
+.sk-principal>div { display:flex; gap:40px; margin-top:14px; }
+.sk-principal>div>i { flex:0 1 110px; height:26px; }
+.sk-grade { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.sk-dock { display:none; }
+
+.sk-entrada { display:grid; grid-template-rows:auto 1fr; justify-items:center; min-height:100dvh; background:radial-gradient(120% 46% at 50% 0,#009b60,transparent),#007a4b; }
+.sk-entrada>img { display:block; width:210px; height:auto; margin:clamp(32px,9svh,84px) 0 clamp(24px,5svh,44px); }
+.sk-folha { display:grid; gap:20px; align-content:start; justify-items:center; width:100%; padding:32px 24px; border-radius:30px 30px 0 0; background:white; }
+.sk-folha>i { max-width:400px; }
+.sk .sk-campo { width:100%; height:54px; border-radius:16px; }
+.sk .sk-campo:last-child { background:#00844f; }
+
+@media (min-width:960px) {
+  .sk-painel { padding-left:256px; }
+  .sk-menu { position:fixed; inset:0 auto 0 0; display:flex; flex-direction:column; width:256px; padding:0 12px; overflow:hidden; border-right:1px solid #e4e8e0; }
+  .sk-marca { margin:0 -12px 16px; padding:16px 20px; }
+  .sk .sk-perguntar { flex:none; margin-bottom:16px; }
+  .sk-entrada { grid-template-rows:none; align-content:center; }
+  .sk-folha { width:430px; padding:32px; border-radius:28px; }
+  .sk-entrada>img { margin:0 0 24px; }
+}
+@media (max-width:959.98px) {
+  .sk-marca { padding:12px 20px; }
+  .sk-marca img { width:118px; }
+  .sk-menu>:not(.sk-marca) { display:none; }
+  .sk-conteudo { padding:24px 20px 120px; }
+  .sk-dock { position:fixed; inset:auto 16px max(14px,env(safe-area-inset-bottom)); display:flex; align-items:center; justify-content:space-around; height:62px; border-radius:31px; background:white; box-shadow:0 8px 28px #0b3d2a24; }
+  .sk-dock i { width:34px; height:34px; border-radius:11px; }
+}
+@media (max-width:700px) { .sk-grade { grid-template-columns:minmax(0,1fr); } .sk-principal>div { gap:20px; } }
+/* Uma luz só, que atravessa a tela inteira. Usa apenas transform, para não pesar. */
+@media (prefers-reduced-motion:no-preference) {
+  .sk { position:relative; overflow:hidden; }
+  .sk::after { content:''; position:absolute; z-index:20; inset:0; background:linear-gradient(100deg,transparent 35%,#ffffff59 50%,transparent 65%); pointer-events:none; animation:sk-luz 1.5s ease-in-out infinite; }
+  @keyframes sk-luz { from { transform:translateX(-100%); } to { transform:translateX(100%); } }
+}

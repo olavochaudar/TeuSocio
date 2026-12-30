@@ -12,11 +12,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.abertura:focus-visible { outline: 3px solid #52e6b0; outline-offset: -6px; }
-.abertura-fundo, .abertura-tinta { position: absolute; inset: 0; background: #003d34; }
+.abertura:focus-visible { outline: 3px solid white; outline-offset: -6px; }
+.abertura-fundo, .abertura-tinta { position: absolute; inset: 0; background: #007a4b; }
 
 /* O verde da gravata do mascote, de onde a câmera sai. */
-.abertura-tinta { background: #007a58; opacity: 0; }
+.abertura-tinta { background: #00a868; opacity: 0; }
 .abertura:not(.tocando) .abertura-marca { visibility: hidden; }
 
 /* Mesmas proporções da marca na tela de entrada (Inicio.css), para o encaixe ser exato. */

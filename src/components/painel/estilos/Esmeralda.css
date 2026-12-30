@@ -1,0 +1,119 @@
+/* Verde Esmeralda nos cards que respondem à pergunta principal de cada tela.
+   O lado do texto é um tom mais fechado, para o branco ficar legível. */
+.ts-nav-layout { --esmeralda:linear-gradient(105deg,#007a4b,#00844f 48%,#009b60); --couro:url(/img/couro.webp) 0 0/160px,linear-gradient(120deg,#006b41,#007d4c 55%,#008653); }
+
+/* Faixa da logo, "Pergunte ao Sócio" e foto do perfil */
+.ts-nav-layout.ts-nav-layout .ts-nav-linha { margin:calc(-1*max(18px,env(safe-area-inset-top))) -12px 4px; padding:max(14px,env(safe-area-inset-top)) 10px 14px 20px; background:var(--couro); }
+.ts-nav-layout.ts-nav-layout[data-menu=fechado] .ts-nav-lateral .ts-nav-linha { margin-inline:-14px; padding-inline:0; }
+.ts-nav-layout.ts-nav-layout :is(.ts-nav-linha,.ts-nav-topo) .ts-nav-icone { color:white; }
+.ts-nav-layout.ts-nav-layout :is(.ts-nav-linha,.ts-nav-topo) .ts-nav-icone:hover { background:#ffffff2e; }
+.ts-nav-layout.ts-nav-layout :is(.ts-nav-linha,.ts-nav-topo) button:focus-visible { outline-color:white; }
+.ts-nav-layout.ts-nav-layout .ts-nav-coluna button.ts-nav-perguntar { border-color:transparent; background:#007a4b; color:white; }
+.ts-nav-layout.ts-nav-layout .ts-nav-coluna button.ts-nav-perguntar:is(:hover,[aria-current]) { background:#00613b; color:white; }
+.ts-nav-layout.ts-nav-layout .ts-nav-perguntar img { width:38px; height:38px; background:#00b06d; box-shadow:0 0 0 2px #ffffff; }
+.ts-nav-layout.ts-nav-layout:not([data-menu=fechado]) .ts-nav-lateral .ts-nav-perguntar,.ts-nav-layout.ts-nav-layout .ts-nav-gaveta .ts-nav-perguntar { flex:none; gap:14px; min-height:60px; margin-top:4px; padding:10px 16px 10px 14px; border-radius:18px; background:var(--esmeralda); box-shadow:0 6px 16px #007a4b33; font-size:15.5px; font-weight:650; letter-spacing:-.01em; }
+.ts-nav-layout.ts-nav-layout .ts-nav-coluna button.ts-nav-perguntar[aria-current] { box-shadow:0 0 0 2px var(--page),0 0 0 4px #007a4b; }
+.ts-nav-layout[data-menu=fechado] .ts-nav-lateral .ts-nav-perguntar img { width:34px; height:34px; box-shadow:none; }
+.ts-nav-layout.ts-nav-layout .pf-botao { border-color:transparent; background:#007a4b; color:white; }
+.ts-nav-layout.ts-nav-layout .pf-botao:is(:hover,[aria-expanded=true]) { background:#00613b; }
+.ts-nav-layout.ts-nav-layout .pf-botao img { background:#00b06d; }
+@media (max-width:959.98px) {
+  .ts-nav-layout.ts-nav-layout .ts-nav-topo { background:var(--couro); -webkit-backdrop-filter:none; backdrop-filter:none; }
+  .ts-nav-layout.ts-nav-layout .ts-nav-topo .pf-botao { background:white; color:#007a4b; }
+}
+
+.ts-nav-layout.ts-nav-layout .ts-fin.ts-fin.ts-fin {
+  /* Números principais, saldo, patrimônio, automático, planejar e categorias */
+  & :is(.rs:not(.co-cartoes .rs),.au-topo,.rd-box.rd-result,.pn-total,.bc-convite) { border:0; border-radius:22px; background:var(--esmeralda); box-shadow:none; color:white; }
+  & .rs:not(.co-cartoes .rs) { padding:22px 26px; }
+  & :is(.rs:not(.co-cartoes .rs) dt,.fin-saldo>div:not(.fin-totais),.fin-patrimonio h2,.fin-patrimonio span,.fin-patrimonio b,.au-topo p,.pn-total>span,.pn-total p,.pn-total p b,.bc-convite h2,.bc-convite p) { color:white; }
+  & .rd-result :is(p,small,b,strong,span,div) { color:white; }
+  & .rs:not(.co-cartoes .rs) [data-tom=atraso] dd { color:#ffe0e5; }
+  & .fin-saldo .fin-totais { background:white; color:#12261d; }
+  & .fin-saldo .fin-totais span { color:var(--muted); }
+  & .fin-saldo .fin-totais svg { color:#007a4b; }
+  & .fin-patrimonio .fin-trilho { background:#ffc170; }
+  & .fin-patrimonio .fin-trilho i { background:#c4f2dc; border-color:#007a4b; }
+  & .fin-patrimonio span::before { background:#c4f2dc; }
+  & .fin-patrimonio span+span::before { background:#ffc170; }
+  & :is(.au-topo,.bc-convite) .fin-btn { background:white; color:#007a4b; }
+  & :is(.au-topo,.bc-convite) .fin-btn:hover { background:#e2f3e9; }
+  & .bc-demo { background:#ffffff2e; color:white; }
+  & .pn-total .co-filtro { background:#ffffff29; }
+  & .pn-total .co-filtro button { color:white; }
+  & .pn-total .co-filtro button[aria-pressed=true] { background:white; color:#007a4b; }
+  & .cs-resumo>div:last-child { background:var(--esmeralda); color:white; }
+  & .cs-resumo>div:last-child :is(dt,dt svg) { color:white; }
+
+  /* Carteira de couro verde, com costura nos lados e embaixo */
+  & .bo { background:url(/img/couro.webp) 0 0/160px,linear-gradient(180deg,#00532f,#006b41); box-shadow:inset 0 1px 0 #ffffff33,inset 0 6px 14px #00000040,0 24px 44px -12px #0b3d2a4d; }
+  & .bo-frente { background:url(/img/couro.webp) 0 0/160px,radial-gradient(120% 90% at 30% 0,#008653,transparent 70%),linear-gradient(170deg,#007d4c,#006b41); color:white; }
+  & .bo-frente::after { content:''; position:absolute; inset:44px 9px 9px; border:2px dashed #a9dfc4b3; border-top:0; border-radius:0 0 25px 25px; pointer-events:none; }
+  & .bo-frente :is(span,small,button,strong) { color:white; text-shadow:0 1px 2px #00321f8c; }
+  & button.bo-novo { background:#e2f3e9; color:#007a4b; }
+
+  /* O mesmo couro em poucos lugares: saldo do início e das movimentações, patrimônio e capa do perfil */
+  & :is(.fin-saldo,.fin-patrimonio,.pe-capa) { position:relative; border:0; border-radius:22px; background:var(--couro); box-shadow:none; color:white; }
+  & :is(.fin-saldo,.fin-patrimonio,.pe-capa,.n-heroi,.n-cartao)::after { content:''; position:absolute; inset:9px; width:auto; height:auto; aspect-ratio:auto; transform:none; border:2px dashed #a9dfc499; border-radius:15px; background:none; box-shadow:none; pointer-events:none; }
+  & :is(.fin-saldo>:is(div:not(.fin-totais),strong),.fin-patrimonio>*,.pe-quem,.n-heroi .n-balance>div,.n-cartao span) { text-shadow:0 1px 2px #00321f8c; }
+  @media (min-width:560.02px) { & .n-heroi { background:var(--couro); } }
+  @media (max-width:560px) {
+    & :is(.fin-saldo,.fin-patrimonio) { padding:24px 20px; }
+    & .n-heroi::after { content:none; }
+    & .n-heroi .n-balance>div { text-shadow:none; }
+    & .n-cartao { background:var(--couro); }
+    & .n-cartao::before { content:none; }
+  }
+
+  /* Títulos */
+  & :is(h1,h2) { color:#007a4b; }
+  & :is(.as-abre,.au-topo,.fin-patrimonio,.bc-convite,.rd-result,.pn-total,.rg-card) :is(h1,h2) { color:white; }
+
+  /* Contas, parcelas, metas e limites */
+  & .rg-card { background:linear-gradient(150deg,#007a4b,#006b42); box-shadow:none; color:white; }
+  & .rg-card :is(small,dt,dd,strong,b,p,summary) { color:white; }
+  & .rg-card .fin-acoes button { background:none; color:white; }
+  & .rg-card .fin-acoes button:hover { background:#ffffff2e; }
+  & .rg-card .rg-prazo { background:#ffffff1f; color:white; }
+  & .rg-card:is([data-tom=perto],[data-tom=atraso]) .rg-prazo { background:var(--fundo-tom); color:var(--tom); }
+  & .rg-card[data-tom=pago] .rg-prazo { background:white; color:#007a4b; }
+  & .rg-card[data-tom=pago] .rg-prazo svg { color:#007a4b; }
+  & .rg-card .rg-parcelas i { background:#ffffff3d; }
+  & .rg-card .rg-parcelas i[data-paga] { background:#c4f2dc; }
+  & .rg-card progress { --barra:#c4f2dc; background:#ffffff3d; }
+  & .rg-card[data-tom=perto] progress { --barra:#ffc170; }
+  & .rg-card[data-tom=atraso] progress { --barra:#ffb3c0; }
+  & .rg-card progress::-webkit-progress-bar { background:transparent; }
+  & .rg-card progress::-webkit-progress-value { background:var(--barra); }
+  & .rg-card progress::-moz-progress-bar { background:var(--barra); }
+  & .rg-card .rg-dados>div { background:#ffffff17; }
+  & .rg-card .rg-anel circle { stroke:#ffffff3d; }
+  & .rg-card .rg-anel circle+circle { stroke:#c4f2dc; }
+  & .rg-card .rg-anel>svg:last-child { color:white; }
+  & .rg-card details { border-color:#ffffff3d; }
+  & .rg-card .rg-acao { background:white; color:#00683f; }
+  & .rg-card .rg-acao:hover { background:#e2f3e9; }
+  & .rg-card .fin-link { color:white; }
+  & .rg-card :is(button,summary):focus-visible { outline-color:white; }
+
+  /* Apoio: menta nos botões e controles */
+  & :is(.rg-acao,.at button:not(:first-child) i) { border-color:transparent; background:#d9f0e4; color:#00683f; }
+  & .rg-acao:hover,& .at button:not(:first-child):hover i { background:#c4e6d4; }
+  & .fin-mes button svg,& .fin-olho svg { color:#007a4b; }
+  & .n-tabs button[aria-pressed=true] { background:var(--accent); color:white; }
+  & .n-tabs button[aria-pressed=true] svg { color:white; }
+
+  /* Assistente e telas de análise */
+  & .as-abre { padding:30px 32px; border-radius:26px; background:var(--esmeralda); color:white; }
+  & .as-abre :is(p,p b) { color:white; }
+  & .rs+.ts-analise { margin-top:16px; }
+}
+@media (max-width:560px) {
+  .ts-nav-layout.ts-nav-layout .ts-fin.ts-fin.ts-fin {
+    & :is(.rs:not(.co-cartoes .rs),.fin-saldo,.fin-patrimonio) { padding:22px 18px; }
+    & .rs:not(.co-cartoes .rs)>:nth-child(n+3) { border-color:#ffffff4d; }
+    & .fin-saldo>.fin-totais { margin-top:18px; }
+    & .as-abre { padding:22px 18px; }
+    & .rs+.ts-analise { margin-top:32px; }
+  }
+}

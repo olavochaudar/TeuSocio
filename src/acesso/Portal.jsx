@@ -6,13 +6,13 @@ import { produtos } from '../components/painel/regras/produtos'
 import { moeda } from '../components/painel/regras/financas'
 import { decidir } from './decidir'
 import { lembrado } from './lembrete'
+import { EsqueletoPainel as Espera } from '../components/Esqueleto'
 import { buscarAmbientes, buscarPlanos, criarAmbiente, fonteNuvem } from './nuvem'
 import '../components/acesso/LoginSocial.css'
 import '../components/acesso/CriaçãoConta.css'
 import './Portal.css'
 
 const Header = lazy(() => import('../components/painel/Header').then(m => ({ default: m.Header })))
-const Espera = ({ children }) => <main className="tela-sessao" role="status">{children}</main>
 const icones = { pf: PiUserDuotone, pj: PiBriefcaseDuotone }
 
 export function Portal({ usuario, pagina, sair, aviso }) {

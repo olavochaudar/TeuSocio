@@ -18,7 +18,7 @@
   min-height: 44px;
   padding: 6px 4px;
   color: #172a24;
-  font: 600 14px/1.25 system-ui, sans-serif;
+  font: 600 14px/1.25 'Figtree', system-ui, sans-serif;
   box-shadow: 0 2px 7px rgb(0 55 35 / 9%);
   cursor: pointer;
 }
@@ -26,9 +26,9 @@
 .login-social svg { width: 21px; height: 21px; }
 .login-social button:nth-child(2) svg { color: #0866ff; }
 .login-social button:last-of-type svg { color: #111; }
-.login-social button:hover { border-color: #009864; background: #f2fff9; }
+.login-social button:hover { border-color: #009b60; background: #f2fff9; }
 .login-social button:focus-visible, .editar-conta:focus-visible {
-  outline: 3px solid #13c68b;
+  outline: 3px solid #009b60;
   outline-offset: 2px;
 }
 .login-social button:disabled, .form-cadastro button:disabled {
@@ -53,7 +53,7 @@
   padding: 10px;
   background: #fff1ef;
   color: #90222c;
-  font: 500 14px/1.5 system-ui, sans-serif;
+  font: 500 14px/1.5 'Figtree', system-ui, sans-serif;
 }
 
 .reenviar {
@@ -80,7 +80,7 @@
   font: inherit;
   font-weight: 700;
   background: transparent;
-  color: #006247;
+  color: #007a4b;
   cursor: pointer;
 }
 
@@ -108,23 +108,23 @@
 }
 
 .tela-sessao {
-  background: linear-gradient(145deg, #008655, #006148);
+  background: #fafaf7;
   display: grid;
   place-items: center;
   min-height: 100dvh;
   padding: 20px;
-  color: white;
+  color: #12261d;
 }
 
 .painel-sessao {
   width: min(calc(100% - 32px), 400px);
   margin: auto;
-  background: #fbfdfc;
+  background: #ffffff;
   border: 0;
   border-radius: 22px;
-  box-shadow: 0 16px 60px rgb(0 38 30 / 30%);
-  color: #103c30;
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  box-shadow: 0 16px 50px rgb(11 61 42 / 10%);
+  color: #12261d;
+  font-family: 'Figtree', system-ui, sans-serif;
 }
 
 .painel-sessao {

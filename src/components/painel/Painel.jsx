@@ -52,7 +52,6 @@ export function Painel({automatico,todos,gravar,area,pedido,perfil,ativos,nomes,
     </div>
   }
   const saldo = <article className="fin-saldo">
-    <img src="/icones/moedas.webp" alt=""/>
     <div>Saldo do mês <button aria-label={oculto?'Mostrar valores':'Ocultar valores'} onClick={()=>setOculto(!oculto)}>{oculto?<PiEyeSlash/>:<PiEye/>}</button></div>
     <strong><Numero>{dinheiro(r.saldo)}</Numero></strong>
     <div className="fin-totais">

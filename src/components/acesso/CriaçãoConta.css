@@ -4,10 +4,9 @@
   align-items: center;
   grid-template-columns: minmax(0, 1fr);
   padding: 16px clamp(12px, 2.5vw, 40px) 32px;
-  background: radial-gradient(ellipse at 78% 50%, #009975, transparent 56%),
-    linear-gradient(145deg, #007754, #003d34 82%);
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  color: #103c30;
+  background: radial-gradient(ellipse at 78% 50%, #00a868, transparent 60%), #007a4b;
+  font-family: 'Figtree', system-ui, sans-serif;
+  color: #12261d;
 }
 
 .contianer-criation-acont .logo {
@@ -37,8 +36,8 @@
   gap: 20px;
   padding: clamp(16px, 3vw, 28px);
   border-radius: 22px;
-  background: #fbfdfc;
-  box-shadow: 0 16px 44px rgb(0 43 33 / 20%);
+  background: #ffffff;
+  box-shadow: 0 0 0 1px #e4e8e0, 0 16px 44px rgb(11 61 42 / 8%);
 }
 
 .cabecalho-conta {
@@ -131,7 +130,7 @@
 
 .mostrar-senha:is(:hover, :focus-visible, :active) {
   background: #e5f7ee;
-  color: #006247;
+  color: #007a4b;
 }
 
 .mostrar-senha:focus-visible {
@@ -144,11 +143,11 @@
 }
 
 .entrada-conta:focus-within {
-  color: #00734d;
+  color: #009b60;
 }
 
 .form-cadastro input:focus {
-  border-color: #00734d;
+  border-color: #009b60;
   outline: 2px solid transparent;
   box-shadow: 0 0 0 3px rgb(0 155 96 / 18%);
 }
@@ -176,7 +175,7 @@
   margin-top: 6px;
   border: 0;
   border-radius: 28px;
-  background: linear-gradient(110deg, #008052, #00583e);
+  background: #009b60;
   box-shadow: 0 5px 14px rgb(0 81 56 / 18%);
   color: #fff;
   font: inherit;
@@ -189,7 +188,7 @@
 }
 
 .acao-conta:focus-visible, .acesso-conta a:focus-visible {
-  outline: 3px solid #006247;
+  outline: 3px solid #007a4b;
   outline-offset: 4px;
 }
 
@@ -198,7 +197,7 @@
 }
 
 .acesso-conta a {
-  color: #006247;
+  color: #007a4b;
   text-underline-offset: 3px;
   font-weight: 700;
 }
@@ -293,8 +292,7 @@
     --recuo: clamp(18px, 6vw, 32px);
     padding: 0;
     align-items: stretch;
-    background: radial-gradient(ellipse 70% 280px at 87% 100px, #008c61, transparent),
-      linear-gradient(118deg, #003b31, #006849);
+    background: radial-gradient(ellipse 70% 280px at 87% 100px, #00875a, transparent), #007a4b;
   }
 
   .contianer-criation-acont .logo {
@@ -339,7 +337,7 @@
 
   .apresentacao-conta p {
     margin-top: 10px;
-    color: #daf7ed;
+    color: white;
     font-size: clamp(13px, 3.55vw, 15px);
     font-weight: 500;
     line-height: 1.5;
@@ -373,14 +371,14 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    color: #006247;
+    color: #007a4b;
     font-size: 12px;
     font-weight: 700;
   }
 
   .etapa-conta span { margin-right: 6px; }
   .etapa-conta i { height: 5px; flex: 1; background: #e1eee8; border-radius: 8px; }
-  .etapa-conta .completa { background: #008859; }
+  .etapa-conta .completa { background: #009b60; }
   .cabecalho-conta { flex-direction: row-reverse; justify-content: space-between; }
   .cabecalho-conta img { width: 46px; }
   .title-form { font-size: clamp(22px, 6vw, 26px); font-weight: 800; }
@@ -397,7 +395,7 @@
     min-height: 50px;
     border-color: #c9dbd4;
     border-radius: 14px;
-    background: #fbfdfc;
+    background: #ffffff;
   }
   .form-cadastro input:focus { background: white; }
   .form-cadastro .acao-conta { min-height: 52px; margin-top: 4px; }
@@ -417,7 +415,7 @@
     background: transparent;
     border: 0;
     font: inherit;
-    color: #006247;
+    color: #007a4b;
     font-weight: 700;
     cursor: pointer;
   }
@@ -498,7 +496,7 @@
   }
 
   .cabecalho-conta:hover img { transform: rotate(-6deg) scale(1.08); }
-  .entrada-conta:hover > svg { color: #00734d; }
+  .entrada-conta:hover > svg { color: #009b60; }
   .mostrar-senha:hover svg { transform: scale(1.12); }
   .acao-conta:hover:not(:active) { transform: translateY(-2px); }
 }

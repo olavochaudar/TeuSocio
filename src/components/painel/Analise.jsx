@@ -6,6 +6,7 @@ import { alertasDe } from './regras/alertas.js'
 import { rotulos } from './regras/assistente.js'
 import { Assistente } from './Assistente'
 import { Selo } from './Icones'
+import { Resumo } from './Resumo'
 import './estilos/Analise.css'
 
 const sinais = { atraso: PiWarningCircleFill, prazo: PiCalendarDotsFill, orcamento: PiChartDonutFill, duplicada: PiCopyFill, recorrente: PiRepeatFill }
@@ -29,7 +30,9 @@ function Relatorio({ itens, mes, hoje, mostrar, oculto }) {
       {!oculto && <small>{delta === 0 ? 'Sem variação' : (delta > 0 ? 'Aumento de ' : 'Queda de ') + moeda(Math.abs(delta))}</small>}
     </div>
   }
-  return <section className="fin-card ts-analise">
+  return <>
+    <Resumo dados={[['Saldo de ' + periodo(mes), mostrar(atual.saldo)], ['Entradas', mostrar(atual.entradas)], ['Saídas', mostrar(atual.saidas)]]} />
+    <section className="fin-card ts-analise">
     <h2><PiChartBar /> Comparativo mensal</h2>
     <p>Valores registrados em cada mês. Meses sem lançamentos aparecem zerados.</p>
     <div className="ts-comparacao ts-periodos"><b>Indicador</b><span>{periodo(antes)}</span><span>{periodo(mes)}</span></div>
@@ -44,7 +47,8 @@ function Relatorio({ itens, mes, hoje, mostrar, oculto }) {
     <h2>Saídas por categoria</h2>
     {!categoriasMes.length && <p>Não há saídas nesses dois meses.</p>}
     {categoriasMes.map(c => linha(c, despesas(anterior, c), despesas(atual, c)))}
-  </section>
+    </section>
+  </>
 }
 
 export function Analise({ itens, mes, hoje, oculto, area, ativos, navegar }) {
@@ -53,7 +57,11 @@ export function Analise({ itens, mes, hoje, oculto, area, ativos, navegar }) {
   if (area === 'assistente') return <Assistente {...props} {...{ ativos, navegar }} />
   if (area === 'relatorios') return <Relatorio {...props} />
   const avisos = alertasDe(itens, mes, hoje)
-  return <section className="fin-card ts-analise">
+  const soma = tipo => avisos.reduce((s, a) => a.tipo === tipo ? s + a.valor : s, 0)
+  const atraso = soma('atraso')
+  return <>
+    <Resumo dados={[['Vence em até 7 dias', mostrar(soma('prazo'))], ['Em atraso', mostrar(atraso), atraso > 0 && 'atraso'], ['Alertas', avisos.length]]} />
+    <section className="fin-card ts-analise">
     <h2><PiBell /> Pontos de atenção</h2>
     <p>Vencidos e próximos sete dias, além dos padrões e limites do mês selecionado. Confira os registros antes de fazer alterações.</p>
     {!avisos.length && <p>Nenhum alerta nos dados disponíveis.</p>}
@@ -68,5 +76,6 @@ export function Analise({ itens, mes, hoje, oculto, area, ativos, navegar }) {
         {mostrar(a.valor)} <PiArrowRight />
       </button>
     </div>)}
-  </section>
+    </section>
+  </>
 }

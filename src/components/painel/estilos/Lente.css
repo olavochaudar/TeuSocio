@@ -1,0 +1,30 @@
+/* Lente de vidro líquido do menu. O movimento fica em Lente.jsx. */
+.ts-nav-layout .lente { position:absolute; display:block; margin:0; border-radius:14px; pointer-events:none; }
+.ts-nav-layout .lente[hidden] { display:none; }
+.ts-nav-layout .lente-cor { z-index:0; background:#d9f0e4; }
+.ts-nav-layout .lente-vidro {
+  z-index:2; background:none;
+  box-shadow:none;
+}
+.ts-nav-layout .ts-nav-coluna nav { position:relative; }
+.ts-nav-layout.ts-nav-layout .ts-nav-coluna button.ts-nav-item { color:#2b4438; }
+.ts-nav-layout.ts-nav-layout .ts-nav-coluna .ts-nav-abrir { color:#3f574c; }
+.ts-nav-layout .ts-nav-coluna nav .ts-nav-item>* { position:relative; z-index:1; }
+.ts-nav-layout.ts-nav-layout .ts-nav-coluna nav button.ts-nav-item[aria-current] { background:none; color:#12261d; }
+.ts-nav-layout.ts-nav-layout .ts-nav-coluna nav .ts-nav-item[aria-current]>i svg { color:#007a4b; }
+.ts-nav-layout .ts-nav-item[aria-current] .ts-nav-conta-alertas { background:#007a4b; color:white; }
+.ts-nav-layout[data-menu=fechado] .ts-nav-lateral nav .ts-nav-item[aria-current] .ts-nav-conta-alertas { z-index:3; }
+
+@media (max-width:959.98px) {
+  .ts-nav-layout .ts-dock .lente { border-radius:29px; }
+  .ts-nav-layout .ts-dock .lente-cor { background:linear-gradient(180deg,#cdf0ddd1,#a9e0c4c7);
+    box-shadow:inset 0 1px 1px #ffffffd9,inset 0 -1px 1px #ffffff8c,inset 0 0 0 .5px #007a4b40,0 2px 8px #007a4b24; }
+  .ts-nav-layout.ts-nav-layout .ts-dock button { position:static; text-shadow:none; }
+  .ts-nav-layout .ts-dock button>* { position:relative; z-index:1; }
+  .ts-nav-layout.ts-nav-layout .ts-dock button[aria-current],.ts-nav-layout.ts-nav-layout .ts-dock button[aria-current] svg { color:#004327; }
+}
+@media (min-width:960px) { .ts-nav-layout .ts-dock .lente { display:none; } }
+@media (prefers-reduced-motion:no-preference) {
+  .ts-nav-layout :is(.ts-nav-item,.ts-dock button),.ts-nav-layout :is(.ts-nav-item,.ts-dock button) svg { transition:color .1s; }
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more) { .ts-nav-layout .lente-vidro { display:none; } }

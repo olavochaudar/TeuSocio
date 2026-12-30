@@ -63,7 +63,6 @@ export function InicioFinanceiro({perfil,ativos,mes,setMes,hoje,oculto,setOculto
     </div>
     {tem('bancos') && <BotaoBanco banco={banco}/>}
     <section className="n-heroi" aria-label="Resumo do mês">
-    <img className="n-moedas" src="/icones/moedas.webp" alt=""/>
     <div className="n-cartao" aria-hidden="true"><img src="/img/logoteusocio.webp" alt="" width="3256" height="920"/><span>{mesNome}</span></div>
     <div className="n-balance">
       <div><span>{tem('movimentos')?'Saldo do mês':tem('patrimonio')?'Patrimônio líquido':verAgenda?'A pagar no mês':'Guardado em metas'}</span>

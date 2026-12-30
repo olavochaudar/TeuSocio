@@ -11,8 +11,7 @@ main:has(> .container-cadastro) {
   padding-block: clamp(24px, 4dvh, 44px)
     calc(28px + env(safe-area-inset-bottom));
   background:
-    radial-gradient(ellipse at 50% 0%, #fff, transparent 75%),
-    linear-gradient(180deg, #f8f8f7, #efefed);
+    #fafaf7;
   box-shadow: inset 0 1px 0 #fff;
 }
 
@@ -28,7 +27,7 @@ main:has(> .container-cadastro) {
   margin-inline: auto;
   padding: 12px;
   border-radius: 999px;
-  background: linear-gradient(115deg, #008255, #006548);
+  background: #009b60;
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 20%),
     0 2px 4px rgb(24 33 30 / 8%),
@@ -38,7 +37,7 @@ main:has(> .container-cadastro) {
 
 .buttons-cadastro p {
   font:
-    500 14px/1.5 'Plus Jakarta Sans',
+    500 14px/1.5 'Figtree',
     system-ui,
     sans-serif;
   text-align: center;
@@ -173,14 +172,14 @@ main:has(> .container-cadastro) {
     width: min(calc(100% - 40px), 380px);
     margin-top: 24px;
     gap: 8px;
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-family: 'Figtree', system-ui, sans-serif;
   }
 
   .text-cds h1 {
     font-size: clamp(1.25rem, 6vw, 1.625rem);
     line-height: 1.25;
     letter-spacing: -0.025em;
-    color: #103c30;
+    color: #12261d;
     white-space: normal;
   }
 
@@ -209,7 +208,7 @@ main:has(> .container-cadastro) {
   .buttons-cadastro {
     width: min(calc(100% - 40px), 320px);
     padding: 0;
-    background: linear-gradient(110deg, #008354, #006247);
+    background: #009b60;
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 22%),
       0 5px 12px rgb(0 74 49 / 16%);
@@ -229,7 +228,7 @@ main:has(> .container-cadastro) {
     min-height: 52px;
     padding: 12px 52px 12px 28px;
     font:
-      700 1rem/1.4 'Plus Jakarta Sans',
+      700 1rem/1.4 'Figtree',
       system-ui,
       sans-serif;
     letter-spacing: -0.015em;
@@ -245,7 +244,7 @@ main:has(> .container-cadastro) {
     padding: 8px;
     border-radius: 50%;
     background: #f3fff9;
-    color: #006247;
+    color: #007a4b;
     pointer-events: none;
   }
 
@@ -267,11 +266,11 @@ main:has(> .container-cadastro) {
   width: min(calc(100% - 48px), 1060px);
   margin: 32px auto 0;
   list-style: none;
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'Figtree', system-ui, sans-serif;
 }
 
 .cards-cadastro > li {
-  --luz: rgb(56 211 146 / 36%);
+  --luz: rgb(120 240 185 / 34%);
   display: grid;
   justify-items: center;
   align-content: start;
@@ -280,18 +279,18 @@ main:has(> .container-cadastro) {
   border-radius: 24px;
   background:
     radial-gradient(ellipse 80% 65% at 50% 20%, var(--luz), transparent),
-    linear-gradient(150deg, #006047, #003b31);
-  box-shadow: 0 8px 20px rgb(14 52 40 / 10%);
-  color: #fff;
+    linear-gradient(150deg, #008c56, #00744a);
+  box-shadow: 0 8px 20px rgb(0 90 56 / 16%);
+  color: white;
   text-align: center;
 }
 
 .cards-cadastro > li:nth-child(2) {
-  --luz: rgb(255 205 114 / 32%);
+  --luz: rgb(255 205 114 / 34%);
 }
 
 .cards-cadastro > li:nth-child(3) {
-  --luz: rgb(104 214 218 / 32%);
+  --luz: rgb(140 225 235 / 34%);
 }
 
 .cards-cadastro img {
@@ -312,7 +311,7 @@ main:has(> .container-cadastro) {
   max-width: 32ch;
   font-size: 0.9375rem;
   line-height: 1.55;
-  color: #dcf2e9;
+  color: white;
   text-wrap: balance;
 }
 
@@ -344,7 +343,7 @@ main:has(> .container-cadastro) {
     border-radius: 20px;
     background:
       radial-gradient(ellipse 45% 95% at 12% 50%, var(--luz), transparent),
-      linear-gradient(120deg, #006047, #003b31);
+      linear-gradient(120deg, #008c56, #00744a);
     text-align: left;
   }
 
@@ -368,7 +367,8 @@ main:has(> .container-cadastro) {
 
 .text-decoration {
   margin: 10px;
-  background-color: #008255;
+  background-color: #009b60;
+  color: white;
 }
 
 .cadeado-acesso {

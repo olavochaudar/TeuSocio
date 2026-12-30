@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { PiCaretDown, PiList, PiSidebarSimple, PiX } from 'react-icons/pi'
 import { menus } from './menus'
 import { MenuPerfil } from './MenuPerfil'
+import { Lente } from './Lente'
 import './estilos/Header.css'
 
 // O menu aberto ou fechado é lembrado neste navegador.
@@ -56,10 +57,11 @@ function Menu({ produto, area, ir, modulos, alertas, fechar, recolhido, alternar
       {modulos.includes('assistente') && (
         <button type="button" className="ts-nav-perguntar" aria-current={area === 'assistente' ? 'page' : undefined} {...nomear('Pergunte ao Sócio')}
           onClick={() => ir('assistente')}>
-          <img src="/favicon.png" alt="" width="30" height="30" /> <span>Pergunte ao Sócio</span>
+          <img src="/img/socio-avatar.webp" alt="" width="30" height="30" /> <span>Pergunte ao Sócio</span>
         </button>
       )}
       <nav aria-label="Menu principal" ref={lista}>
+        <Lente area={area} />
         {principais.filter(([id]) => id === 'inicio' || modulos.includes(id)).map(link)}
         {grupos.map(({ titulo, links, fixo }) => {
           const visiveis = links.filter(([id]) => modulos.includes(id))
@@ -96,11 +98,13 @@ export function Estrutura({ produto, outro, lugar, previa, usuario, perfil, area
   }
   const fechar = () => painel.current?.close()
 
-  // A tela nova já está pronta para o toque; só o aparecimento é suave.
+  // A tela nova já está pronta para o toque; ela só entra em foco, como atrás de um vidro.
   useLayoutEffect(() => {
     if (anterior.current === area) return
     anterior.current = area
-    if (!matchMedia('(prefers-reduced-motion:reduce)').matches) principal.current?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' })
+    if (!matchMedia('(prefers-reduced-motion:reduce)').matches) principal.current?.animate?.([
+      { opacity: 0, filter: 'blur(10px)', transform: 'scale(.988)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' },
+    ], { duration: 380, easing: 'cubic-bezier(.2,.8,.3,1)' })
   }, [area])
 
   useEffect(() => {
@@ -120,7 +124,6 @@ export function Estrutura({ produto, outro, lugar, previa, usuario, perfil, area
   }
 
   const dock = menus[produto.id].dock.filter(([id]) => id === 'inicio' || modulos.includes(id))
-  const posicao = dock.findIndex(([id]) => id === area)
   const propsMenu = { produto, area, ir, modulos, alertas }
   const conta = <MenuPerfil {...{ produto, outro, lugar, usuario, perfil, previa, ir, sair }} ativo={area === 'perfil'} />
 
@@ -147,12 +150,12 @@ export function Estrutura({ produto, outro, lugar, previa, usuario, perfil, area
         {aviso && <p className="ts-nav-aviso" role="alert">{aviso}</p>}
         {children}
       </main>
-      <nav className="ts-dock" aria-label="Atalhos" style={{ '--n': dock.length, '--i': Math.max(0, posicao) }}>
-        <i className="ts-dock-lente" aria-hidden="true" hidden={posicao < 0} />
+      <nav className="ts-dock" aria-label="Atalhos">
+        <Lente area={area} />
         {dock.map(([id, texto, Linha, Cheio]) => {
           const Icone = area === id ? Cheio : Linha
           return <button key={id} aria-current={area === id ? 'page' : undefined} onClick={() => ir(id)}>
-            <Icone aria-hidden="true" />{texto}
+            <Icone aria-hidden="true" /><span>{texto}</span>
           </button>
         })}
       </nav>

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { Login } from './pages/Login'
 import { Inicio } from './components/acesso/Inicio'
 import { Abertura } from './components/acesso/Abertura'
+import { EsqueletoEntrada, EsqueletoPainel } from './components/Esqueleto'
 import { acesso, avisoAuth, concluirRetorno, configurado, faltaCodigo } from './auth'
 import { vigiar } from './acesso/ocioso'
 
@@ -21,8 +22,12 @@ const Demonstracao = lazy(() => import('./acesso/Demonstracao').then(m => ({ def
 // Cada produto tem a própria demonstração. A prévia é o mesmo painel, com funções ainda em teste.
 const demonstracoes = { '/demonstracao': 'pf', '/demonstracao-pj': 'pj', ...(import.meta.env.DEV && { '/previa': 'pf', '/previa-pj': 'pj' }) }
 
+// Enquanto carrega, aparece o desenho da tela que está para abrir.
+const doPainel = ['/pf', '/pj'].includes(pagina) || Object.hasOwn(demonstracoes, pagina)
+const Esqueleto = doPainel ? EsqueletoPainel : EsqueletoEntrada
+
 export default function App() {
-  return <><Abertura /><Suspense fallback={null}><Telas /></Suspense></>
+  return <><Abertura /><Suspense fallback={<Esqueleto />}><Telas /></Suspense></>
 }
 
 function Telas() {
@@ -79,7 +84,7 @@ function Telas() {
 
   // Demonstração pública: dados fictícios, salvos só no aparelho. Não usa nem altera a sessão de quem tem conta.
   if (Object.hasOwn(demonstracoes, pagina)) return <Demonstracao id={demonstracoes[pagina]} />
-  if (carregando) return <main className="tela-sessao" role="status">Verificando acesso…</main>
+  if (carregando) return <Esqueleto>Verificando acesso…</Esqueleto>
   if (usuario && codigo) return <Desafio {...{ usuario, sair }} />
   if (usuario && recuperar) return <NovaSenha {...{ usuario, sair }} pronto={() => setRecuperar(false)} />
   if (usuario) return <Portal key={usuario.id} {...{ usuario, pagina, sair, aviso }} />

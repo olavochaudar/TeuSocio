@@ -1,18 +1,18 @@
 /* Celular primeiro: uma coluna só, tudo no mesmo eixo. A foto e o cartão entram a partir de 960 px. */
 .inicio-principal {
-  --fundo: #003d34;
-  --destaque: #00d149;
-  --grafite: #1d1b22;
-  --suave: #c1ddd5;
-  --traco: rgb(162 238 209 / 20%);
+  --fundo: #007a4b;
+  --destaque: #009b60;
+  --tinta: #12261d;
+  --suave: #55685f;
+  --traco: #dfe5dc;
   --marca: clamp(64px, 11.5vh, 92px);
   --marca: clamp(64px, 11.5svh, 92px);
   min-height: 100vh;
   min-height: 100svh;
   display: grid;
-  background: radial-gradient(130% 62% at 50% 0, #006247, rgb(0 98 71 / 0)) var(--fundo);
-  color: white;
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background: radial-gradient(120% 46% at 50% 0, #009b60, rgb(0 155 96 / 0)) var(--fundo);
+  color: var(--tinta);
+  font-family: 'Figtree', system-ui, sans-serif;
 }
 
 .foto-inicio { display: none; }
@@ -25,7 +25,7 @@
   width: min(100%, 448px);
   min-width: 0;
   margin-inline: auto;
-  padding: calc(clamp(20px, 9.5vh, 96px) + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+  padding: calc(clamp(20px, 6vh, 64px) + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
 }
 
 .marca-inicio {
@@ -58,7 +58,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   width: 100%;
-  margin-top: clamp(20px, 4.5vh, 44px);
+  margin-top: clamp(18px, 3.4vh, 32px);
 }
 
 .titulo-inicio { display: grid; gap: 6px; text-align: center; }
@@ -71,7 +71,7 @@
   grid-template-columns: 1fr 1fr;
   padding: 4px;
   border-radius: 16px;
-  background: rgb(0 22 18 / 38%);
+  background: #ecefe8;
 }
 .tipo-conta::before {
   content: "";
@@ -81,7 +81,8 @@
   left: 4px;
   width: calc(50% - 4px);
   border-radius: 12px;
-  background: #f5fff9;
+  background: white;
+  box-shadow: 0 1px 4px rgb(11 61 42 / 14%);
 }
 .tipo-conta[data-tipo=pj]::before { transform: translateX(100%); }
 .tipo-conta > * {
@@ -95,12 +96,12 @@
   border-radius: 12px;
   background: none;
   color: var(--suave);
-  font: 700 15px/1.3 'Plus Jakarta Sans', system-ui, sans-serif;
+  font: 700 15px/1.3 'Figtree', system-ui, sans-serif;
   text-decoration: none;
   cursor: pointer;
 }
 .tipo-conta svg { flex: none; font-size: 19px; }
-.tipo-conta > :is([aria-pressed=true], [aria-current]) { color: #003d34; }
+.tipo-conta > :is([aria-pressed=true], [aria-current]) { color: #006b41; }
 
 .botoes-inicio { display: grid; gap: 12px; }
 .acesso-inicio .botao-acesso {
@@ -111,15 +112,15 @@
   width: 100%;
   min-height: 54px;
   padding: 10px 16px;
-  border: 1px solid rgb(162 238 209 / 34%);
+  border: 1px solid #c3cfc6;
   border-radius: 16px;
   background: transparent;
-  color: white;
-  font: 700 16px/1.35 'Plus Jakarta Sans', system-ui, sans-serif;
+  color: var(--tinta);
+  font: 700 16px/1.35 'Figtree', system-ui, sans-serif;
   text-decoration: none;
   cursor: pointer;
 }
-.acesso-inicio .botao-acesso.principal { border-color: transparent; background: var(--destaque); color: var(--grafite); }
+.acesso-inicio .botao-acesso.principal { border-color: transparent; background: var(--destaque); color: white; }
 .botao-acesso svg { flex: none; width: 18px; height: 18px; }
 
 .ou-email { display: flex; align-items: center; gap: 14px; color: var(--suave); font-size: 13px; font-weight: 500; }
@@ -127,20 +128,22 @@
 
 /* No celular, os três ícones têm o mesmo tamanho e a mesma distância. O nome fica para o leitor de tela. */
 .acesso-inicio .login-social { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
-.acesso-inicio .login-social button { flex: none; width: 54px; height: 54px; padding: 0; border: 0; border-radius: 50%; background: #f5fff9; box-shadow: none; }
+.acesso-inicio .login-social button { flex: none; width: 54px; height: 54px; padding: 0; border: 1px solid #dfe5dc; border-radius: 50%; background: white; box-shadow: none; }
 .acesso-inicio .login-social span { display: none; }
 .acesso-inicio .login-social .erro-acesso { flex: 1 0 100%; }
 
 .acesso-inicio .chamada-button { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 28px; margin-top: -4px; }
 .chamada-button a, .links-login a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
-.folha-inicio a:not(.botao-acesso, .tipo-conta a) { color: #b6f7df; font-weight: 700; text-decoration: none; }
-.acesso-inicio :is(a, button, input):focus-visible { outline: 3px solid #52e6b0; outline-offset: 3px; }
+.folha-inicio a:not(.botao-acesso, .tipo-conta a) { color: #006b41; font-weight: 700; text-decoration: none; }
+.acesso-inicio :is(a, button, input):focus-visible { outline: 3px solid #009b60; outline-offset: 3px; }
+.acesso-inicio > a:focus-visible { outline-color: white; }
 
 @media (hover: hover) {
-  .voltar-inicio:hover, .acesso-inicio .botao-acesso:hover { background: rgb(195 255 230 / 10%); }
-  .acesso-inicio .botao-acesso.principal:hover { background: #52e6b0; }
-  .acesso-inicio .login-social button:hover { background: #e0fff1; }
-  .tipo-conta > :not([aria-pressed=true], [aria-current]):hover { color: white; }
+  .voltar-inicio:hover { background: rgb(255 255 255 / 16%); }
+  .acesso-inicio .botao-acesso:hover { background: rgb(0 155 96 / 8%); }
+  .acesso-inicio .botao-acesso.principal:hover { background: #00804f; }
+  .acesso-inicio .login-social button:hover { background: #e2f3e9; }
+  .tipo-conta > :not([aria-pressed=true], [aria-current]):hover { color: var(--tinta); }
   .folha-inicio a:not(.botao-acesso, .tipo-conta a):hover { text-decoration: underline; text-underline-offset: 4px; }
 }
 
@@ -163,15 +166,21 @@
 
 /* O selo da Netlify fica fixo embaixo à direita. O espaço dele é reservado desde o início, para nada pular nem ficar coberto. */
 @media (max-width: 959px) {
-  .acesso-inicio { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .acesso-inicio { width: 100%; padding-inline: 0; padding-bottom: 0; }
+  /* A folha branca vai até o fim da tela; o conteúdo dela continua em uma coluna estreita. */
+  .folha-inicio { flex: 1; align-content: start; padding: 26px max(24px, 50% - 200px) calc(76px + env(safe-area-inset-bottom)); border-radius: 30px 30px 0 0; background: white; box-shadow: 0 -8px 30px rgb(0 50 30 / 18%); }
+}
+@media (max-width: 959px) and (max-height: 700px) {
+  .acesso-inicio { padding-top: calc(12px + env(safe-area-inset-top)); }
+  .folha-inicio { margin-top: 12px; padding-top: 18px; }
 }
 
 /* Celular deitado: as ações à esquerda, longe do selo, e a marca à direita. */
 @media (min-width: 620px) and (max-width: 959px) and (max-height: 540px) {
   .inicio-principal { --marca: 84px; }
-  .acesso-inicio { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); align-items: start; gap: 32px; width: min(100%, 800px); padding: 24px 24px 24px 64px; }
+  .acesso-inicio { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); align-items: start; gap: 32px; width: min(100%, 800px); padding: 24px 24px 24px 64px; margin-inline: auto; }
   .marca-inicio { grid-area: 1 / 2; position: sticky; top: calc(50vh - 60px); justify-self: center; }
-  .folha-inicio { grid-area: 1 / 1; margin-top: 0; }
+  .folha-inicio { grid-area: 1 / 1; margin-top: 0; padding: 24px; border-radius: 24px; }
 }
 
 @media (min-width: 960px) {
@@ -183,10 +192,10 @@
   .acesso-inicio { align-self: center; align-items: flex-start; width: min(100% - 48px, 430px); padding: 28px 0 40px; }
   .marca-inicio { margin-left: 32px; }
   .titulo-inicio { text-align: left; }
-  .voltar-inicio { top: 58px; right: 20px; left: auto; display: flex; align-items: center; gap: 8px; width: auto; padding-inline: 12px; border-radius: 14px; color: #b6f7df; font-size: 15px; font-weight: 700; text-decoration: none; }
+  .voltar-inicio { top: 58px; right: 20px; left: auto; display: flex; align-items: center; gap: 8px; width: auto; padding-inline: 12px; border-radius: 14px; color: white; font-size: 15px; font-weight: 700; text-decoration: none; }
   .voltar-inicio span { display: inline; }
-  .folha-inicio { margin-top: 0; padding: 32px; border: 1px solid rgb(162 238 209 / 22%); border-radius: 28px; background: #00483d; box-shadow: 0 24px 70px rgb(0 25 20 / 40%); }
+  .folha-inicio { margin-top: 0; padding: 32px; border-radius: 28px; background: white; box-shadow: 0 18px 50px rgb(0 40 24 / 28%); }
   .acesso-inicio .login-social { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .acesso-inicio .login-social button { width: auto; height: 48px; border-radius: 14px; font: 600 14px/1.25 'Plus Jakarta Sans', system-ui, sans-serif; }
+  .acesso-inicio .login-social button { width: auto; height: 48px; border-radius: 14px; font: 600 14px/1.25 'Figtree', system-ui, sans-serif; }
   .acesso-inicio .login-social span { display: inline; }
 }
