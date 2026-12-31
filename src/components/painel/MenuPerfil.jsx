@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { PiArrowsLeftRight, PiCaretDown, PiSignOut, PiUserCircle } from 'react-icons/pi'
+import { PiArrowsLeftRight, PiCaretDown, PiCreditCard, PiSignOut, PiUserCircle } from 'react-icons/pi'
 import { fotoValida } from './regras/foto'
 
 const mascote = '/img/socio-avatar.webp'
 
 // Perfil no alto da tela: foto, área do perfil e saída da conta.
-export function MenuPerfil({ produto, outro, lugar, usuario, perfil, ativo, previa, ir, sair }) {
+export function MenuPerfil({ produto, outro, lugar, usuario, perfil, ativo, previa, ir, sair, temConta }) {
   const [aberto, setAberto] = useState(false)
   const [semFoto, setSemFoto] = useState(false)
   const caixa = useRef(null)
@@ -41,7 +41,8 @@ export function MenuPerfil({ produto, outro, lugar, usuario, perfil, ativo, prev
       onClick={() => setAberto(!aberto)}>{imagem}<PiCaretDown aria-hidden="true" /></button>
     {aberto && <div className="pf-lista vidro" id={id}>
       <div className="pf-quem">{imagem}<div><strong>{nome}</strong><small>{produto.nome}</small>{email && <small>{email}</small>}</div></div>
-      <button type="button" aria-current={ativo ? 'page' : undefined} onClick={escolher(() => ir('perfil'))}><PiUserCircle aria-hidden="true" />Meu perfil</button>
+      <button type="button" aria-current={ativo === 'perfil' ? 'page' : undefined} onClick={escolher(() => ir('perfil'))}><PiUserCircle aria-hidden="true" />Meu perfil</button>
+      {temConta && <button type="button" aria-current={ativo === 'conta' ? 'page' : undefined} onClick={escolher(() => ir('conta'))}><PiCreditCard aria-hidden="true" />Assinatura e conta</button>}
       {outro && <button type="button" onClick={() => window.location.assign(outro.href)}><PiArrowsLeftRight aria-hidden="true" />Ir para {outro.nome}</button>}
       <button type="button" onClick={escolher(sair)}><PiSignOut aria-hidden="true" />{previa ? 'Sair da demonstração' : 'Sair da conta'}</button>
       <p>{previa ? 'Demonstração. ' : ''}Seus registros ficam salvos {lugar}.</p>

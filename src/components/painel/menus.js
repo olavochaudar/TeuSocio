@@ -2,16 +2,18 @@
 import {
   PiArrowsDownUp, PiArrowsDownUpFill, PiBank, PiBankFill, PiBell, PiBellFill, PiCalendarDots, PiCalendarDotsFill, PiChartDonut,
   PiChartDonutFill, PiCheckSquare, PiCheckSquareFill, PiFileText, PiFileTextFill, PiForkKnife, PiForkKnifeFill, PiHouse, PiHouseFill,
-  PiReceipt, PiReceiptFill, PiRepeat, PiRepeatFill, PiScales, PiScalesFill, PiSlidersHorizontal, PiSlidersHorizontalFill,
+  PiLightbulb, PiLightbulbFill, PiReceipt, PiReceiptFill, PiRepeat, PiRepeatFill, PiScales, PiScalesFill, PiSlidersHorizontal, PiSlidersHorizontalFill,
   PiAddressBook, PiAddressBookFill, PiArrowsLeftRight, PiArrowsLeftRightFill, PiPercent, PiPercentFill, PiSquaresFour, PiSquaresFourFill, PiStack, PiStackFill,
-  PiStorefront, PiStorefrontFill, PiTarget, PiTargetFill, PiTruck, PiTruckFill, PiUsersThree, PiUsersThreeFill,
+  PiClipboardText, PiClipboardTextFill, PiStorefront, PiStorefrontFill, PiTarget, PiTargetFill, PiTruck, PiTruckFill, PiUsersThree, PiUsersThreeFill,
 } from 'react-icons/pi'
 import { comImpostos } from './regras/empresa'
+import { comTarefas } from '../../acesso/recursos'
 
 const impostos = comImpostos ? [['impostos', 'Impostos', PiPercent, PiPercentFill]] : []
 const agenda = ['agenda', 'CalenSócio', PiCalendarDots, PiCalendarDotsFill]
 const automatico = ['automatico', 'Automático', PiRepeat, PiRepeatFill]
 const alertas = ['alertas', 'Alertas', PiBell, PiBellFill]
+const central = ['alertas', 'Inteligência', PiLightbulb, PiLightbulbFill]
 const tarefas = ['tarefas', 'Tarefas', PiCheckSquare, PiCheckSquareFill]
 const planejador = ['planejador', 'Planejar gastos', PiSlidersHorizontal, PiSlidersHorizontalFill]
 const bancos = ['bancos', 'Contas e cartões', PiBank, PiBankFill]
@@ -45,12 +47,13 @@ export const menus = {
       ['caixa', 'Fluxo de caixa', PiArrowsLeftRight, PiArrowsLeftRightFill],
       ['contas', 'A pagar e a receber', PiReceipt, PiReceiptFill],
       ['movimentos', 'Receitas e despesas', PiArrowsDownUp, PiArrowsDownUpFill],
-      relatorios, alertas,
+      relatorios, central,
     ],
     grupos: [
       { titulo: 'Gestão', fixo: true, links: [
         ...impostos,
         ['equipe', 'Funcionários', PiUsersThree, PiUsersThreeFill],
+        ...(comTarefas ? [['delegadas', 'Tarefas da equipe', PiClipboardText, PiClipboardTextFill]] : []),
         ['clientes', 'Clientes', PiAddressBook, PiAddressBookFill],
         ['fornecedores', 'Fornecedores', PiTruck, PiTruckFill],
       ] },

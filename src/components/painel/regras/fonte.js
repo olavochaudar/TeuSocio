@@ -17,6 +17,10 @@ export function fonteLocal(usuario, produto, memoria = localStorage, comExemplos
     }
     return {
       dados, lugar: 'neste navegador',
+      // Relê o que está guardado agora: outra aba pode ter anotado a baixa.
+      async conferir(origem) {
+        return (JSON.parse(memoria.getItem(chave) || original || '{"itens":[]}').itens).filter(i => i.origem === origem)
+      },
       gravar(novosDados) {
         try {
           if (memoria.getItem(chave) !== original) return 'Os dados mudaram em outra aba. Recarregue a página antes de salvar.'

@@ -1,10 +1,11 @@
-import { PiArrowUUpLeft, PiCheck, PiCheckCircle, PiPencilSimple, PiPlus, PiUserFill } from 'react-icons/pi'
+import { PiArrowUUpLeft, PiCheck, PiCheckCircle, PiPaperPlaneTilt, PiPencilSimple, PiPlus, PiUserFill } from 'react-icons/pi'
 import { Selo } from '../Icones'
 import { Resumo } from '../Resumo'
 import { curta, iso } from '../regras/dados'
 import { custoDe, minimoDe, taxaPatronal, vinculos } from '../regras/impostos'
 import { chaveFolha, comImpostos, custoEquipe, pagoNaFolha } from '../regras/empresa'
 import { nomeMes, porcento } from '../regras/texto'
+import { comTarefas } from '../../../acesso/recursos'
 import { Nota, Topo, Vazio } from './Pecas'
 
 export function Equipe({ empresa, itens, hoje, mes, setMes, oculto, setOculto, dinheiro, setJanela, desfazer }) {
@@ -36,7 +37,8 @@ export function Equipe({ empresa, itens, hoje, mes, setMes, oculto, setOculto, d
           <span className="rg-prazo">{pago ? <><PiCheckCircle />Pago em {curta(pago.data)}</> : !comecou ? 'Começa em ' + curta(p.inicio) : (atrasado ? 'Era para ' : 'Pagar em ') + curta(dia)}</span></div>
         <div className="rg-botoes">{pago
           ? <button type="button" className="fin-link" onClick={() => desfazer(chaveFolha(p, mes), 'Pagamento desfeito.')}><PiArrowUUpLeft />Desfazer pagamento</button>
-          : comecou && !futuro && <button type="button" className="rg-acao" onClick={() => setJanela({ tipo: 'folha', item: p })}><PiCheck />Anotar pagamento de {nomeMes(mes)}</button>}</div>
+          : comecou && !futuro && <button type="button" className="rg-acao" onClick={() => setJanela({ tipo: 'folha', item: p })}><PiCheck />Anotar pagamento de {nomeMes(mes)}</button>}
+          {comTarefas && <button type="button" className="fin-link" aria-label={'Passar tarefa para ' + p.nome} onClick={() => setJanela({ tipo: 'tarefa', pessoaId: p.id })}><PiPaperPlaneTilt />Passar tarefa</button>}</div>
         {p.vinculo !== 'prestador' && <details><summary>Ver a conta</summary>
           <dl className="em-conta">{linhas.map(([nome, v]) => <div key={nome}><dt>{nome}</dt><dd>{dinheiro(v)}</dd></div>)}
             <div data-total><dt>Custa para a empresa</dt><dd>{dinheiro(c.total)}</dd></div>

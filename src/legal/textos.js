@@ -17,7 +17,7 @@ Recebemos dados de você, da empresa que cadastra você na equipe ou como contat
 - **Uso e segurança.** Endereço IP, datas e horários de acesso, navegador, sistema do aparelho e eventos técnicos necessários para detectar falhas e acessos indevidos.
 - **Atendimento.** Suas mensagens para nós.
 {{?equipe}} - **Tarefas da equipe.** E-mail do funcionário, tarefas passadas a ele e os dados necessários para entregar os avisos por e-mail.
-{{?equipe}} Notas e recibos anexados ficam somente no aparelho em que você os guardou. Não recebemos uma cópia.
+{{?anexos}} Notas e recibos anexados ficam somente no aparelho em que você os guardou. Não recebemos uma cópia.
 Não pedimos senhas de banco nem de e-mail. Registre apenas o necessário. Não inclua dados íntimos, de saúde, documentos ou informações de terceiros que não sejam pertinentes ao serviço.
 
 ## 3. Por que utilizamos os dados e com qual fundamento
@@ -47,7 +47,7 @@ Não vendemos dados pessoais. Compartilhamos apenas o necessário para as finali
 | Google, Facebook ou Apple | Entrada com a conta deles, se você escolher | Confirmação de quem você é |
 | {{envioEmail}} | E-mails de confirmação e de troca de senha | Nome e e-mail |
 {{?equipe}} | Resend ou Gmail, conforme a escolha da empresa | Avisos de tarefas da equipe | Nome e e-mail do funcionário, e-mail do responsável e conteúdo da tarefa |
-{{?equipe}} Se você tocar no botão do WhatsApp na ficha de um contato, o aplicativo dele será aberto com o número daquele contato.
+{{?anexos}} Se você tocar no botão do WhatsApp na ficha de um contato, o aplicativo dele será aberto com o número daquele contato.
 Também podemos compartilhar dados com autoridades competentes, quando houver dever legal ou ordem válida, ou para defesa de direitos nos limites da lei.
 Exigimos garantias de proteção adequadas aos serviços contratados. Quando o terceiro for controlador independente, aplicam-se também as regras de privacidade dele, sem afastar as responsabilidades legais do Teu Sócio.
 
@@ -110,7 +110,7 @@ const cookies = `
 Cookies são pequenos arquivos que o navegador guarda a pedido de um site. O armazenamento do próprio navegador tem uma função parecida, e é ele que o Teu Sócio usa para manter sua sessão aberta. Esta política cobre as duas formas.
 
 ## 2. O que usamos hoje
-Usamos apenas o necessário para o aplicativo funcionar e para lembrar ajustes que você mesmo fez. Não usamos tecnologias de medição de uso nem de publicidade. Por isso, não há aviso pedindo que você aceite cookies opcionais.
+Usamos apenas o necessário para o aplicativo funcionar e para lembrar ajustes que você mesmo fez. Não usamos tecnologias de medição de uso nem de publicidade. O aviso de cookies só pergunta se você aceitaria a medição de uso no futuro.
 | Nome | Para que serve | Por quanto tempo |
 | sb-…-auth-token e itens com início sb- | Manter você conectado e concluir a entrada com segurança | Até sair da conta. A sessão perde a validade em até 30 dias, ou 7 dias sem uso |
 | teusocio:tentativas | Contar senhas erradas neste aparelho e pausar novas tentativas | A contagem vale por 1 hora |
@@ -118,18 +118,20 @@ Usamos apenas o necessário para o aplicativo funcionar e para lembrar ajustes q
 {{?equipe}} | teusocio:tarefa | Lembrar qual tarefa abrir depois da entrada | Vale por 1 dia |
 | teusocio:produto, teusocio:abertura e teusocio:recarga | Voltar à tela certa e não repetir a abertura | Até fechar a aba |
 {{?equipe}} | teusocio:google | Concluir a conexão do Gmail da empresa | Até fechar a aba |
+| teusocio:cookies | Lembrar se você aceitou ou recusou a medição de uso | Até você apagar os dados do site |
 | teusocio:menu | Lembrar se o menu lateral está aberto ou fechado | Até você apagar os dados do site |
-{{?equipe}} | teusocio-anexos | Guardar notas e recibos anexados na área da empresa, só neste aparelho | Até você remover o anexo ou apagar os dados do site |
+{{?anexos}} | teusocio-anexos | Guardar notas e recibos anexados na área da empresa, só neste aparelho | Até você remover o anexo ou apagar os dados do site |
 | teusocio:pf:v3:demonstracao e teusocio:pj:v3:demonstracao | Guardar o que você digita na demonstração | Até você apagar os dados do site |
 Esses itens são definidos pelo Teu Sócio. O item de sessão é usado para falar com o Supabase, que cuida da entrada na conta. A [Política de Privacidade](/privacidade) informa quem são os prestadores e se há envio de dados para fora do Brasil.
 
 ## 3. Como apagar
 Você pode sair da conta para encerrar a sessão ou apagar os dados do site nas configurações do navegador. Isso não exclui os registros guardados na sua conta.
-{{?equipe}} **Atenção aos anexos.** Notas e recibos ficam somente no aparelho. Se você apagar os dados do site, eles serão perdidos.
+{{?anexos}} **Atenção aos anexos.** Notas e recibos ficam somente no aparelho. Se você apagar os dados do site, eles serão perdidos.
 Se você bloquear o armazenamento do navegador, a entrada na conta pode não funcionar.
 
 ## 4. Se passarmos a usar tecnologias opcionais
-Medição de uso ou publicidade só serão ativadas depois da sua autorização, separada por finalidade. As opções virão desligadas, e recusar será tão fácil quanto aceitar. Fechar o aviso ou continuar navegando não valerá como autorização. Você poderá mudar de ideia a qualquer momento, sem perder o acesso às funções essenciais.
+No aviso de cookies, você pode aceitar ou recusar a medição de uso. Hoje ela não existe, então aceitar não ativa nada. Se recusar ou não responder, ela continuará desligada para você. Se um dia for ligada, antes informaremos aqui a ferramenta, os dados e o prazo e pediremos que você confirme.
+Publicidade também só será ativada depois da sua autorização, separada por finalidade. As opções virão desligadas, e recusar será tão fácil quanto aceitar. Fechar o aviso ou continuar navegando não valerá como autorização. Você pode mudar de ideia a qualquer momento no fim desta página, sem perder o acesso às funções essenciais.
 Não enviaremos saldos, extratos ou descrições de lançamentos a ferramentas de medição ou publicidade.
 
 ## 5. Dúvidas

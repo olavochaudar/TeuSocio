@@ -10,10 +10,13 @@ import { EsqueletoPainel as Espera } from '../components/Esqueleto'
 import { buscarAmbientes, buscarPlanos, criarAmbiente, fonteNuvem } from './nuvem'
 import '../components/acesso/LoginSocial.css'
 import '../components/acesso/CriaçãoConta.css'
+import { comConta, comTarefas } from './recursos'
+import { contaNuvem } from './conta'
 import { LinksLegais } from '../legal/Links'
 import './Portal.css'
 
 const Header = lazy(() => import('../components/painel/Header').then(m => ({ default: m.Header })))
+const Conta = lazy(() => import('../pages/Conta').then(m => ({ default: m.Conta })))
 const icones = { pf: PiUserDuotone, pj: PiBriefcaseDuotone }
 
 export function Portal({ usuario, pagina, sair, aviso }) {
@@ -57,7 +60,7 @@ export function Portal({ usuario, pagina, sair, aviso }) {
   if (!decisao) return <Espera>Verificando acesso…</Espera>
   if (tela === 'escolher') return <Escolher ambientes={ambientes} sair={sair} />
   if (tela === 'sem-ambiente') return <Criar key={id} {...{ produto, meta, sair }} email={usuario.email} tem={ambientes[0] && produtos[ambientes[0].modalidade]} pronto={() => setVez(vez + 1)} />
-  if (tela === 'sem-plano') return <Planos key={id} {...{ produto, sair }} outro={produtos[decisao.outro]} verificar={() => setVez(vez + 1)} />
+  if (tela === 'sem-plano') return <Planos key={id} {...{ produto, sair, usuario }} outro={produtos[decisao.outro]} verificar={() => setVez(vez + 1)} />
   if (!fonte) return <Espera>Abrindo o {produto.nome}…</Espera>
   const outro = decisao.outro && { ...produtos[decisao.outro], href: produtos[decisao.outro].rota }
   return <Suspense fallback={<Espera>Abrindo o {produto.nome}…</Espera>}>
@@ -71,6 +74,7 @@ function Cartao({ titulo, sair, children }) {
     <img className="portal-logo" src="/img/mascote.webp" alt="Teu Sócio" />
     <h1>{titulo}</h1>
     {children}
+    {comTarefas && <a className="portal-link" href="/tarefa">Ver tarefas que recebi</a>}
     <button type="button" className="portal-sair" onClick={sair}>Sair da conta</button>
     <LinksLegais novaAba />
   </section></main>
@@ -115,7 +119,8 @@ function Criar({ produto, meta, email, tem, pronto, sair }) {
   </Cartao>
 }
 
-function Planos({ produto, outro, verificar, sair }) {
+function Planos({ produto, outro, verificar, sair, usuario }) {
+  const [conta, setConta] = useState(null)
   const [planos, setPlanos] = useState(null)
   useEffect(() => {
     let ativo = true
@@ -130,5 +135,7 @@ function Planos({ produto, outro, verificar, sair }) {
     <button type="button" className="acao-conta" onClick={verificar}>Verificar assinatura</button>
     <a className="portal-link" href={produto.demo}>Ver a demonstração</a>
     {outro && <a className="portal-link" href={outro.rota}>Ir para o {outro.nome}</a>}
+    {conta ? <Suspense fallback={<p role="status">Abrindo…</p>}><Conta fonte={conta} usuario={usuario} /></Suspense>
+      : comConta && <button type="button" className="portal-link" onClick={() => setConta(contaNuvem(conexao))}>Cancelar assinatura ou excluir conta</button>}
   </Cartao>
 }

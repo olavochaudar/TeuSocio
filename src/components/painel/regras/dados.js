@@ -23,6 +23,9 @@ export const tipos = {
   limite: ['Limite mensal', 'orcamento'], meta: ['Meta', 'metas'],
 }
 export const categorias = ['Casa','Alimentação','Transporte','Saúde','Educação','Lazer','Assinaturas','Impostos','Salário','Vendas','Fornecedores','Outros']
+// Só para a empresa. Empréstimo, aporte e retirada mexem no caixa, mas não são venda nem despesa.
+export const categoriasPj = ['Aluguel','Água, luz e internet','Marketing','Manutenção','Taxas bancárias','Empréstimos','Aporte dos sócios','Retirada dos sócios']
+export const todasCategorias = [...categorias,...categoriasPj]
 export const areas = { pessoal:'Pessoal', negocio:'Negócio' }
 export const iso = d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-')
 // Reaproveita o formatador: criar um por data deixa as listas longas lentas.

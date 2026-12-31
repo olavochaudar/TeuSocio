@@ -45,8 +45,8 @@ export function avisoAuth(erro) {
     case 'email_not_confirmed':
     case 'user_banned':
     case 'invalid_credentials': return 'E-mail ou senha inválidos'
-    case 'mfa_verification_failed': return 'Código incorreto. Confira o código atual no aplicativo autenticador.'
-    case 'codigo_invalido': return 'Código ou senha incorretos. Confira os dois e tente de novo.'
+    case 'mfa_verification_failed': return 'Código incorreto. Confira no aplicativo e digite de novo.'
+    case 'codigo_invalido': return 'Código ou senha incorretos. Confira e digite de novo.'
     case 'codigo_email': return 'Muitas tentativas com a senha errada. Aguarde 15 minutos e tente de novo.'
     case 'weak_password': return 'Esta senha é fraca. Escolha uma mais longa, com letras e números.'
     case 'provider_disabled': return 'Esta forma de entrar ainda não está disponível. Use seu e-mail e senha.'

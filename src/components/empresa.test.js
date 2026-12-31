@@ -138,7 +138,7 @@ test('o exemplo entra e sai sem tocar no que a pessoa registrou', () => {
   const dados = { itens: [meu], perfil: {} }
   const com = comExemplo(dados, '2027-01-15')
   assert.ok(com.itens.length > 20)
-  assert.ok(com.itens.every(i => i.tipo === 'conta' || i.data <= '2027-01-15'))
+  assert.ok(com.itens.every(i => ['conta', 'divida'].includes(i.tipo) || i.data <= '2027-01-15'))
   assert.equal(new Set(com.itens.map(i => i.id)).size, com.itens.length)
   assert.ok(pagoNaFolha(com.empresa.equipe[0], '2026-12', com.itens))
   assert.deepEqual(semExemplo(com).itens, [meu])

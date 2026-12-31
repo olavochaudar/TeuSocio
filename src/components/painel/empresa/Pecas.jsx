@@ -8,11 +8,11 @@ export function Topo({ titulo, acao, mes, setMes, hoje, oculto, setOculto }) {
     <div className="fin-row fin-top"><div><h1>{titulo}</h1></div>
       {acao && <button type="button" className="fin-btn" aria-label={acao[0]} onClick={acao[2]}>{acao[1]}<span>{acao[0]}</span></button>}
     </div>
-    <div className="fin-filtros">
+    {setOculto && <div className="fin-filtros">
       {setMes ? <TrocaMes {...{ mes, setMes, hoje }} /> : <span className="em-hoje">Situação de hoje</span>}
       <button type="button" className="fin-olho" aria-label={oculto ? 'Mostrar valores' : 'Ocultar valores'} onClick={() => setOculto(!oculto)}>
         {oculto ? <PiEyeSlash /> : <PiEye />}<span>{oculto ? 'Mostrar' : 'Ocultar'} valores</span></button>
-    </div>
+    </div>}
   </>
 }
 

@@ -134,7 +134,7 @@ function Calculadora({ empresa, itens, mes, dinheiro, oculto, salvarEmpresa, nav
           {!oculto && <progress aria-hidden="true" max={r.total} value={valor} />}</div>)}
         {!invalido && !r.total && <p className="fin-vazio">Informe as vendas do mês para calcular.</p>}
         {comDas && !invalido && r.total > 0 && (guia
-          ? <p className="em-feito"><PiCheckCircle aria-hidden="true" /><span>{guia.pagas ? 'Pagamento já anotado.' : mudou ? 'Nas contas a pagar está ' + dinheiro(guia.valor) + '.' : 'Já está nas contas a pagar.'}</span>{mudou ? <button type="button" className="fin-link" onClick={anotar}>Atualizar valor</button> : <button type="button" className="fin-link" onClick={() => navegar('fornecedores')}>Ver contas</button>}</p>
+          ? <p className="em-feito"><PiCheckCircle aria-hidden="true" /><span>{guia.pagas ? 'Pagamento já anotado.' : mudou ? 'Nas contas a pagar está ' + dinheiro(guia.valor) + '.' : 'Já está nas contas a pagar.'}</span>{mudou ? <button type="button" className="fin-link" onClick={anotar}>Atualizar valor</button> : <button type="button" className="fin-link" onClick={() => navegar('contas')}>Ver contas</button>}</p>
           : <button type="button" className="rg-acao" onClick={anotar}><PiReceipt aria-hidden="true" />Anotar nas contas a pagar</button>)}
         {erro && <p role="alert">{erro}</p>}
       </Bloco>

@@ -60,7 +60,7 @@ export function responder(texto, itens, mes, hoje) {
       linhas: metas.map(i => ({ nome: i.nome, valor: Math.max(i.alvo - i.valor, 0), parte: i.alvo > 0 ? i.valor / i.alvo : 0 })), ir: ['metas', 'Ver metas'],
     }
   }
-  const categoria = categorias.find(c => (' ' + q + ' ').includes(' ' + normalizar(c) + ' '))
+  const categoria = [...new Set([...categorias, ...itens.map(i => i.categoria).filter(Boolean)])].find(c => (' ' + q + ' ').includes(' ' + normalizar(c) + ' '))
   if (/atras|vencid/.test(q)) return {
     rotulo: 'Em atraso até ontem', valor: r.vencidos,
     linhas: r.agenda.filter(p => p.atrasada).slice(0, LINHAS).map(p => ({ nome: p.nome, detalhe: curta(p.data), valor: p.valor })), ir: ['contas', 'Ver contas'],

@@ -19,8 +19,9 @@ export const campos = {
   regrasPlanos: { rotulo: 'Período, último dia de acesso e devolução proporcional de cada plano', valor: '', provisorio: 'serão informadas na oferta, antes da contratação' },
   // Não aparece nas páginas. Preencha com a data só depois que o advogado aprovar os quatro textos.
   aprovacaoJuridica: { rotulo: 'Data da aprovação jurídica', valor: '' },
-  // Funções que ainda não estão no site: tarefas da equipe, anexos e WhatsApp. Escreva 'sim' quando forem publicadas.
+  // Escreva 'sim' quando a função estiver no site. As tarefas da equipe esperam uma mudança no banco (ver src/acesso/recursos.js).
   equipe: { rotulo: 'Tarefas da equipe no ar', valor: '', opcional: true },
+  anexos: { rotulo: 'Anexos e botão do WhatsApp no ar', valor: 'sim', opcional: true },
 }
 
 export const faltando = (lista = campos) => Object.entries(lista).filter(([, c]) => !c.opcional && !c.valor.trim()).map(([id]) => id)

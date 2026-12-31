@@ -1,6 +1,6 @@
 // Automação por regras fixas, sem IA: o mesmo cadastro sempre dá o mesmo resultado.
 import { iso, porData } from './dados.js'
-import { normalizar, sugerir } from './extrato.js'
+import { normalizar, sugerir, sugerirNaEmpresa } from './extrato.js'
 
 const ANTECEDENCIA = 30 // dias de aviso para contas a pagar
 const MAXIMO = 60 // lançamentos por regra em cada abertura do app
@@ -47,11 +47,11 @@ export function executar(fixos, itens, hoje) {
   return { novos, fixos: atualizados, mudou: atualizados.some((f, i) => f !== fixos[i]) }
 }
 
-export function categorizar(nome, palavras = []) {
+export function categorizar(nome, palavras = [], area) {
   const texto = normalizar(nome)
   const regra = palavras.filter(p => texto.includes(normalizar(p.termo)))
     .sort((a, b) => b.termo.length - a.termo.length)[0]
-  return regra?.categoria || sugerir(nome)
+  return regra?.categoria || (area === 'negocio' ? sugerirNaEmpresa : sugerir)(nome)
 }
 
 // Só mexe no que está em Outros: a categoria escolhida pela pessoa nunca muda.
@@ -59,7 +59,7 @@ export function organizar(itens, palavras) {
   let total = 0
   const novos = itens.map(i => {
     if (!['entrada', 'saida'].includes(i.tipo) || i.categoria !== 'Outros') return i
-    const categoria = categorizar(i.nome, palavras)
+    const categoria = categorizar(i.nome, palavras, i.area)
     if (categoria === 'Outros') return i
     total++
     return { ...i, categoria }

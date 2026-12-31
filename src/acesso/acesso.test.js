@@ -76,3 +76,31 @@ test('falha ao salvar avisa e bloqueia novas alterações; assinatura vencida ne
   assert.match(vencida.gravar({ ...vencida.dados, itens: [compra] }), /assinatura/)
   assert.ok(!cliente.chamadas.includes('salvar_pf'))
 })
+
+test('parcela, centro e anexos da venda vão nos ajustes e a tabela de vendas não muda', () => {
+  const venda = { id: 'v', nome: 'Venda SINTÉTICA', valor: 100, data: '2026-12-01', contatoId: null }
+  const com = receber => ({ itens: [], perfil: {}, empresa: { regime: '', equipe: [], contatos: [], receber } })
+  const m = diferenca(com([]), com([{ ...venda, numero: 1, parcelas: 3, centro: 'Loja' }]), produtos.pj)
+  assert.deepEqual(Object.keys(m.receber.gravar[0]).sort(), ['contato_id', 'data', 'id', 'nome', 'valor_centavos'])
+  assert.deepEqual(m.ajustes.empresa.vendas, { v: { centro: 'Loja', numero: 1, parcelas: 3 } })
+  // Venda simples não cria ajuste nenhum.
+  assert.equal(diferenca(com([]), com([venda]), produtos.pj).ajustes, undefined)
+})
+
+test('ler da nuvem devolve a venda com os detalhes e conferir filtra pela empresa e pela venda', async () => {
+  const filtros = []
+  const tabelas = {
+    pj_ajustes: [{ dados: { perfil: {}, modulos: [], empresa: { regime: 'mei', vendas: { v: { centro: 'Loja', numero: 1, parcelas: 3 } } } } }],
+    pj_a_receber: [{ id: 'v', nome: 'V', valor_centavos: 100, data: '2026-12-01', contato_id: null }],
+  }
+  const cliente = { from(tabela) {
+    const q = { select: () => q, order: () => q, range: () => q, eq: (c, v) => { filtros.push([tabela, c, v]); return q }, then: (r, e) => Promise.resolve({ data: tabelas[tabela] ?? [], error: null }).then(r, e) }
+    return q
+  } }
+  const f = await fonteNuvem({ cliente, produto: produtos.pj, ambiente: { id: 'amb', nome: 'E' }, usuario: {}, leitura: false })
+  assert.deepEqual(f.dados.empresa.receber[0], { id: 'v', nome: 'V', valor: 100, data: '2026-12-01', contatoId: null, centro: 'Loja', numero: 1, parcelas: 3 })
+  assert.equal(f.dados.empresa.vendas, undefined)
+  filtros.length = 0
+  await f.conferir('v')
+  assert.deepEqual(filtros, [['pj_registros', 'ambiente_id', 'amb'], ['pj_registros', 'detalhes->>origem', 'v']])
+})

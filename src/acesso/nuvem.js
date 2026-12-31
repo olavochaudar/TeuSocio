@@ -1,5 +1,7 @@
 // Dados de um produto guardados na conta (Supabase). O banco confere dono, produto e assinatura em cada linha.
+import { comTarefas } from './recursos.js'
 import { lerEmpresa, vazia } from '../components/painel/regras/empresa.js'
+import { correioNuvem } from './correio.js'
 import { novos } from '../components/painel/regras/produtos.js'
 
 const LOTE = 1000
@@ -10,9 +12,39 @@ export function paraLinha({ id, tipo, nome, valor, categoria, data, parcelas, pa
 export function paraItem(l, area) {
   return { ...l.detalhes, id: l.id, tipo: l.tipo, nome: l.nome, valor: l.valor_centavos, categoria: l.categoria, data: l.data, parcelas: l.parcelas, pagas: l.pagas, area }
 }
-const pessoa = ({ id, nome, cargo, salario, vinculo, dia, inicio }) => ({ id, nome, cargo, salario_centavos: salario, vinculo, dia, inicio })
+const pessoa = ({ id, nome, cargo, salario, vinculo, dia, inicio, email, permissao }) => ({ id, nome, cargo, salario_centavos: salario, vinculo, dia, inicio, ...(comTarefas && { email: email || '', permissao: permissao || 'nenhuma' }) })
+const tarefa = ({ id, pessoaId, titulo, detalhes, data, hora, prioridade, situacao, avisar }) => ({ id, funcionario_id: pessoaId || null, titulo, detalhes: detalhes || '', data, hora: hora || '', prioridade: prioridade || 'normal', situacao: situacao || 'a_fazer', avisar: avisar !== false })
+const paraTarefa = ({ id, funcionario_id, titulo, detalhes, data, hora, prioridade, situacao, avisar }) => ({ id, pessoaId: funcionario_id, titulo, detalhes, data, hora, prioridade, situacao, avisar })
+// A situação só vai quando o chefe mexeu nela, para não desfazer o que o funcionário marcou enquanto isso.
+function compararTarefas(antes, depois) {
+  const m = comparar(antes, depois, tarefa)
+  return m && { ...m, gravar: m.gravar.map(({ situacao, ...t }) => {
+    const velha = antes.find(i => i.id === t.id)
+    return velha && (velha.situacao || 'a_fazer') === situacao ? t : { ...t, situacao }
+  }) }
+}
 const venda = ({ id, nome, valor, data, contatoId }) => ({ id, nome, valor_centavos: valor, data, contato_id: contatoId || null })
+// O que a tabela de vendas não tem (parcela, categoria, centro, mês, anexos) vai junto dos ajustes, por venda.
+const extrasDaVenda = ['categoria', 'centro', 'competencia', 'serie', 'numero', 'parcelas', 'anexos']
+function extras(receber) {
+  const mapa = {}
+  for (const r of receber) {
+    const tem = extrasDaVenda.filter(k => r[k] != null)
+    if (tem.length) mapa[r.id] = Object.fromEntries(tem.map(k => [k, r[k]]))
+  }
+  return Object.keys(mapa).length ? { vendas: mapa } : {}
+}
 const contato = ({ id, tipo, nome, telefone, email, nota }) => ({ id, tipo, nome, telefone, email, nota })
+// O mesmo para clientes e fornecedores: com quem falar, o que fornece, prazo e arquivado.
+const extrasDoContato = ['falar', 'oferece', 'prazo', 'arquivado']
+function fichas(contatos = []) {
+  const mapa = {}
+  for (const c of contatos) {
+    const tem = extrasDoContato.filter(k => c[k])
+    if (tem.length) mapa[c.id] = Object.fromEntries(tem.map(k => [k, c[k]]))
+  }
+  return Object.keys(mapa).length ? { fichas: mapa } : {}
+}
 
 function comparar(antes, depois, linha) {
   const velhos = new Map(antes.map(i => [i.id, JSON.stringify(linha(i))]))
@@ -23,8 +55,8 @@ function comparar(antes, depois, linha) {
 }
 function ajustes({ itens: _itens, empresa, ...resto }) {
   if (!empresa) return resto
-  const { equipe: _e, contatos: _c, receber: _r, ...imposto } = empresa
-  return { ...resto, empresa: imposto }
+  const { equipe: _e, contatos, tarefas: _t, receber = [], ...imposto } = empresa
+  return { ...resto, empresa: { ...imposto, ...extras(receber), ...fichas(contatos) } }
 }
 
 // Só o que mudou vai para o banco.
@@ -35,6 +67,7 @@ export function diferenca(antes, depois, produto) {
   if (produto.id === 'pj') {
     const [a, d] = [lerEmpresa(antes), lerEmpresa(depois)]
     por('equipe', comparar(a.equipe, d.equipe, pessoa))
+    if (comTarefas) por('tarefas', compararTarefas(a.tarefas, d.tarefas))
     por('contatos', comparar(a.contatos, d.contatos, contato))
     por('receber', comparar(a.receber, d.receber, venda))
   }
@@ -54,25 +87,46 @@ export async function fonteNuvem({ cliente, produto, ambiente, usuario, leitura 
     }
   }
   const pj = produto.id === 'pj'
-  const [registros, [guardado], equipe, contatos, receber] = await Promise.all([
+  const [registros, [guardado], equipe, contatos, receber, tarefas = []] = await Promise.all([
     tudo(produto.id + '_registros'),
     cliente.from(produto.id + '_ajustes').select('dados').eq('ambiente_id', ambiente.id).then(({ data, error }) => { if (error) throw error; return data }),
-    ...(pj ? ['pj_funcionarios', 'pj_contatos', 'pj_a_receber'].map(tudo) : []),
+    ...(pj ? ['pj_funcionarios', 'pj_contatos', 'pj_a_receber', ...(comTarefas ? ['pj_tarefas'] : [])].map(tudo) : []),
   ])
   const inicio = novos(usuario, produto)
   if (pj && !inicio.perfil.empresa) inicio.perfil.empresa = ambiente.nome
   const dados = { ...inicio, ...guardado?.dados, itens: registros.map(l => paraItem(l, produto.area)) }
+  const { vendas = {}, fichas: detalhes = {}, ...guardada } = guardado?.dados?.empresa ?? {}
   if (pj) dados.empresa = {
-    ...vazia, ...guardado?.dados?.empresa,
-    equipe: equipe.map(({ id, nome, cargo, salario_centavos, vinculo, dia, inicio }) => ({ id, nome, cargo, salario: salario_centavos, vinculo, dia, inicio })),
-    contatos: contatos.map(contato),
-    receber: receber.map(({ id, nome, valor_centavos, data, contato_id }) => ({ id, nome, valor: valor_centavos, data, contatoId: contato_id })),
+    ...vazia, ...guardada,
+    equipe: equipe.map(({ id, nome, cargo, salario_centavos, vinculo, dia, inicio, email, permissao }) => ({ id, nome, cargo, email: email || '', permissao, salario: salario_centavos, vinculo, dia, inicio })),
+    tarefas: tarefas.map(paraTarefa),
+    contatos: contatos.map(c => ({ ...contato(c), ...(Object.hasOwn(detalhes, c.id) && detalhes[c.id]) })),
+    receber: receber.map(({ id, nome, valor_centavos, data, contato_id }) => ({ id, nome, valor: valor_centavos, data, contatoId: contato_id, ...(Object.hasOwn(vendas, id) && vendas[id]) })),
   }
 
   let atual = dados, fila = Promise.resolve(), pendentes = 0, falhou = '', avisar = () => {}
   const segurar = e => { if (pendentes) e.preventDefault() }
   return {
     dados, leitura, lugar: 'na sua conta',
+    // Relê no banco as baixas de uma venda: outro aparelho pode ter anotado o recebimento.
+    async conferir(origem) {
+      await fila
+      const { data, error } = await cliente.from(produto.id + '_registros').select('*').eq('ambiente_id', ambiente.id).eq('detalhes->>origem', origem)
+      if (error) throw error
+      return data.map(l => paraItem(l, produto.area))
+    },
+    ...(pj && comTarefas && {
+      correio: correioNuvem({ cliente, ambiente, funcoes: cliente.supabaseUrl, esperar: () => fila.then(() => !!falhou) }),
+      // Relê as tarefas, sem atropelar uma gravação que começou no meio.
+      async tarefasAgora() {
+        await fila
+        const antes = atual
+        const novas = (await tudo('pj_tarefas')).map(paraTarefa)
+        if (atual !== antes || falhou) return null
+        atual = { ...atual, empresa: { ...atual.empresa, tarefas: novas } }
+        return novas
+      },
+    }),
     aoFalhar(ouvinte) {
       avisar = ouvinte
       window.addEventListener('beforeunload', segurar)

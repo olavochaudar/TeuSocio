@@ -6,11 +6,16 @@ import { EscolhaServico } from './Servico'
 import { categorizar } from './regras/automatico'
 import { marcaDoServico } from './regras/marcas'
 import { nomeDoServico, servicoDe, servicos } from './regras/servicos'
+import { somarDias } from './regras/contatos'
 import { tipos, curta, iso } from './regras/dados'
 import { decimal, moeda, valorEmCentavos } from './regras/financas'
-import { parcelasDe } from './regras/motor'
+import { abatido, parcelasDe, parciais, ultimoPagamento } from './regras/motor'
+import { lerBaixa, lerDetalhes } from './regras/baixa'
+import { CamposBaixa, MaisDetalhes, useAnexos } from './empresa/Detalhes'
 
 const chave = () => crypto.randomUUID()
+// Ligações que o formulário não mostra e a edição precisa manter.
+const ligacoes = ['origem','parcial','parcela','juros','desconto','serie','automatico','importado']
 const datas = {investimento:'Data de atualização',entrada:'Data',saida:'Data',divida:'Primeiro vencimento',conta:'Vencimento',meta:'Prazo'}
 const valores = {investimento:'Saldo atual',meta:'Valor já guardado',divida:'Valor total com juros',limite:'Limite por mês',ativo:'Valor atual',passivo:'Valor em aberto'}
 
@@ -18,13 +23,13 @@ const icones = {saida:PiArrowUpRight,entrada:PiArrowDownLeft,conta:PiReceipt,div
   limite:PiChartDonut,investimento:PiChartLineUp,ativo:PiHouseLine,passivo:PiScales}
 const diaAnterior = data => {const d=new Date(data+'T12:00');d.setDate(d.getDate()-1);return iso(d)}
 
-export function Editor({editor,itens,contatos=[],palavras,fechar,gravar,hoje,mes,filtro,disponiveis,excluirItem}) {
+export function Editor({editor,itens,contatos=[],centros=[],palavras,fechar,gravar,hoje,mes,filtro,disponiveis,excluirItem}) {
   const {acao,item} = editor
   const escopo=filtro
   const [categoria,definirCategoria]=useState(item?.categoria || editor.atalho?.categoria || 'Outros')
   const manual=useRef(!!item || !!editor.atalho)
   const bancos=itens.filter(i=>i.tipo==='banco')
-  const conta=bancos.length>0 && <label>Conta bancária<select name="bancoId" defaultValue={item?.bancoId||editor.bancoId||''}>
+  const conta=bancos.length>0 && <label>Conta bancária<select name="bancoId" defaultValue={item?.bancoId||editor.bancoId||(escopo==='negocio'&&(!item||acao==='pagar')&&bancos.length===1?bancos[0].id:'')}>
     <option value="">Sem vínculo bancário</option>
     {bancos.map(b=><option key={b.id} value={b.id}>{b.nome}</option>)}
   </select></label>
@@ -38,7 +43,7 @@ export function Editor({editor,itens,contatos=[],palavras,fechar,gravar,hoje,mes
   const [quando,setQuando] = useState(item?.data || editor.data || (mes===hoje.slice(0,7)?hoje:mes+'-01'))
   // No produto Empresa, a entrada pode ter um cliente; a saída e a conta, um fornecedor.
   const papel = escopo==='negocio' && {entrada:'cliente',saida:'fornecedor',conta:'fornecedor'}[tipo]
-  const pessoas = contatos.filter(c=>c.tipo===papel)
+  const pessoas = contatos.filter(c=>c.tipo===papel&&(!c.arquivado||c.id===(item?.contatoId||editor.contatoId)))
   const comServico = tipo==='saida' && Object.hasOwn(servicos,categoria)
   const servicoAtual = comServico && servicos[categoria].some(([id])=>id===servico) ? servico : 'sem'
   // O nome acompanha o app escolhido enquanto a pessoa não escrever outro.
@@ -53,10 +58,15 @@ export function Editor({editor,itens,contatos=[],palavras,fechar,gravar,hoje,mes
   const fixo = vinculos.length>0
   const valor = valorEmCentavos(valorTexto)
   const parcelada = tipo==='divida'
+  const daEmpresa = escopo==='negocio'
+  const anexos = useAnexos(item?.anexos)
+  const comDetalhes = daEmpresa && ['entrada','saida','conta','divida'].includes(tipo)
   const cobrar = acao==='pagar'
   const excluir = acao==='excluir'
   const estornar = acao==='estornar'
   const proxima = cobrar && parcelasDe(item)[item.pagas]
+  const jaPago = cobrar ? abatido(item,parciais(itens)) : 0
+  const ultimo = estornar && ultimoPagamento(item,itens)
   const titulo = excluir?'Excluir registro?':cobrar?'Anotar pagamento feito':estornar?'Desfazer pagamento?':item?'Editar registro':'Novo registro'
 
   function salvar(e) {
@@ -65,13 +75,15 @@ export function Editor({editor,itens,contatos=[],palavras,fechar,gravar,hoje,mes
     if(item?.cartaoId || item?.tipo==='transferencia')return setErro('Abra a carteira para alterar este registro.')
     let novos
     if (excluir) {
-      novos = itens.filter(i=>i.id!==item.id).map(i=>i.origem===item.id?{...i,origem:null}:i)
+      novos = itens.filter(i=>i.id!==item.id).map(i=>i.origem===item.id?{...i,origem:null,desconto:undefined,parcial:undefined}:i)
     } else if (cobrar) {
-      const saida = {id:chave(),bancoId:f.bancoId||null,origem:item.id,tipo:'saida',valor:proxima.valor,area:item.area,contatoId:item.contatoId||null,
+      const {erro:problema,...baixa} = daEmpresa ? lerBaixa(f.valor,proxima.valor-jaPago,f.resto) : {valor:proxima.valor}
+      if (problema) return setErro(problema)
+      const saida = {id:chave(),bancoId:f.bancoId||null,origem:item.id,tipo:'saida',...baixa,...(daEmpresa&&{parcela:proxima.numero,...(item.centro&&{centro:item.centro})}),area:item.area,contatoId:item.contatoId||null,
         categoria:item.categoria,data:f.data,nome:item.nome+(parcelada?' · '+proxima.numero+'/'+item.parcelas:'')}
-      novos = [saida,...itens.map(i=>i.id===item.id?{...i,pagas:i.pagas+1}:i)]
+      novos = [saida,...itens.map(i=>i.id===item.id&&!baixa.parcial?{...i,pagas:i.pagas+1}:i)]
     } else if (estornar) {
-      novos = itens.filter(i=>i.id!==vinculos[0].id).map(i=>i.id===item.id?{...i,pagas:i.pagas-1}:i)
+      novos = itens.filter(i=>i.id!==ultimo.id).map(i=>i.id===item.id&&!ultimo.parcial?{...i,pagas:i.pagas-1}:i)
     } else {
       const nome = tipo==='limite'?f.categoria:f.nome.trim()
       if (!nome) return setErro('Informe um nome.')
@@ -89,6 +101,8 @@ export function Editor({editor,itens,contatos=[],palavras,fechar,gravar,hoje,mes
         valor:valor??0,parcelas,pagas,alvo,data:f.data || item?.data || hoje}
       if (papel && (f.contatoId || item?.contatoId)) registro.contatoId = f.contatoId || null
       if (item?.guia) registro.guia = item.guia
+      for (const k of ligacoes) if (item?.[k]!=null) registro[k] = item[k]
+      if (comDetalhes) Object.assign(registro,lerDetalhes(f,registro.data),anexos.extra)
       if (comServico) {
         // "Sem app" só é gravado quando muda o que o nome já indicava.
         if (servicoAtual!=='sem' || item?.servico || servicoDe(registro)) registro.servico = servicoAtual
@@ -107,24 +121,34 @@ export function Editor({editor,itens,contatos=[],palavras,fechar,gravar,hoje,mes
         const n=Number(f.repetir)
         const serie=chave()
         const datas=parcelasDe({...registro,tipo:'divida',valor:n,parcelas:n})
-        return setErro(gravar([...datas.map(p=>({...registro,id:chave(),serie,data:p.data})),...itens]))
+        // Cada mês é uma conta própria: o anexo fica na primeira e o mês de competência segue o vencimento.
+        const {anexos:notas,competencia:_mes,...base}=registro
+        return concluir([...datas.map((p,n)=>({...base,...(n===0&&notas&&{anexos:notas}),id:chave(),serie,data:p.data})),...itens])
       }
       novos = item ? itens.map(i=>i.id===item.id?registro:i) : [registro,...itens]
     }
-    setErro(gravar(novos))
+    concluir(novos)
+  }
+  function concluir(novos) {
+    const falha = gravar(novos)
+    if (falha) return setErro(falha)
+    if (excluir) anexos.apagarTodos()
+    else anexos.confirmar()
   }
   return <Janela titulo={titulo} fechar={fechar} salvar={salvar} erro={erro} perigo={excluir}
     acao={excluir?'Confirmar exclusão':estornar?'Desfazer pagamento':cobrar?'Salvar anotação':'Salvar registro'}>
     {excluir ? <p>Remover “{item.nome}”? {fixo && 'As saídas já registradas serão mantidas.'}</p> :
-      estornar ? <p>O último pagamento de {moeda(vinculos[0].valor)} de “{item.nome}” voltará a ficar em aberto. A saída correspondente será retirada do extrato.</p> :
+      estornar ? <p>O último pagamento de {moeda(ultimo.valor)} de “{item.nome}” voltará a ficar em aberto. A saída correspondente será retirada do extrato.</p> :
       cobrar ? <>
         <p>{item.nome} · {proxima.numero}/{item.parcelas} · Vencimento em {curta(proxima.data)}</p>
-        <h2>{moeda(proxima.valor)}</h2>
+        <h2>{moeda(proxima.valor-jaPago)}</h2>
+        {jaPago>0 && <p>Você já pagou {moeda(jaPago)} de {moeda(proxima.valor)}.</p>}
+        {daEmpresa && <CamposBaixa falta={proxima.valor-jaPago}/>}
         {conta}
         <label>Data do pagamento<input type="date" name="data" required min="1900-01-01" max={hoje} defaultValue={hoje}/></label>
         <p>Só anota o que você já pagou: entra uma saída no extrato e a conta sai dos vencimentos. O Teu Sócio não faz o pagamento.</p>
       </> : <>
-        {!item && !editor.atalho?.categoria && <Opcoes legenda="O que você quer registrar?" nome="tipo" modo="chips" valor={tipo}
+        {!item && !editor.so && !editor.atalho?.categoria && <Opcoes legenda="O que você quer registrar?" nome="tipo" modo="chips" valor={tipo}
           mudar={k=>{setTipo(k);setErro('');setQtd(1)}}
           opcoes={disponiveis.map(k=>{const Icone=icones[k];return [k,tipos[k][0],<Icone key={k} aria-hidden="true"/>]})}/>}
         {editor.atalho?.categoria && escolha}
@@ -133,7 +157,7 @@ export function Editor({editor,itens,contatos=[],palavras,fechar,gravar,hoje,mes
           <span className="cp-nome">{marca && <Marca id={marca}/>}
             <input name="nome" required maxLength={65} value={nomeTexto} autoComplete="off"
               placeholder={tipo==='ativo'?'Ex. Reserva de emergência':tipo==='entrada'?(escopo==='negocio'?'Ex. Venda no balcão':'Ex. Salário'):'Ex. Mercado do bairro'}
-              onChange={e=>{setNomeTexto(e.target.value);if(!manual.current)definirCategoria(categorizar(e.target.value,palavras))}}/></span></label>}
+              onChange={e=>{setNomeTexto(e.target.value);if(!manual.current)definirCategoria(categorizar(e.target.value,palavras,escopo))}}/></span></label>}
         {['divida','conta','limite','entrada','saida'].includes(tipo) &&
           <EscolhaCategoria valor={categoria} mudar={c=>{manual.current=true;definirCategoria(c)}}/>}
         {!editor.atalho?.categoria && escolha}
@@ -157,11 +181,13 @@ export function Editor({editor,itens,contatos=[],palavras,fechar,gravar,hoje,mes
         {tipo==='conta'&&!item&&<label>Repetir por quantos meses?
           <input type="number" name="repetir" required min="1" max="60" defaultValue="1"/>
           <small>Cada vencimento será uma conta independente. Use 1 para uma conta avulsa.</small></label>}
-        {pessoas.length>0 && <label>{papel==='cliente'?'Cliente':'Fornecedor'}<select key={papel} name="contatoId" defaultValue={item?.contatoId||editor.contatoId||''}>
+        {pessoas.length>0 && <label>{papel==='cliente'?'Cliente':'Fornecedor'}<select key={papel} name="contatoId" defaultValue={item?.contatoId||editor.contatoId||''}
+          onChange={e=>{const prazo=!item&&tipo==='conta'&&contatos.find(c=>c.id===e.target.value)?.prazo;if(prazo)setQuando(somarDias(hoje,prazo))}}>
           <option value="">Não informar</option>
           {pessoas.map(c=><option key={c.id} value={c.id}>{c.nome}</option>)}
         </select></label>}
         {['entrada','saida'].includes(tipo) && conta}
+        {comDetalhes && <MaisDetalhes key={tipo} {...{item,centros,anexos}} natureza={tipo!=='entrada'} competencia={quando.slice(0,7)}/>}
         {tipo==='passivo' && <p>Inclua apenas obrigações que ainda não estão em contas ou dívidas.</p>}
         {tipo==='meta' && <p>Acompanhe aqui o valor guardado. Isso não cria uma movimentação.</p>}
         {item && <button type="button" className="fin-link cp-excluir" onClick={excluirItem}><PiTrash aria-hidden="true"/>Excluir registro</button>}

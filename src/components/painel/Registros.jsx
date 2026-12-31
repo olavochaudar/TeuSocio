@@ -57,7 +57,7 @@ function Topo({ item, icone, children }) {
   </div>
 }
 
-export function CardCompromisso({ item, hoje, dinheiro, abrir, verCartao, estornavel }) {
+export function CardCompromisso({ item, hoje, dinheiro, abrir, verCartao, estornavel, pago = 0 }) {
   const parcelas = parcelasDe(item)
   const proxima = parcelas[item.pagas]
   const [tom, texto] = proxima ? prazo(proxima.data, hoje) : ['pago', 'Quitada']
@@ -66,14 +66,15 @@ export function CardCompromisso({ item, hoje, dinheiro, abrir, verCartao, estorn
     <Topo item={item}>{!item.cartaoId && <Acoes {...{ item, abrir }} />}</Topo>
     <div className="rg-valor">
       <div><small>{!proxima ? 'Total pago' : parcelada ? 'Parcela ' + proxima.numero + ' de ' + item.parcelas : 'Valor'}</small>
-        <strong>{dinheiro(proxima ? proxima.valor : item.valor)}</strong></div>
+        <strong>{dinheiro(proxima ? proxima.valor - pago : item.valor)}</strong>
+        {pago > 0 && proxima && <small>Já pagou {dinheiro(pago)} de {dinheiro(proxima.valor)}</small>}</div>
       <span className="rg-prazo">{tom === 'pago' && <PiCheckCircle />}{texto}</span>
     </div>
     {parcelada && <div className="rg-andamento">
       {item.parcelas <= 24
         ? <div className="rg-parcelas" aria-hidden="true">{parcelas.map(p => <i key={p.numero} data-paga={p.numero <= item.pagas || undefined} />)}</div>
         : <progress aria-hidden="true" max={item.parcelas} value={item.pagas} />}
-      <small>{item.pagas} de {item.parcelas} pagas{proxima && <> · Restam {dinheiro(restante(item))}</>}</small>
+      <small>{item.pagas} de {item.parcelas} pagas{proxima && <> · Restam {dinheiro(restante(item) - pago)}</>}</small>
     </div>}
     {(proxima || estornavel) && <div className="rg-botoes">
       {proxima && (item.cartaoId

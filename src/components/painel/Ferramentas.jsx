@@ -1,12 +1,18 @@
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { lerExtrato, normalizar, exportar } from './regras/extrato'
 import { categorizar } from './regras/automatico'
-import { categorias, curta } from './regras/dados'
+import { curta } from './regras/dados'
+import { casar, importar as juntar } from './regras/conciliacao'
+import { categoriasDe } from './regras/produtos'
+import { ContextoProduto } from './produto'
 import { moeda } from './regras/financas'
 import { ListaPorDia } from './Registros'
+import { plural } from './regras/texto'
 import './estilos/Ferramentas.css'
 
-export function Extrato({palavras,extrato,todos,gravar,filtro,mes,linha,oculto,ativos,setMes}) {
+export function Extrato({palavras,extrato,todos,gravar,filtro,mes,linha,oculto,ativos,setMes,hoje,empresa}) {
+  const produto=useContext(ContextoProduto)
+  const categorias=[...new Set([...categoriasDe(produto),...extrato.map(i=>i.categoria)])]
   const [busca,setBusca]=useState('')
   const [categoria,setCategoria]=useState('')
   const [tipo,setTipo]=useState('')
@@ -29,22 +35,22 @@ export function Extrato({palavras,extrato,todos,gravar,filtro,mes,linha,oculto,a
     try {
       if(file.size>2000000) throw Error('O arquivo precisa ter menos de 2 MB.')
       const vistos=new Set(todos.map(chave))
-      const dados=lerExtrato(await file.text(),nome=>categorizar(nome,palavras)).map(i=>{
+      const dados=lerExtrato(await file.text(),nome=>categorizar(nome,palavras,area)).map(i=>{
         const item={...i,area,bancoId:destino||null}
         const repetido=vistos.has(chave(item))
         vistos.add(chave(item))
         return {...item,repetido,incluir:!repetido}
       })
-      setLote(dados)
+      setLote(empresa ? casar(dados,empresa,todos,hoje) : dados)
       setPagina(0)
     } catch(err){setErro(err.message)}
   }
   function importar() {
-    const novos=lote.filter(i=>i.incluir).map(i=>({id:i.id,tipo:i.tipo,valor:i.valor,nome:i.nome,categoria:i.categoria,data:i.data,area:i.area,bancoId:i.bancoId,pagas:0,parcelas:1}))
-    if(!novos.length)return
-    const falha=gravar([...novos,...todos])
+    const escolhidos=lote.filter(i=>i.incluir)
+    if(!escolhidos.length)return
+    const falha=gravar(juntar(lote,todos))
     if(falha)return setErro(falha)
-    setMes(novos[0].data.slice(0,7))
+    setMes(escolhidos[0].data.slice(0,7))
     setLote([]);setBusca('');setCategoria('');setBanco('');setTipo('');setErro('')
   }
   const editar=(id,patch)=>setLote(lote.map(i=>i.id===id?{...i,...patch}:i))
@@ -65,11 +71,13 @@ export function Extrato({palavras,extrato,todos,gravar,filtro,mes,linha,oculto,a
       </div>
       {erro&&<p role="alert">{erro}</p>}
       {lote.length>0&&<>
-        <p>{lote.length} registros · {lote.filter(i=>i.repetido).length} possíveis duplicatas desmarcadas.</p>
+        <p>{lote.length} registros · {lote.filter(i=>i.repetido).length} possíveis duplicatas desmarcadas.{lote.some(i=>i.par) && ' '+plural(lote.filter(i=>i.par).length,'combina','combinam')+' com contas ou vendas em aberto.'}</p>
         {lote.slice(pagina,pagina+15).map(i=><div className="ft-revisao" key={i.id}>
           <label><input type="checkbox" checked={i.incluir} onChange={e=>editar(i.id,{incluir:e.target.checked})}/> {i.nome}
             <small>{curta(i.data)} · {i.tipo==='entrada'?'+':'−'} {oculto?'••••':moeda(i.valor)} {i.repetido?'· Verifique duplicidade':''}</small>
+            {i.parecido&&<small>Parece com “{i.parecido.nome}”, de {curta(i.parecido.data)}, que você já anotou. Marque só se for outro.</small>}
           </label>
+          {i.par&&<label className="ft-par"><input type="checkbox" checked={i.baixar} disabled={!i.incluir} onChange={e=>editar(i.id,{baixar:e.target.checked})}/> {i.tipo==='entrada'?'Marcar como recebida':'Dar baixa em'} “{i.par.nome}”, de {curta(i.par.data)}</label>}
           <select aria-label={'Categoria de '+i.nome} value={i.categoria} onChange={e=>editar(i.id,{categoria:e.target.value})}>{categorias.map(c=><option key={c}>{c}</option>)}</select>
         </div>)}
         {pagina>0&&<button onClick={()=>setPagina(pagina-15)}>Anterior</button>}

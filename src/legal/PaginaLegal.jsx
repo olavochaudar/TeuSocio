@@ -1,5 +1,6 @@
 import { Fragment, useEffect } from 'react'
 import { PiArrowLeftBold, PiDownloadSimpleBold, PiPrinterBold } from 'react-icons/pi'
+import { EscolhaCookies } from './AvisoCookies'
 import { campos, ehProvisoria, faltando, provisoria } from './campos'
 import { aberturaDe, emTexto, lerSecoes, partes } from './leitura'
 import { LinksLegais } from './Links'
@@ -84,7 +85,7 @@ export function PaginaLegal({ rota }) {
         <article>{secoes.map(s => <section key={s.id} aria-labelledby={s.id}>
           <h2 id={s.id} tabIndex={-1}>{s.titulo}</h2>
           {s.blocos.map((b, i) => <Bloco key={i} bloco={b} />)}
-        </section>)}</article>
+        </section>)}{rota === '/cookies' && <EscolhaCookies />}</article>
       </div>
     </main>
     <footer className="legal-rodape"><LinksLegais atual={rota} /></footer>

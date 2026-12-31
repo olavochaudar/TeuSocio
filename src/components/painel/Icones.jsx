@@ -25,6 +25,15 @@ const desenhos = {
   Vendas: [PiStorefrontFill, 'verde'],
   Fornecedores: [PiPackageFill, 'ambar'],
   Outros: [PiTagFill, 'verde'],
+  Aluguel: [PiKeyFill, 'verde'],
+  'Água, luz e internet': [PiLightningFill, 'ambar'],
+  Marketing: [PiChartLineUpFill, 'azul'],
+  Manutenção: [PiWrenchFill, 'verde'],
+  'Taxas bancárias': [PiBankFill, 'rosa'],
+  Empréstimos: [PiHandshakeFill, 'rosa'],
+  'Aporte dos sócios': [PiPiggyBankFill, 'verde'],
+  'Retirada dos sócios': [PiUsersFill, 'azul'],
+  Transferência: [PiArrowsClockwiseFill, 'azul'],
 }
 const objetos = {
   seguro: [PiShieldCheckFill, 'verde'], emprestimo: [PiHandshakeFill, 'rosa'], reserva: [PiPiggyBankFill, 'verde'], investimento: [PiChartLineUpFill, 'verde'],

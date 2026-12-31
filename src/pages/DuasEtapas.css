@@ -1,4 +1,5 @@
-.login-email .codigo, .duas-etapas .codigo { font-size: 22px; letter-spacing: .3em; text-align: center; font-variant-numeric: tabular-nums; }
+.duas-etapas .campo-codigo { max-width: 380px; }
+.duas-etapas { --caixa: #e4eae2; }
 .duas-etapas { margin-top: 16px; }
 .duas-aparelho { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .duas-aparelho span { flex: 1 1 200px; overflow-wrap: anywhere; }

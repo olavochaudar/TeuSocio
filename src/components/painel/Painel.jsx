@@ -9,12 +9,13 @@ import { Acoes, CardCompromisso, CardLimite, CardMeta } from './Registros'
 import { Resumo } from './Resumo'
 import { TrocaMes } from './TrocaMes'
 import { moeda } from './regras/financas'
-import { parcelasDe, restante } from './regras/motor'
+import { abatido, parcelasDe, parciais, restante } from './regras/motor'
 import { tipos, curta, porData } from './regras/dados'
+import { lerEmpresa } from './regras/empresa'
 
 const abas = [['bancos','Contas e cartões',PiBank],['patrimonio','Patrimônio',PiScales]]
 
-export function Painel({automatico,todos,gravar,area,pedido,perfil,ativos,nomes,mes,setMes,hoje,filtro,oculto,setOculto,navegar,disponiveis,resumo:r,itens,abrir,banco}) {
+export function Painel({automatico,todos,gravar,area,pedido,perfil,ativos,nomes,mes,setMes,hoje,filtro,oculto,setOculto,navegar,disponiveis,resumo:r,itens,abrir,banco,dados}) {
   const inicio = area==='inicio'
   const tem = id=>ativos.includes(id)
   const mostra = id=>area===id || inicio && tem(id)
@@ -33,6 +34,7 @@ export function Painel({automatico,todos,gravar,area,pedido,perfil,ativos,nomes,
   const bens = itens.filter(i=>['ativo','passivo'].includes(i.tipo))
   const compromissos = itens.filter(i=>i.tipo===(area==='dividas'?'divida':'conta'))
     .map(i=>[restante(i)?0:1,parcelasDe(i)[i.pagas]?.data||i.data,i]).sort((a,b)=>a[0]-b[0]||(a[1]<b[1]?-1:a[1]>b[1]?1:0)).map(l=>l[2])
+  const pagos = parciais(itens)
   const pendentes = r.agenda.filter(p=>compromissos.some(i=>i.id===p.id))
   const atrasado = pendentes.filter(p=>p.atrasada).reduce((s,p)=>s+p.valor,0)
   const limites = itens.filter(i=>i.tipo==='limite')
@@ -101,7 +103,7 @@ export function Painel({automatico,todos,gravar,area,pedido,perfil,ativos,nomes,
       </article>}
       {mostra('movimentos') && <article className="fin-card fin-wide">
         {cabecalho('Movimentações','movimentos')}
-        <Extrato key={filtro} {...{palavras:automatico?.palavras,extrato,todos,gravar,filtro,mes,oculto,ativos,setMes}}
+        <Extrato key={filtro} {...{palavras:automatico?.palavras,extrato,todos,gravar,filtro,mes,oculto,ativos,setMes,hoje}} empresa={filtro==='negocio'?lerEmpresa(dados):null}
           linha={(i,banco)=>linha(i,[banco,i.categoria].filter(Boolean).join(' · '),
             (i.tipo==='entrada'?'+ ':'− ')+dinheiro(i.valor),i.origem?<small>{i.tipo==='entrada'?'Recebimento':'Pagamento'}</small>:acoes(i))}/>
       </article>}
@@ -121,11 +123,11 @@ export function Painel({automatico,todos,gravar,area,pedido,perfil,ativos,nomes,
         </article>)}
       </>}
       {['dividas','contas'].includes(area) && <>
-        {compromissos.length ? <Resumo dados={[['Total em aberto',dinheiro(somar(compromissos,restante))],
+        {compromissos.length ? <Resumo dados={[['Total em aberto',dinheiro(somar(compromissos,i=>restante(i)-abatido(i,pagos)))],
           ['Vence em '+mesTexto.split(' ')[0],dinheiro(somar(pendentes.filter(p=>p.data.startsWith(mes)),p=>p.valor))],
           ['Em atraso',dinheiro(atrasado),atrasado>0&&'atraso']]}/>
           : <article className="fin-card fin-wide"><p>Use Novo registro para cadastrar o primeiro compromisso.</p></article>}
-        <div className="rg-grade">{compromissos.map(i=><CardCompromisso key={i.id} item={i} {...{hoje,dinheiro,abrir}}
+        <div className="rg-grade">{compromissos.map(i=><CardCompromisso key={i.id} item={i} pago={abatido(i,pagos)} {...{hoje,dinheiro,abrir}}
           verCartao={tem('cartoes')?()=>navegar('cartoes'):null}
           estornavel={!i.cartaoId && itens.some(j=>j.origem===i.id)}/>)}</div>
       </>}

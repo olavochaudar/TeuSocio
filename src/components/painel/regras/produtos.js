@@ -1,5 +1,5 @@
 // Os dois produtos do Teu Sócio. Cada um tem endereços, ferramentas e dados próprios.
-import { categorias, modulos } from './dados.js'
+import { categoriasPj, modulos, todasCategorias } from './dados.js'
 import { telas } from './empresa.js'
 
 const comuns = ['movimentos', 'agenda', 'tarefas', 'automatico', 'alertas', 'assistente', 'bancos', 'patrimonio', 'contas', 'dividas', 'relatorios', 'orcamento', 'metas', 'planejador']
@@ -19,11 +19,11 @@ export const produtos = {
     fixas: Object.keys(telas).filter(id => id !== 'empresa'),
   },
 }
-const nomesPj = { contas: 'A pagar e a receber', patrimonio: 'Bens e dívidas da empresa' }
+const nomesPj = { contas: 'A pagar e a receber', alertas: 'Central de Inteligência', patrimonio: 'Bens e dívidas da empresa' }
 export const nomesDe = produto => Object.fromEntries(produto.modulos.map(id => [id, produto.id === 'pj' && nomesPj[id] || modulos[id]]))
 // Cada produto oferece as próprias categorias. A que já está em uso aparece sempre, para não se perder na edição.
-const foraDe = { pf: ['Vendas', 'Fornecedores'], pj: ['Casa', 'Lazer'] }
-export const categoriasDe = (produto, atual) => categorias.filter(c => c === atual || !foraDe[produto.id].includes(c))
+const foraDe = { pf: ['Vendas', 'Fornecedores', ...categoriasPj], pj: ['Casa', 'Lazer'] }
+export const categoriasDe = (produto, atual) => todasCategorias.filter(c => c === atual || !foraDe[produto.id].includes(c))
 export const produtoDaArea = area => area === 'negocio' ? 'pj' : 'pf'
 
 // Tira do registro antigo, que misturava tudo, só o que é de um produto. O original não é alterado.

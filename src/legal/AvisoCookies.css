@@ -1,0 +1,28 @@
+.ck-aviso { position: fixed; z-index: 60; left: 16px; bottom: 16px; display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 14px 16px; width: min(430px, 100vw - 32px); padding: 20px; border-radius: 22px; background: white; color: #12261d; box-shadow: 0 14px 44px rgb(0 40 24 / 30%); font-family: 'Figtree', system-ui, sans-serif; }
+.ck-imagem { position: relative; height: 104px; overflow: hidden; border-radius: 18px; background: #009b60; }
+.ck-imagem img { position: absolute; top: 8px; left: 50%; width: 88px; max-width: none; height: auto; transform: translateX(-56%); }
+.ck-imagem svg { position: absolute; right: 3px; bottom: 3px; width: 44px; height: 44px; }
+.ck-aviso h2 { margin: 0; font-size: 19px; line-height: 1.25; letter-spacing: -.02em; }
+.ck-aviso p { margin: 6px 0 0; color: #3f5349; font-size: 14px; line-height: 1.5; }
+.ck-aviso a { color: #006b41; font-weight: 600; text-underline-offset: 3px; }
+.ck-botoes { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ck-botoes button { min-height: 48px; padding: 0 16px; border: 2px solid #007a4b; border-radius: 14px; background: white; color: #006b41; font: 700 15px/1.3 'Figtree', system-ui, sans-serif; cursor: pointer; }
+.ck-botoes button:hover { background: #e2f3e9; }
+.ck-botoes button[aria-pressed=true] { background: #007a4b; color: white; }
+.ck-aviso :is(a, button):focus-visible, .ck-escolha button:focus-visible { outline: 3px solid #009b60; outline-offset: 3px; border-radius: 14px; }
+.ck-escolha { display: grid; gap: 14px; margin-top: 28px; padding: 18px; border-radius: 16px; background: #e2f3e9; }
+.ck-escolha .ck-botoes { max-width: 340px; }
+
+@media (max-width: 640px) {
+  .ck-aviso { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); left: 12px; grid-template-columns: 76px minmax(0, 1fr); gap: 12px 14px; width: auto; padding: 16px; }
+  .ck-imagem { height: 92px; }
+  .ck-imagem img { width: 76px; }
+  .ck-imagem svg { width: 38px; height: 38px; }
+}
+/* O selo da Netlify fica fixo embaixo à direita e cobriria o botão Aceitar. */
+@media (max-width: 959px) { :root:has(#nl-badge-frame, #nl-hud-frame) .ck-aviso { bottom: calc(76px + env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: no-preference) {
+  .ck-aviso { animation: ck-sobe 420ms cubic-bezier(.16, 1, .3, 1); }
+  @keyframes ck-sobe { from { opacity: 0; transform: translateY(24px); } }
+}
+@media print { .ck-aviso, .ck-escolha { display: none; } }

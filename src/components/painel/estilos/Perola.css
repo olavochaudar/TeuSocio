@@ -1,0 +1,79 @@
+/* Branco pérola: a segunda cor do app. Aparece no card que responde à pergunta
+   principal da tela, no botão principal e no item aberto. O resto segue verde-escuro. */
+.ts-nav-layout.ts-nav-layout { --perola:#fafaf7; --perola-2:#eaeee6; --tinta:#0f2a21; --muted:#b8cec4; }
+.ts-demo a { color:#ffd09a; }
+
+/* Menu: painel verde, texto claro, item aberto em pérola */
+.ts-nav-layout.ts-nav-layout :is(.ts-nav-lateral,.ts-nav-gaveta) { background:linear-gradient(180deg,#0f3b2f,#0b2c23); color:var(--perola); }
+.ts-nav-layout.ts-nav-layout .ts-nav-coluna {
+  & .ts-nav-perguntar { min-height:48px; border:0; background:#ffffff1a; box-shadow:none; color:var(--perola); font-size:15px; }
+  & .ts-nav-perguntar[aria-current] { background:var(--perola); color:var(--tinta); }
+  & button.ts-nav-item { min-height:42px; margin:0; padding:6px 12px; gap:12px; border-radius:13px; color:var(--perola); font-size:15px; font-weight:500; }
+  & .ts-nav-item>i svg { color:#a9dcc6; }
+  & .ts-nav-item[aria-current] { font-weight:650; }
+  & .ts-nav-conta-alertas { background:#ffc97f; color:#3a2500; font-weight:700; }
+  & .ts-nav-grupo { margin-top:10px; padding-top:8px; border-top:1px solid #ffffff1f; }
+  & .ts-nav-abrir { min-height:34px; color:#b5d6c8; font-size:13.5px; }
+}
+@media (min-width:960px) {
+  .ts-nav-layout.ts-nav-layout { padding-left:calc(var(--ts-nav-largura) + 12px); }
+  .ts-nav-layout.ts-nav-layout .ts-nav-lateral { inset:12px auto 12px 12px; border:0; border-radius:24px; }
+}
+@media (max-width:959.98px) {
+  .ts-nav-layout.ts-nav-layout .ts-nav-coluna :is(button.ts-nav-item,.ts-nav-abrir) { min-height:46px; }
+}
+@media (hover:hover) {
+  .ts-nav-layout.ts-nav-layout .ts-nav-coluna :is(.ts-nav-item:not([aria-current]),.ts-nav-abrir,.ts-nav-perguntar:not([aria-current]),.ts-nav-icone):hover { background:#ffffff24; color:white; }
+}
+
+.ts-nav-layout.ts-nav-layout .ts-fin.ts-fin.ts-fin {
+  /* Botão principal e abas abertas */
+  & .fin-btn:not(.fin-perigo) { background:var(--perola); color:var(--tinta); }
+  & .fin-btn:not(.fin-perigo):hover { background:#dfe9e1; }
+  & :is(.n-add,.at button:first-child i) { background:var(--perola); color:var(--tinta); }
+  & .as form button { background:var(--perola); color:var(--tinta); }
+  & :is(.n-tabs button[aria-pressed=true],nav.fin-abas button[aria-current],.rd>nav button[aria-current],.rd-single .rd-box>nav button[aria-pressed=true]) { background:var(--perola); box-shadow:none; color:var(--tinta); }
+  & .n-tabs button[aria-pressed=true] svg { color:#00694b; }
+
+  /* Card principal */
+  & :is(.rs:not(.co-cartoes .rs),.fin-saldo,.fin-patrimonio,.au-topo,.rd-box.rd-result,.pn-total,.bc-convite,.cs-resumo>div:last-child) {
+    --muted:#4b6057; --accent:#00694b; --desce:#a8243f; --sobe:#00694b; --edge:#d5dcd2;
+    border:0; background:var(--perola); box-shadow:none; color:var(--tinta);
+  }
+  & :is(.rs:not(.co-cartoes .rs),.fin-saldo,.fin-patrimonio,.au-topo,.rd-result,.pn-total,.bc-convite) { border-radius:22px; }
+  & .rs:not(.co-cartoes .rs) { padding:22px 26px; }
+  & :is(.rs:not(.co-cartoes .rs),.cs-resumo>div:last-child) :is(dt,dt svg) { color:var(--muted); }
+  & :is(.fin-saldo,.fin-patrimonio,.au-topo,.rd-result,.pn-total,.bc-convite) :is(h2,strong,b) { color:var(--tinta); }
+  & :is(.fin-saldo,.fin-patrimonio,.au-topo,.rd-result,.pn-total,.bc-convite) :is(p,small,span:not(:has(b)):not(b *):not(strong *)) { color:var(--muted); }
+  & .fin-saldo>div:not(.fin-totais) { color:var(--muted); }
+  & .fin-saldo .fin-totais { background:var(--perola-2); }
+  & .fin-saldo .fin-totais svg { color:#00694b; }
+  & .fin-patrimonio .fin-trilho { background:#e0a03a; }
+  & .fin-patrimonio .fin-trilho i { background:#00805a; border-color:var(--perola); }
+  & :is(.au-topo,.bc-convite) .fin-btn.fin-btn { background:#00503f; color:var(--perola); }
+  & :is(.au-topo,.bc-convite) .fin-btn.fin-btn:hover { background:#003d30; }
+  & .fin-btn span { color:inherit; }
+  & .pn-total .co-filtro { background:var(--perola-2); }
+  & .pn-total .co-filtro button { color:var(--muted); }
+  & .pn-total .co-filtro button[aria-pressed=true] { background:#00503f; color:var(--perola); }
+}
+@media (max-width:560px) {
+  .ts-nav-layout.ts-nav-layout .ts-fin.ts-fin.ts-fin {
+    & :is(.rs:not(.co-cartoes .rs),.fin-saldo,.fin-patrimonio) { padding:22px 18px; }
+    & .rs:not(.co-cartoes .rs)>:nth-child(n+3) { border-color:var(--edge); }
+    & .fin-saldo>.fin-totais { margin-top:18px; }
+  }
+}
+/* Início: o saldo continua verde, com os totais em pérola. No celular eles ficam sobre o cartão verde. */
+@media (min-width:560.02px) {
+  .ts-nav-layout.ts-nav-layout .ts-fin.ts-fin.ts-fin .n-heroi .n-stats {
+    background:var(--perola); box-shadow:none; color:var(--tinta);
+    & :is(span,b) { color:var(--tinta); }
+    & div+div { border-left-color:#d5dcd2; }
+    & div:nth-child(2) span::before { background:#d9566e; }
+    & .n-due span::before { background:#e0a03a; }
+    & .n-fluxo span { background:#00805a; }
+    & .n-fluxo span:nth-child(1) { background:#d9566e; }
+    & .n-fluxo span:nth-child(2) { background:#e0a03a; }
+  }
+}

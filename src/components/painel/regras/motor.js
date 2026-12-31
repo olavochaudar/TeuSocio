@@ -58,6 +58,28 @@ export function parcelasDe(item) {
   return gerarParcelas(item, false)
 }
 
+// Pagamento parcial: uma saída ligada ao compromisso que abate a parcela, mas não a encerra.
+export function parciais(itens) {
+  const mapa = new Map()
+  for (const i of itens) {
+    if (i.tipo !== 'saida' || !i.parcial || !i.origem) continue
+    const chave = i.origem + '#' + (i.parcela ?? 1)
+    mapa.set(chave, somar(mapa.get(chave) ?? 0, i.valor))
+  }
+  return mapa
+}
+// Quanto já foi pago da parcela em aberto.
+export const abatido = (item, mapa) => mapa.get(item.id + '#' + ((item.pagas ?? 0) + 1)) ?? 0
+
+// O último pagamento (ou recebimento) anotado: é ele que "desfazer" retira.
+export function ultimoPagamento(item, itens) {
+  const ordem = i => [i.parcela ?? 0, i.parcial ? 0 : 1, i.data]
+  return itens.filter(i => (i.tipo === 'saida' || i.tipo === 'entrada') && i.origem === item.id).sort((a, b) => {
+    const [x, y] = [ordem(a), ordem(b)]
+    return y[0] - x[0] || y[1] - x[1] || (x[2] < y[2] ? 1 : x[2] > y[2] ? -1 : 0)
+  })[0]
+}
+
 export function calcular(itens, mes, hoje) {
   const noMes = item => item.data.slice(0, 7) === mes
   const caixa = itens.filter(item => (item.tipo === 'entrada' || item.tipo === 'saida') && noMes(item))
@@ -74,6 +96,7 @@ export function calcular(itens, mes, hoje) {
   let pendente = 0
   let vencidos = 0
   const agenda = []
+  const pagos = parciais(itens)
   for (const item of itens) {
     if(item.tipo==='banco'){
       const saldo = saldoBanco(item,itens)
@@ -84,7 +107,10 @@ export function calcular(itens, mes, hoje) {
     if (item.tipo === 'passivo') passivos = somar(passivos, item.valor)
     if (item.tipo !== 'conta' && item.tipo !== 'divida') continue
     // Os pagamentos já entram no caixa como saídas separadas.
-    for (const parcela of gerarParcelas(item, true)) {
+    const jaPago = abatido(item, pagos)
+    for (const inteira of gerarParcelas(item, true)) {
+      const parcela = jaPago && inteira.numero === (item.pagas ?? 0) + 1 ? { ...inteira, total: inteira.valor, valor: inteira.valor - jaPago } : inteira
+      if (parcela.valor <= 0) continue
       const atrasada = parcela.data < hoje
       agenda.push({ ...parcela, atrasada })
       passivos = somar(passivos, parcela.valor)

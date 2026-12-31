@@ -81,7 +81,7 @@ function Menu({ produto, area, ir, modulos, alertas, fechar, recolhido, alternar
   )
 }
 
-export function Estrutura({ produto, outro, lugar, previa, usuario, perfil, area, navegar, modulos = [], alertas, sair, children, aviso }) {
+export function Estrutura({ produto, outro, lugar, previa, usuario, perfil, area, navegar, modulos = [], alertas, sair, temConta, children, aviso }) {
   const painel = useRef(null)
   const principal = useRef(null)
   const anterior = useRef(area)
@@ -125,7 +125,7 @@ export function Estrutura({ produto, outro, lugar, previa, usuario, perfil, area
 
   const dock = menus[produto.id].dock.filter(([id]) => id === 'inicio' || modulos.includes(id))
   const propsMenu = { produto, area, ir, modulos, alertas }
-  const conta = <MenuPerfil {...{ produto, outro, lugar, usuario, perfil, previa, ir, sair }} ativo={area === 'perfil'} />
+  const conta = <MenuPerfil {...{ produto, outro, lugar, usuario, perfil, previa, ir, sair, temConta }} ativo={area} />
 
   return (
     <div className="ts-nav-layout" data-produto={produto.id} data-menu={recolhido ? 'fechado' : undefined}>

@@ -1,4 +1,4 @@
-import { categorias, iso } from './dados.js'
+import { iso, todasCategorias } from './dados.js'
 import { valorEmCentavos } from './financas.js'
 
 const regras = [
@@ -16,6 +16,23 @@ const regras = [
 export const normalizar = t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()
 export function sugerir(nome) {
   return regras.find(([,regra])=>regra.test(normalizar(nome)+' '))?.[0] || 'Outros'
+}
+
+// Na empresa, aluguel e luz não são "Casa": cada um tem a própria categoria.
+const daEmpresa = [
+  ['Aluguel', /aluguel|condominio/],
+  ['Água, luz e internet', /energia|\bagua |internet|\bluz |telefone/],
+  ['Marketing', /marketing|anuncio|propaganda|panfleto|\bads /],
+  ['Manutenção', /manutencao|conserto|reparo/],
+  ['Taxas bancárias', /tarifa|maquininha|taxa do cartao/],
+  ['Empréstimos', /emprestimo|financiamento/],
+  ['Retirada dos sócios', /retirada|distribuicao de lucro/],
+  ['Aporte dos sócios', /aporte/],
+]
+export function sugerirNaEmpresa(nome) {
+  const texto = normalizar(nome) + ' '
+  const categoria = /venda|recebimento/.test(texto) ? 'Vendas' : daEmpresa.find(([,regra]) => regra.test(texto))?.[0] || sugerir(nome)
+  return ['Casa','Lazer'].includes(categoria) ? 'Outros' : categoria
 }
 
 function separar(linha,delim) {
@@ -54,7 +71,7 @@ export function lerExtrato(texto, categoriaDe = sugerir) {
       !['','debito','credito','entrada','saida'].includes(tipoTexto) ||
       (bruto.startsWith('-') && ['entrada','credito'].includes(tipoTexto))) throw Error('Confira a data, o tipo e o valor do registro '+(i+1)+'.')
     const tipo=bruto.startsWith('-')||['debito','saida'].includes(tipoTexto)?'saida':'entrada'
-    const categoria=categorias.find(c=>normalizar(c)===normalizar(campos[col('categoria')]||''))||categoriaDe(nome)
+    const categoria=todasCategorias.find(c=>normalizar(c)===normalizar(campos[col('categoria')]||''))||categoriaDe(nome)
     return {nome,valor,data,tipo,categoria,id:crypto.randomUUID(),parcelas:1,pagas:0}
   })
 }

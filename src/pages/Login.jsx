@@ -8,7 +8,7 @@ import { Reenviar } from '../components/acesso/Reenviar'
 import { Inicio, TipoConta } from '../components/acesso/Inicio'
 import './Login.css'
 
-export function Login({ pj = false }) {
+export function Login({ pj = false, tarefa = false }) {
   const [visivel, setVisivel] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
@@ -41,8 +41,8 @@ export function Login({ pj = false }) {
   return (
     <Inicio voltar="/">
       <form className="login-email" onSubmit={entrar} method="post" aria-labelledby="titulo-login">
-        <h1 id="titulo-login">{pj ? 'Entrar na conta da empresa' : 'Entrar na conta pessoal'}</h1>
-        <TipoConta atual={pj ? 'pj' : 'pf'} />
+        <h1 id="titulo-login">{tarefa ? 'Entre para ver sua tarefa' : pj ? 'Entrar na conta da empresa' : 'Entrar na conta pessoal'}</h1>
+        {tarefa ? <p>Use o mesmo e-mail em que a tarefa chegou. Se ainda não tem conta, crie uma. É grátis para ver suas tarefas.</p> : <TipoConta atual={pj ? 'pj' : 'pf'} />}
         <label htmlFor="login-email">E-mail</label>
         <input id="login-email" type="email" name="email" autoComplete="username"
           placeholder={pj ? 'voce@empresa.com.br' : 'voce@exemplo.com'} required />
