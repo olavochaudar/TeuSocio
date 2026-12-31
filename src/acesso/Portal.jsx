@@ -10,6 +10,7 @@ import { EsqueletoPainel as Espera } from '../components/Esqueleto'
 import { buscarAmbientes, buscarPlanos, criarAmbiente, fonteNuvem } from './nuvem'
 import '../components/acesso/LoginSocial.css'
 import '../components/acesso/CriaçãoConta.css'
+import { LinksLegais } from '../legal/Links'
 import './Portal.css'
 
 const Header = lazy(() => import('../components/painel/Header').then(m => ({ default: m.Header })))
@@ -71,6 +72,7 @@ function Cartao({ titulo, sair, children }) {
     <h1>{titulo}</h1>
     {children}
     <button type="button" className="portal-sair" onClick={sair}>Sair da conta</button>
+    <LinksLegais novaAba />
   </section></main>
 }
 

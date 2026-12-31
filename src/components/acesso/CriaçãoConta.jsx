@@ -6,6 +6,7 @@ import { useRobo } from '../../acesso/useRobo'
 import { ArteConta } from './ArteConta'
 import { Reenviar } from './Reenviar'
 import { LoginSocial } from './LoginSocial'
+import { LinksLegais } from '../../legal/Links'
 import './CriaçãoConta.css'
 
 const camposPessoais = [
@@ -269,6 +270,7 @@ export const CriaçãoConta = ({ pj = false }) => {
               <p className="acesso-conta">Já é sócio? <a href={login}>{pj ? 'Entrar na conta PJ' : 'Entrar na minha conta'}</a></p>
               {etapa === 1 && <p className="acesso-conta">{pj ? <>Já usa o Teu Sócio Pessoal? <a href="/login-pj">Entre com o mesmo e-mail</a></> : <>É para uma empresa? <a href="/criar-conta-pj">Criar conta PJ</a></>}</p>}
               {!pj && etapa === 1 && <LoginSocial produto="pf" />}
+              <LinksLegais novaAba frase="Antes de criar a conta, leia os documentos:" />
             </div>
           </form>
 

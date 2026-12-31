@@ -4,6 +4,7 @@ import { Inicio } from './components/acesso/Inicio'
 import { Abertura } from './components/acesso/Abertura'
 import { EsqueletoEntrada, EsqueletoPainel } from './components/Esqueleto'
 import { acesso, avisoAuth, concluirRetorno, configurado, faltaCodigo } from './auth'
+import { paginas } from './legal/paginas'
 import { vigiar } from './acesso/ocioso'
 
 const pagina = window.location.pathname.toLowerCase().replace(/\/$/, '')
@@ -19,6 +20,7 @@ const NovaSenha = lazy(() => import('./pages/Senha').then(m => ({ default: m.Nov
 const Desafio = lazy(() => import('./pages/DuasEtapas').then(m => ({ default: m.Desafio })))
 const Portal = lazy(() => import('./acesso/Portal').then(m => ({ default: m.Portal })))
 const Demonstracao = lazy(() => import('./acesso/Demonstracao').then(m => ({ default: m.Demonstracao })))
+const PaginaLegal = __PAGINAS_LEGAIS__ ? lazy(() => import('./legal/PaginaLegal').then(m => ({ default: m.PaginaLegal }))) : null
 // Cada produto tem a própria demonstração. A prévia é o mesmo painel, com funções ainda em teste.
 const demonstracoes = { '/demonstracao': 'pf', '/demonstracao-pj': 'pj', ...(import.meta.env.DEV && { '/previa': 'pf', '/previa-pj': 'pj' }) }
 
@@ -82,6 +84,8 @@ function Telas() {
   const id = usuario?.id
   useEffect(() => { if (id) return vigiar(sair) }, [id])
 
+  // Documentos legais: abrem com ou sem conta.
+  if (PaginaLegal && paginas.some(p => p.rota === pagina)) return <PaginaLegal rota={pagina} />
   // Demonstração pública: dados fictícios, salvos só no aparelho. Não usa nem altera a sessão de quem tem conta.
   if (Object.hasOwn(demonstracoes, pagina)) return <Demonstracao id={demonstracoes[pagina]} />
   if (carregando) return <Esqueleto>Verificando acesso…</Esqueleto>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { PiArrowLeftBold, PiArrowRightBold, PiBriefcaseDuotone, PiUserDuotone } from 'react-icons/pi'
 import { LoginSocial } from './LoginSocial'
+import { LinksLegais } from '../../legal/Links'
 import './Inicio.css'
 
 const tipos = {
@@ -31,7 +32,7 @@ export function Inicio({ aviso, voltar, children }) {
           <img className="marca-mascote" src="/img/abertura.webp" alt="" width="461" height="654" />
           <img className="marca-nome" src="/img/abertura-nome.webp" alt="" width="694" height="132" />
         </a>
-        <div className="folha-inicio">{children ?? <Entrada aviso={aviso} />}</div>
+        <div className="folha-inicio">{children ?? <Entrada aviso={aviso} />}<LinksLegais /></div>
       </section>
     </main>
   )

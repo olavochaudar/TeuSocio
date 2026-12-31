@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { PiCamera, PiTrash, PiX } from 'react-icons/pi'
 import { guardar } from './regras/dados'
 import { ACEITOS, erroArquivo, fotoValida, LADO, mover, recorte } from './regras/foto'
+import { LinksLegais } from '../../legal/Links'
 import './estilos/Perfil.css'
 
 const deRegistro = ['movimentos', 'patrimonio', 'bancos', 'dividas', 'contas', 'metas', 'orcamento']
@@ -92,6 +93,7 @@ export function Perfil({ dados, salvar, produto, nomes, ativos, lugar, usuario }
         <button className="fin-btn">Salvar ferramentas</button>
       </form>
     </div>
+    <LinksLegais novaAba />
     {imagem && <Recortar imagem={imagem} usar={usar} fechar={() => setImagem(null)} />}
   </div>
 }

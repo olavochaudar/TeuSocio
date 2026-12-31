@@ -1,0 +1,6 @@
+.links-legais { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 18px; font-size: 13px; }
+.links-legais p { flex: 1 0 100%; margin: 0; color: #55685f; font-size: 13px; line-height: 1.5; text-align: center; }
+.links-legais.links-legais.links-legais a { display: inline-flex; align-items: center; min-height: 44px; color: #55685f; font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.links-legais.links-legais.links-legais a:hover { color: #006b41; }
+.links-legais.links-legais.links-legais a:focus-visible { outline: 3px solid #009b60; outline-offset: 2px; border-radius: 4px; }
+.links-legais.links-legais.links-legais a[aria-current] { color: #12261d; font-weight: 700; text-decoration: none; }

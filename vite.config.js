@@ -1,9 +1,12 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { publicar } from './src/legal/campos.js'
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [react()],
+  // As páginas legais só entram no site completas ou em versão provisória. No computador, aparecem sempre.
+  define: { __PAGINAS_LEGAIS__: JSON.stringify(command === 'serve' || publicar()) },
   build: {
     rolldownOptions: {
       output: {
@@ -14,4 +17,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))
