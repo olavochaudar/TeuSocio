@@ -1,7 +1,7 @@
 // Assinatura e exclusão da conta. Fica no menu do perfil e também para quem está sem plano.
 import { useEffect, useState } from 'react'
 import { PiCreditCard, PiTrash } from 'react-icons/pi'
-import { conferirSenha } from '../auth'
+import { conferirSenha, temDuasEtapas } from '../auth'
 import { avisoConta, dataLonga, PALAVRA, resumoDe } from '../acesso/conta'
 import { avisoEspera, espera, limparFalhas, registrarFalha } from '../acesso/protecao'
 import { useRobo } from '../acesso/useRobo'
@@ -82,19 +82,25 @@ function Excluir({ estado, fonte, usuario, fazer, ocupado }) {
     const { palavra, senha } = evento.currentTarget.elements
     if (palavra.value.trim().toUpperCase() !== PALAVRA) return setFalha('Digite ' + PALAVRA + ' para confirmar.')
     setFalha('')
+    let pedir = fonte.excluir
     if (comSenha) {
       const falta = espera()
       if (falta) return setFalha(avisoEspera(falta))
       setConferindo(true)
       try {
-        await robo.usar(t => conferirSenha(usuario.email, senha.value, t))
+        await robo.usar(t => conferirSenha(usuario.email, senha.value, t,
+          // Com duas etapas, a entrada que só tem a senha não vale: o banco confere a entrada principal.
+          temDuasEtapas(usuario) ? undefined : async recente => {
+            const resposta = await fonte.excluir(recente).then(() => null, e => e)
+            pedir = async () => { if (resposta) throw resposta }
+          }))
         limparFalhas()
       } catch (e) {
         if (e?.code === 'invalid_credentials') registrarFalha()
         return setFalha(e?.code === 'invalid_credentials' ? 'A senha está incorreta.' : 'Não foi possível conferir a senha agora. Nada foi alterado.')
       } finally { setConferindo(false) }
     }
-    if (await fazer(fonte.excluir, 'Pedido de exclusão recebido.')) setAberto(false)
+    if (await fazer(() => pedir(), 'Pedido de exclusão recebido.')) setAberto(false)
   }
 
   if (estado.excluir_em) return <section className="ct-cartao perigo" aria-labelledby="ct-excluir">

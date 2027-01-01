@@ -2,15 +2,21 @@
 import { comTarefas } from './recursos.js'
 import { lerEmpresa, vazia } from '../components/painel/regras/empresa.js'
 import { correioNuvem } from './correio.js'
+import { CONFERIR } from './vigia.js'
 import { novos } from '../components/painel/regras/produtos.js'
 
 const LOTE = 1000
+// Espera entre as tentativas quando a internet falha.
+const ESPERAS = [1000, 3000, 8000]
 
 export function paraLinha({ id, tipo, nome, valor, categoria, data, parcelas, pagas, area: _area, ...detalhes }) {
+  // O banco só aceita valor a partir de zero. Uma conta que começou no vermelho leva o valor nos detalhes.
+  if (tipo === 'banco' && valor < 0) { detalhes.negativo = -valor; valor = 0 }
   return { id, tipo, nome, valor_centavos: valor ?? null, categoria: categoria || 'Outros', data, parcelas: parcelas ?? 1, pagas: pagas ?? 0, detalhes }
 }
 export function paraItem(l, area) {
-  return { ...l.detalhes, id: l.id, tipo: l.tipo, nome: l.nome, valor: l.valor_centavos, categoria: l.categoria, data: l.data, parcelas: l.parcelas, pagas: l.pagas, area }
+  const { negativo, ...detalhes } = l.detalhes
+  return { ...detalhes, id: l.id, tipo: l.tipo, nome: l.nome, valor: l.tipo === 'banco' && negativo > 0 ? -negativo : l.valor_centavos, categoria: l.categoria, data: l.data, parcelas: l.parcelas, pagas: l.pagas, area }
 }
 const pessoa = ({ id, nome, cargo, salario, vinculo, dia, inicio, email, permissao }) => ({ id, nome, cargo, salario_centavos: salario, vinculo, dia, inicio, ...(comTarefas && { email: email || '', permissao: permissao || 'nenhuma' }) })
 const tarefa = ({ id, pessoaId, titulo, detalhes, data, hora, prioridade, situacao, avisar }) => ({ id, funcionario_id: pessoaId || null, titulo, detalhes: detalhes || '', data, hora: hora || '', prioridade: prioridade || 'normal', situacao: situacao || 'a_fazer', avisar: avisar !== false })
@@ -59,6 +65,21 @@ function ajustes({ itens: _itens, empresa, ...resto }) {
   return { ...resto, empresa: { ...imposto, ...extras(receber), ...fichas(contatos) } }
 }
 
+const objeto = v => v !== null && typeof v === 'object' && !Array.isArray(v)
+const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+// Junta os ajustes desta tela com os que outro aparelho gravou nesse meio tempo: só o que mudou aqui substitui o que está lá.
+export function juntar(antes, minha, atual) {
+  if (!objeto(minha) || !objeto(atual)) return minha
+  const base = objeto(antes) ? antes : {}
+  const r = { ...atual }
+  for (const k of new Set([...Object.keys(base), ...Object.keys(minha)])) {
+    if (igual(base[k], minha[k])) continue
+    if (minha[k] === undefined) delete r[k]
+    else r[k] = juntar(base[k], minha[k], atual[k])
+  }
+  return r
+}
+
 // Só o que mudou vai para o banco.
 export function diferenca(antes, depois, produto) {
   const m = {}
@@ -76,7 +97,7 @@ export function diferenca(antes, depois, produto) {
   return Object.keys(m).length ? m : null
 }
 
-export async function fonteNuvem({ cliente, produto, ambiente, usuario, leitura }) {
+export async function fonteNuvem({ cliente, produto, ambiente, usuario, leitura, esperas = ESPERAS }) {
   async function tudo(tabela) {
     const linhas = []
     for (let de = 0; ; de += LOTE) {
@@ -87,10 +108,18 @@ export async function fonteNuvem({ cliente, produto, ambiente, usuario, leitura 
     }
   }
   const pj = produto.id === 'pj'
+  const lerAjustes = () => cliente.from(produto.id + '_ajustes').select('dados').eq('ambiente_id', ambiente.id).then(({ data, error }) => { if (error) throw error; return data })
+  // Enquanto a tabela de tarefas não existir no banco, a empresa abre sem elas.
+  let temTarefas = pj && comTarefas
+  const lerTarefas = () => tudo('pj_tarefas').catch(e => {
+    if (!['PGRST205', '42P01'].includes(e?.code)) throw e
+    temTarefas = false
+    return []
+  })
   const [registros, [guardado], equipe, contatos, receber, tarefas = []] = await Promise.all([
     tudo(produto.id + '_registros'),
-    cliente.from(produto.id + '_ajustes').select('dados').eq('ambiente_id', ambiente.id).then(({ data, error }) => { if (error) throw error; return data }),
-    ...(pj ? ['pj_funcionarios', 'pj_contatos', 'pj_a_receber', ...(comTarefas ? ['pj_tarefas'] : [])].map(tudo) : []),
+    lerAjustes(),
+    ...(pj ? [...['pj_funcionarios', 'pj_contatos', 'pj_a_receber'].map(tudo), ...(comTarefas ? [lerTarefas()] : [])] : []),
   ])
   const inicio = novos(usuario, produto)
   if (pj && !inicio.perfil.empresa) inicio.perfil.empresa = ambiente.nome
@@ -105,6 +134,22 @@ export async function fonteNuvem({ cliente, produto, ambiente, usuario, leitura 
   }
 
   let atual = dados, fila = Promise.resolve(), pendentes = 0, falhou = '', avisar = () => {}
+  // Regravar a mesma mudança não duplica nada: o banco grava por identificador. Por isso dá para tentar de novo.
+  async function enviar(mudancas, antes) {
+    for (let vez = 0; ; vez++) {
+      try {
+        const pedido = { ...mudancas }
+        if (mudancas.ajustes) pedido.ajustes = juntar(antes, mudancas.ajustes, (await lerAjustes())[0]?.dados)
+        const { error, status } = await cliente.rpc('salvar_' + produto.id, { p_ambiente: ambiente.id, p_mudancas: pedido })
+        if (error) throw Object.assign(error, { status })
+        return
+      } catch (erro) {
+        const passageiro = !erro?.code || erro.status >= 500 || erro.status === 429
+        if (!passageiro || vez >= esperas.length) throw erro
+        await new Promise(r => setTimeout(r, esperas[vez]))
+      }
+    }
+  }
   const segurar = e => { if (pendentes) e.preventDefault() }
   return {
     dados, leitura, lugar: 'na sua conta',
@@ -115,7 +160,7 @@ export async function fonteNuvem({ cliente, produto, ambiente, usuario, leitura 
       if (error) throw error
       return data.map(l => paraItem(l, produto.area))
     },
-    ...(pj && comTarefas && {
+    ...(temTarefas && {
       correio: correioNuvem({ cliente, ambiente, funcoes: cliente.supabaseUrl, esperar: () => fila.then(() => !!falhou) }),
       // Relê as tarefas, sem atropelar uma gravação que começou no meio.
       async tarefasAgora() {
@@ -136,17 +181,20 @@ export async function fonteNuvem({ cliente, produto, ambiente, usuario, leitura 
       if (leitura) return 'Sua assinatura não está em dia. Você pode ver e exportar os dados, mas não alterar.'
       if (falhou) return falhou
       const mudancas = diferenca(atual, depois, produto)
+      if (!temTarefas && mudancas?.tarefas) return 'As tarefas da equipe ainda não estão ligadas na sua conta. Nada foi alterado.'
+      const antes = ajustes(atual)
       atual = depois
       if (!mudancas) return ''
       pendentes++
       fila = fila.then(async () => {
         if (falhou) return
-        const { error } = await cliente.rpc('salvar_' + produto.id, { p_ambiente: ambiente.id, p_mudancas: mudancas })
-        if (error) throw error
+        await enviar(mudancas, antes)
       }).catch(erro => {
         falhou = erro?.code === '42501' ? 'Sua assinatura não está em dia, e a última alteração não foi salva. Recarregue a página.'
           : 'A última alteração não foi salva na sua conta. Confira a internet e recarregue a página.'
         avisar(falhou)
+        // A recusa pode ser porque este aparelho foi desconectado.
+        if (erro?.code === '42501') window.dispatchEvent?.(new Event(CONFERIR))
       }).finally(() => { pendentes-- })
       return ''
     },

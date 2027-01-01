@@ -114,7 +114,7 @@ export function Painel({automatico,todos,gravar,area,pedido,perfil,ativos,nomes,
         </article>
         {itens.some(i=>['banco','investimento'].includes(i.tipo)) && <article className="fin-card fin-wide">
           <h2>Saldos incluídos automaticamente</h2>
-          {itens.filter(i=>['banco','investimento'].includes(i.tipo)).map(i=>linha(i,i.tipo==='banco'?'Conta bancária':'Investimento',dinheiro(i.tipo==='banco'?saldoBanco(i,itens):i.valor),i.tipo==='banco'?null:acoes(i)))}
+          {itens.filter(i=>['banco','investimento'].includes(i.tipo)).map(i=>linha(i,i.tipo==='banco'?'Conta bancária':'Investimento',dinheiro(i.tipo==='banco'?saldoBanco(i,itens,hoje):i.valor),i.tipo==='banco'?null:acoes(i)))}
         </article>}
         {['ativo','passivo'].map(t=><article key={t} className="fin-card">
           <div className="fin-row"><h2>{t==='ativo'?'Meus ativos':'Outros passivos'}</h2><button className="fin-link" onClick={()=>abrir({tipo:t})}><PiPlus/> Adicionar</button></div>

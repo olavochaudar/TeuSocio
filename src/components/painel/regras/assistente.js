@@ -41,8 +41,8 @@ export function responder(texto, itens, mes, hoje) {
   if (/saldo.*banc|nas contas/.test(q)) {
     const contas = doTipo('banco')
     return {
-      rotulo: 'Total nas contas bancárias', valor: somar(contas, b => saldoBanco(b, itens)),
-      linhas: contas.slice(0, LINHAS).map(b => ({ nome: b.nome, valor: saldoBanco(b, itens) })), ir: ['bancos', 'Ver contas e cartões'],
+      rotulo: 'Total nas contas bancárias', valor: somar(contas, b => saldoBanco(b, itens, hoje)),
+      linhas: contas.slice(0, LINHAS).map(b => ({ nome: b.nome, valor: saldoBanco(b, itens, hoje) })), ir: ['bancos', 'Ver contas e cartões'],
     }
   }
   if (/fatura|cartao|cartoes/.test(q)) {

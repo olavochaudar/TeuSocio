@@ -13,7 +13,7 @@ export function Login({ pj = false, tarefa = false }) {
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
   const [recusado, setRecusado] = useState('')
-  // Depois de 5 erros, o servidor pede o código que chega por e-mail. Aqui ficam o e-mail e a senha digitados.
+  // Com a conta bloqueada (5 senhas erradas), o servidor pede o código que chega por e-mail. Aqui ficam o e-mail e a senha digitados.
   const [pedido, setPedido] = useState(null)
   const robo = useRobo()
 

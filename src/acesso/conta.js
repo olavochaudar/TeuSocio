@@ -3,15 +3,16 @@ export const PALAVRA = 'EXCLUIR'
 const DIA = 86400000
 
 export function contaNuvem(conexao) {
-  async function rpc(nome, dados) {
-    const { data, error } = await (await conexao).rpc(nome, dados)
+  async function rpc(nome, dados, por = conexao) {
+    const { data, error } = await (await por).rpc(nome, dados)
     if (error) throw error
     return data
   }
   return {
     ler: () => rpc('conta_estado'),
     renovar: (ambiente, sim) => rpc('conta_renovacao', { p_ambiente: ambiente, p_renovar: sim }),
-    excluir: () => rpc('conta_excluir'),
+    // O banco só aceita de quem entrou há poucos minutos; `recente` é a entrada feita ao conferir a senha.
+    excluir: recente => rpc('conta_excluir', undefined, recente),
     desistir: () => rpc('conta_desistir'),
   }
 }
@@ -44,6 +45,7 @@ export function avisoConta(erro) {
   if (/cobranca_externa/.test(erro?.message)) return 'Esta assinatura tem cobrança ligada e não pode ser cancelada por aqui ainda. Fale com o atendimento.'
   if (/conta_administradora/.test(erro?.message)) return 'A conta que administra o Teu Sócio não pode ser excluída por aqui.'
   if (erro?.code === 'PGRST202') return 'Esta função ainda não está ligada.'
+  if (/entrada_antiga/.test(erro?.message)) return 'Para sua segurança, saia da conta, entre de novo e repita o pedido em até 10 minutos.'
   if (erro?.code === '42501') return 'Sua entrada venceu. Saia da conta, entre de novo e repita.'
   return 'Não foi possível concluir agora. Nada foi alterado. Tente de novo em instantes.'
 }

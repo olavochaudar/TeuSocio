@@ -1,4 +1,4 @@
-// Etapa extra do login depois de 5 erros: o código que chega no e-mail da conta.
+// Desbloqueio da conta depois de 5 senhas erradas: o código que chega no e-mail da conta.
 import { useEffect, useState } from 'react'
 import { avisoAuth, entrarComEmail } from '../../auth'
 import { mascararEmail, relogio } from '../../acesso/codigo'
@@ -45,7 +45,7 @@ export function CodigoEmail({ email, senha, voltar }) {
   }
 
   // "Se houver conta": a tela não revela se o e-mail tem cadastro.
-  return <TelaCodigo linha={<>Se houver conta, enviamos para <strong>{mascararEmail(email)}</strong></>}>
+  return <TelaCodigo titulo="Acesso bloqueado" linha={<>Foram 5 senhas erradas. Para desbloquear, digite o código. Se houver conta, enviamos para <strong>{mascararEmail(email)}</strong></>}>
     <CampoCodigo id="codigo-email" rotulo="Código de 6 números enviado por e-mail" conferir={conferir} travado={reenviando} foco>
       {ocupado => <div className="codigo-acoes">
         {robo.campo}

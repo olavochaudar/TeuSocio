@@ -9,7 +9,7 @@ import { nomeDoServico, servicoDe, servicos } from './regras/servicos'
 import { somarDias } from './regras/contatos'
 import { tipos, curta, iso } from './regras/dados'
 import { decimal, moeda, valorEmCentavos } from './regras/financas'
-import { abatido, parcelasDe, parciais, ultimoPagamento } from './regras/motor'
+import { abatido, compromissoDe, desfazerPagamento, parcelasDe, parciais, ultimoPagamento } from './regras/motor'
 import { lerBaixa, lerDetalhes } from './regras/baixa'
 import { CamposBaixa, MaisDetalhes, useAnexos } from './empresa/Detalhes'
 
@@ -67,14 +67,20 @@ export function Editor({editor,itens,contatos=[],centros=[],palavras,fechar,grav
   const proxima = cobrar && parcelasDe(item)[item.pagas]
   const jaPago = cobrar ? abatido(item,parciais(itens)) : 0
   const ultimo = estornar && ultimoPagamento(item,itens)
-  const titulo = excluir?'Excluir registro?':cobrar?'Anotar pagamento feito':estornar?'Desfazer pagamento?':item?'Editar registro':'Novo registro'
+  // Excluir um pagamento reabre a conta que ele pagou.
+  const pago = excluir && compromissoDe(item,itens)
+  const semPagamento = pago && desfazerPagamento(item,itens)
+  const titulo = pago?'Desfazer pagamento?':excluir?'Excluir registro?':cobrar?'Anotar pagamento feito':estornar?'Desfazer pagamento?':item?'Editar registro':'Novo registro'
 
   function salvar(e) {
     e.preventDefault()
     const f = Object.fromEntries(new FormData(e.currentTarget))
     if(item?.cartaoId || item?.tipo==='transferencia')return setErro('Abra a carteira para alterar este registro.')
     let novos
-    if (excluir) {
+    if (pago) {
+      if (!semPagamento) return
+      novos = semPagamento
+    } else if (excluir) {
       novos = itens.filter(i=>i.id!==item.id).map(i=>i.origem===item.id?{...i,origem:null,desconto:undefined,parcial:undefined}:i)
     } else if (cobrar) {
       const {erro:problema,...baixa} = daEmpresa ? lerBaixa(f.valor,proxima.valor-jaPago,f.resto) : {valor:proxima.valor}
@@ -136,8 +142,9 @@ export function Editor({editor,itens,contatos=[],centros=[],palavras,fechar,grav
     else anexos.confirmar()
   }
   return <Janela titulo={titulo} fechar={fechar} salvar={salvar} erro={erro} perigo={excluir}
-    acao={excluir?'Confirmar exclusão':estornar?'Desfazer pagamento':cobrar?'Salvar anotação':'Salvar registro'}>
-    {excluir ? <p>Remover “{item.nome}”? {fixo && 'As saídas já registradas serão mantidas.'}</p> :
+    acao={pago?semPagamento&&'Desfazer pagamento':excluir?'Confirmar exclusão':estornar?'Desfazer pagamento':cobrar?'Salvar anotação':'Salvar registro'}>
+    {pago ? <p>{semPagamento ? <>Este registro é um pagamento de “{pago.nome}”. {moeda(item.valor)} sai do extrato e o valor volta a ficar em aberto.</> : <>Há um pagamento mais recente de “{pago.nome}”. Desfaça o mais recente primeiro.</>}</p> :
+      excluir ? <p>Remover “{item.nome}”? {fixo && 'As saídas já registradas serão mantidas.'}</p> :
       estornar ? <p>O último pagamento de {moeda(ultimo.valor)} de “{item.nome}” voltará a ficar em aberto. A saída correspondente será retirada do extrato.</p> :
       cobrar ? <>
         <p>{item.nome} · {proxima.numero}/{item.parcelas} · Vencimento em {curta(proxima.data)}</p>

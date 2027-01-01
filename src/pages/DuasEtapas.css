@@ -6,3 +6,6 @@
 .duas-link { min-height: 44px; padding: 0 8px; border: none; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 .duas-qr { display: block; padding: 10px; border-radius: 12px; background: white; }
 .duas-etapas code { overflow-wrap: anywhere; user-select: all; }
+
+.duas-desbloquear { display: grid; gap: 14px; }
+.duas-desbloquear .fin-form { display: grid; gap: 14px; }

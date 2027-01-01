@@ -47,7 +47,8 @@ export function avisoAuth(erro) {
     case 'invalid_credentials': return 'E-mail ou senha inválidos'
     case 'mfa_verification_failed': return 'Código incorreto. Confira no aplicativo e digite de novo.'
     case 'codigo_invalido': return 'Código ou senha incorretos. Confira e digite de novo.'
-    case 'codigo_email': return 'Muitas tentativas com a senha errada. Aguarde 15 minutos e tente de novo.'
+    case 'conta_bloqueada': return 'Acesso bloqueado depois de 5 senhas erradas. Digite a senha certa para receber o código de desbloqueio no seu e-mail. Se não lembra, toque em Esqueci minha senha.'
+    case 'codigo_email': return 'Sua conta está bloqueada depois de 5 senhas erradas. Saia e entre de novo para desbloquear com o código do seu e-mail.'
     case 'weak_password': return 'Esta senha é fraca. Escolha uma mais longa, com letras e números.'
     case 'provider_disabled': return 'Esta forma de entrar ainda não está disponível. Use seu e-mail e senha.'
     case 'same_password': return 'Escolha uma senha diferente da atual.'
@@ -126,11 +127,13 @@ export async function trocarSenha(senha, atual) {
 
 // Quem pega o aparelho aberto não troca a senha sem saber a atual. A conferência é um login à parte,
 // que passa pelo mesmo limite de tentativas e é encerrado em seguida, sem mexer na sessão em uso.
-export async function conferirSenha(email, senha, captchaToken) {
-  const { auth } = await criar({ persistSession: false, autoRefreshToken: false, storageKey: 'teusocio-conferir' })
+// `usar` recebe essa entrada recém-feita, para o que o banco só aceita de quem acabou de entrar.
+export async function conferirSenha(email, senha, captchaToken, usar) {
+  const novo = await criar({ persistSession: false, autoRefreshToken: false, storageKey: 'teusocio-conferir' })
+  const { auth } = novo
   const { error } = await auth.signInWithPassword({ email, password: senha, options: { captchaToken } })
   if (error) throw error
-  await auth.signOut({ scope: 'local' })
+  try { await usar?.(novo) } finally { await auth.signOut({ scope: 'local' }) }
 }
 
 // Aparelhos conectados. O banco só mostra e encerra as sessões da própria pessoa.
@@ -141,6 +144,12 @@ async function chamar(nome, dados) {
 }
 export const listarAparelhos = () => chamar('minhas_sessoes')
 export const encerrarAparelho = id => chamar('encerrar_sessao', { p_id: id })
+// Acessos que a pessoa ainda não reconheceu e tentativas bloqueadas.
+export const avisosDeAcesso = () => chamar('avisos_de_acesso')
+// 'livre', 'ativar' (falta a verificação em duas etapas) ou 'bloqueada' (falta o código do e-mail).
+// Quem barra os dados é o banco. Sem resposta, a tela segue e o banco continua decidindo.
+export const estadoBloqueio = () => chamar('estado_bloqueio').catch(() => 'livre')
+export const reconhecerAcessos = ate => chamar('reconhecer_acessos', { p_ate: ate })
 export async function sairDosOutros() {
   const { error } = await (await acesso).signOut({ scope: 'others' })
   if (error) throw error
@@ -179,6 +188,7 @@ export function concluirRetorno() {
 
 // Verificação em duas etapas (aplicativo autenticador). Quem exige o código de verdade é o banco.
 const ativos = usuario => (usuario?.factors || []).filter(f => f.factor_type === 'totp' && f.status === 'verified')
+export const temDuasEtapas = usuario => ativos(usuario).length > 0
 export function faltaCodigo(sessao) {
   if (!ativos(sessao?.user).length) return false
   try {
@@ -211,7 +221,9 @@ export async function iniciarFator() {
 export async function sessaoEncerrada() {
   const auth = await acesso
   const { error } = await auth.getUser()
-  if (error?.status !== 401 && error?.status !== 403) return false
+  // A biblioteca troca a recusa por "sessão ausente" e já limpa o aparelho.
+  const ausente = error?.name === 'AuthSessionMissingError' || error?.code === 'session_not_found'
+  if (!ausente && error?.status !== 401 && error?.status !== 403) return false
   await auth.signOut({ scope: 'local' })
   return true
 }

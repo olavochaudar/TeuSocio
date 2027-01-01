@@ -3,8 +3,9 @@ import { Login } from './pages/Login'
 import { Inicio } from './components/acesso/Inicio'
 import { Abertura } from './components/acesso/Abertura'
 import { EsqueletoEntrada, EsqueletoPainel } from './components/Esqueleto'
-import { acesso, avisoAuth, concluirRetorno, configurado, faltaCodigo } from './auth'
+import { acesso, avisoAuth, avisosDeAcesso, concluirRetorno, configurado, estadoBloqueio, faltaCodigo, sessaoEncerrada } from './auth'
 import { vigiar } from './acesso/ocioso'
+import { vigiarAcesso } from './acesso/vigia'
 import { passar } from './acesso/codigo'
 import { comTarefas } from './acesso/recursos'
 import { capturarVolta } from './acesso/google'
@@ -27,7 +28,9 @@ const Cadastro = lazy(() => baixarCadastro().then(m => ({ default: m.Cadastro })
 const CriaçãoConta = lazy(() => baixarConta().then(m => ({ default: m.CriaçãoConta })))
 const EsqueciSenha = lazy(() => import('./pages/Senha').then(m => ({ default: m.EsqueciSenha })))
 const NovaSenha = lazy(() => import('./pages/Senha').then(m => ({ default: m.NovaSenha })))
+const AvisoAcesso = lazy(() => import('./acesso/AvisoAcesso').then(m => ({ default: m.AvisoAcesso })))
 const Desafio = lazy(() => import('./pages/DuasEtapas').then(m => ({ default: m.Desafio })))
+const AtivarParaDesbloquear = lazy(() => import('./pages/DuasEtapas').then(m => ({ default: m.AtivarParaDesbloquear })))
 const Portal = lazy(() => import('./acesso/Portal').then(m => ({ default: m.Portal })))
 const MinhasTarefas = lazy(() => import('./acesso/MinhasTarefas').then(m => ({ default: m.MinhasTarefas })))
 const Demonstracao = lazy(() => import('./acesso/Demonstracao').then(m => ({ default: m.Demonstracao })))
@@ -44,6 +47,10 @@ export default function App() {
 }
 
 function Telas() {
+  const [avisos, setAvisos] = useState(null)
+  const [desconectado, setDesconectado] = useState('')
+  // De quem é a resposta e qual foi: 'livre', 'ativar' ou 'bloqueada'.
+  const [bloqueio, setBloqueio] = useState({})
   const [usuario, setUsuario] = useState(null)
   const [carregando, setCarregando] = useState(configurado || retorno)
   const [aviso, setAviso] = useState('')
@@ -98,6 +105,32 @@ function Telas() {
   const id = usuario?.id
   useEffect(() => { if (id) return vigiar(sair) }, [id])
 
+  // Este aparelho perdeu o acesso (senha trocada ou saída pedida em outro): a tela com os dados fecha sozinha.
+  const estado = bloqueio.id === id ? bloqueio.estado : ''
+  // Conta bloqueada por senhas erradas: o banco não mostra nada até as duas provas. Aqui só se escolhe a tela.
+  const perguntar = !!id && !codigo && !recuperar && !carregando
+  useEffect(() => {
+    if (!perguntar) return
+    let ativo = true
+    estadoBloqueio().then(async estado => {
+      if (!ativo) return
+      if (estado !== 'bloqueada') return setBloqueio({ id, estado })
+      setDesconectado('Sua conta está bloqueada depois de 5 senhas erradas. Entre com seu e-mail e sua senha para receber o código de desbloqueio.')
+      await (await acesso).signOut({ scope: 'local' })
+    })
+    return () => { ativo = false }
+  }, [perguntar, id])
+
+  const conectado = !!id && !codigo && estado === 'livre'
+  useEffect(() => {
+    // Anota aqui, porque sair da sessão já desmonta esta conferência.
+    const encerrada = async () => { const saiu = await sessaoEncerrada(); if (saiu) setDesconectado('Este aparelho foi desconectado da sua conta. Entre de novo para continuar.'); return saiu }
+    if (!conectado) return
+    return vigiarAcesso({ buscar: avisosDeAcesso, encerrada }, r => {
+      if (r.avisos !== undefined) setAvisos(r.avisos)
+    })
+  }, [conectado, id])
+
   // Documentos legais: abrem com ou sem conta.
   if (PaginaLegal && paginas.some(p => p.rota === pagina)) return <PaginaLegal rota={pagina} />
   // Demonstração pública: dados fictícios, salvos só no aparelho. Não usa nem altera a sessão de quem tem conta.
@@ -105,12 +138,16 @@ function Telas() {
   if (carregando) return <Esqueleto>Verificando acesso…</Esqueleto>
   if (usuario && codigo) return <Desafio {...{ usuario, sair }} />
   if (usuario && recuperar) return <NovaSenha {...{ usuario, sair }} pronto={() => setRecuperar(false)} />
+  if (usuario && estado === 'ativar') return <AtivarParaDesbloquear sair={sair} pronto={() => estadoBloqueio().then(e => setBloqueio({ id, estado: e }))} />
+  if (usuario && estado !== 'livre') return <Esqueleto>Verificando acesso…</Esqueleto>
   if (usuario && querTarefa) return <MinhasTarefas key={usuario.id} {...{ usuario, sair }} />
   if (comTarefas && usuario && retorno && !aviso && esperandoTarefa()) {
     window.location.replace(esperandoTarefa())
     return <Esqueleto>Abrindo a tarefa…</Esqueleto>
   }
-  const portal = usuario && <Portal key={usuario.id} {...{ usuario, pagina, sair, aviso }} />
+  if (!usuario && desconectado) return <Inicio aviso={desconectado} />
+  const portal = usuario && <><Portal key={usuario.id} {...{ usuario, pagina, sair, aviso }} />
+    {avisos && <Suspense fallback={null}><AvisoAcesso key={avisos.ate} {...{ avisos, usuario }} fechar={() => setAvisos(null)} /></Suspense>}</>
   if (usuario) return portal
   if (querTarefa) return <Login tarefa />
   if (pagina === '/login' || pagina === '/pf') return <Login />

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { avisoAuth, conferirCodigo, desativarFator, iniciarFator, listarFatores } from '../auth'
 import { CampoCodigo } from '../components/acesso/CampoCodigo'
 import { TelaCodigo } from '../components/acesso/TelaCodigo'
+import { Inicio } from '../components/acesso/Inicio'
 import './DuasEtapas.css'
 
 export function Desafio({ usuario, sair }) {
@@ -23,6 +24,41 @@ export function Desafio({ usuario, sair }) {
       {ocupado => <div className="codigo-acoes"><button type="button" className="codigo-link" disabled={ocupado} onClick={sair}>Sair e usar outra conta</button></div>}
     </CampoCodigo>
   </TelaCodigo>
+}
+
+function Cadastrar({ novo, ativado, cancelar }) {
+  return <div className="fin-form">
+    <p>1. No aplicativo autenticador (Google Authenticator, Microsoft Authenticator ou outro), leia este código.</p>
+    <img className="duas-qr" src={novo.totp.qr_code} alt="Código QR para o aplicativo autenticador" width="180" height="180" />
+    <details><summary>Não consigo ler o código</summary><p>Digite esta chave no aplicativo: <code>{novo.totp.secret}</code></p></details>
+    <p>2. Digite os 6 números que apareceram. A conferência é automática.</p>
+    <CampoCodigo key={novo.id} id="codigo-ativar" rotulo="Código de 6 números do aplicativo autenticador" conferir={c => conferirCodigo(novo.id, c)} pronto={ativado}>
+      {ocupado => <button type="button" className="duas-link" disabled={ocupado} onClick={cancelar}>Cancelar</button>}
+    </CampoCodigo>
+  </div>
+}
+
+// Último passo do desbloqueio para quem ainda não tinha as duas etapas. O banco só libera os dados depois dele.
+export function AtivarParaDesbloquear({ pronto, sair }) {
+  const [novo, setNovo] = useState(null)
+  const [ocupado, setOcupado] = useState(false)
+  const [erro, setErro] = useState('')
+  async function comecar() {
+    setOcupado(true)
+    setErro('')
+    try { setNovo(await iniciarFator()) } catch (e) { setErro(avisoAuth(e)) } finally { setOcupado(false) }
+  }
+  return <Inicio>
+    <section className="duas-etapas duas-desbloquear" aria-labelledby="titulo-desbloquear">
+      <h1 id="titulo-desbloquear">Falta um passo para desbloquear</h1>
+      {novo ? <Cadastrar novo={novo} ativado={pronto} cancelar={() => setNovo(null)} /> : <>
+        <p>O código do e-mail está certo. Agora ative a verificação em duas etapas. Nas próximas entradas, além da senha, vamos pedir o código do aplicativo autenticador do seu celular.</p>
+        {erro && <p role="alert" className="erro-acesso">{erro}</p>}
+        <button type="button" className="botao-acesso principal" disabled={ocupado} onClick={comecar}>{ocupado ? 'Abrindo…' : 'Ativar e desbloquear'}</button>
+        <button type="button" className="duas-link" disabled={ocupado} onClick={sair}>Sair e fazer depois</button>
+      </>}
+    </section>
+  </Inicio>
 }
 
 export function DuasEtapas() {
@@ -63,15 +99,7 @@ export function DuasEtapas() {
         ? <><button type="button" className="fin-btn" disabled={ocupado} onClick={() => desligar(f.id)}>Confirmar remoção</button><button type="button" className="duas-link" onClick={() => setRemover('')}>Cancelar</button></>
         : <button type="button" className="duas-link" onClick={() => setRemover(f.id)}>Remover</button>}
     </div>)}
-    {novo && <div className="fin-form">
-      <p>1. No aplicativo autenticador (Google Authenticator, Microsoft Authenticator ou outro), leia este código.</p>
-      <img className="duas-qr" src={novo.totp.qr_code} alt="Código QR para o aplicativo autenticador" width="180" height="180" />
-      <details><summary>Não consigo ler o código</summary><p>Digite esta chave no aplicativo: <code>{novo.totp.secret}</code></p></details>
-      <p>2. Digite os 6 números que apareceram. A conferência é automática.</p>
-      <CampoCodigo key={novo.id} id="codigo-ativar" rotulo="Código de 6 números do aplicativo autenticador" conferir={c => conferirCodigo(novo.id, c)} pronto={ativado}>
-        {ocupado => <button type="button" className="duas-link" disabled={ocupado} onClick={() => setNovo(null)}>Cancelar</button>}
-      </CampoCodigo>
-    </div>}
+    {novo && <Cadastrar novo={novo} ativado={ativado} cancelar={() => setNovo(null)} />}
     {ativos && !novo && <button type="button" className="fin-btn" disabled={ocupado} onClick={() => fazer(async () => setNovo(await iniciarFator()))}>
       {ativos.length ? 'Adicionar outro aparelho' : 'Ativar'}</button>}
     {ativos?.length === 1 && <p>Cadastre um segundo aparelho. Se você perder o único, só o suporte consegue liberar a conta.</p>}

@@ -16,7 +16,7 @@ import { marcaDoBanco, nomeDe } from './regras/marcas'
 import { fundo } from './regras/cores'
 import { saldoBanco } from './regras/bancos'
 import { evolucaoDoSaldo } from './regras/evolucao'
-import { valorEmCentavos } from './regras/financas'
+import { saldoEmCentavos } from './regras/financas'
 import { conferir, diasDesde, semConta, sobra, vincular } from './regras/contas'
 import './estilos/Contas.css'
 import './estilos/Bolso.css'
@@ -53,12 +53,8 @@ function Conferir({ banco, todos, hoje, exibir, gravar, fechar }) {
   const [texto, setTexto] = useState('')
   const [modo, setModo] = useState('acertar')
   const [erro, setErro] = useState('')
-  const atual = saldoBanco(banco, todos)
-  const limpo = texto.trim().replace('−', '-')
-  const negativo = limpo.startsWith('-')
-  const semSinal = limpo.replace(/^-\s*/, '')
-  const valor = /^0+(,0{1,2})?$/.test(semSinal) ? 0 : valorEmCentavos(semSinal)
-  const informado = valor == null ? null : negativo ? -valor : valor
+  const atual = saldoBanco(banco, todos, hoje)
+  const informado = saldoEmCentavos(texto)
   const diferenca = informado == null ? null : informado - atual
   function salvar(e) {
     e.preventDefault()
@@ -83,7 +79,7 @@ function Conferir({ banco, todos, hoje, exibir, gravar, fechar }) {
   </Janela>
 }
 
-function Vincular({ banco, soltos, todos, exibir, gravar, fechar }) {
+function Vincular({ banco, soltos, todos, hoje, exibir, gravar, fechar }) {
   const [fora, setFora] = useState([])
   const [manter, setManter] = useState(true)
   const [erro, setErro] = useState('')
@@ -91,7 +87,7 @@ function Vincular({ banco, soltos, todos, exibir, gravar, fechar }) {
   function salvar(e) {
     e.preventDefault()
     if (!ids.length) return setErro('Marque pelo menos um lançamento.')
-    const falha = gravar(vincular(ids, banco, todos, manter))
+    const falha = gravar(vincular(ids, banco, todos, manter, hoje))
     if (falha) setErro(falha)
     else fechar()
   }
@@ -194,7 +190,7 @@ function Detalhe({ bancos, cartoes: todosCartoes, atual, emAberto, fatura, escol
       {lista.length + cartoes.length >= COM_SELETOR && <SeletorCartao cartoes={[...lista, ...cartoes]} atual={atual} escolher={escolher} novo={() => abrir(atual.tipo)} />}
       <div className="co-trilho" ref={trilho} onScroll={deslizar} role="group" aria-label={ehCartao ? 'Seus cartões' : 'Suas contas'}>
         {lista.map(b => <button type="button" className="co-cartao" key={b.id} data-id={b.id} data-atual={b === atual || undefined} aria-pressed={b === atual} style={fundo(b)} onClick={() => escolher(b.id)}>
-          <span className="co-topo"><Marca id={marcaDoBanco(b)} /><span><b>{b.nome}</b><small>Conta bancária</small></span><strong>{exibir(saldoBanco(b, todos))}</strong></span>
+          <span className="co-topo"><Marca id={marcaDoBanco(b)} /><span><b>{b.nome}</b><small>Conta bancária</small></span><strong>{exibir(saldoBanco(b, todos, hoje))}</strong></span>
           <span className="co-base"><span><small>Entrou</small><b>{exibir(daContaNoMes(b, 'entrada'))}</b></span><span><small>Saiu</small><b>{exibir(daContaNoMes(b, 'saida'))}</b></span></span>
         </button>)}
         {cartoes.map(c => <button type="button" className={c === atual ? 'co-cartao co-visual' : 'co-cartao'} key={c.id} data-id={c.id} data-atual={c === atual || undefined} aria-pressed={c === atual} style={fundo(c)} onClick={() => escolher(c.id)}>
@@ -212,7 +208,7 @@ function Detalhe({ bancos, cartoes: todosCartoes, atual, emAberto, fatura, escol
         <div><small>{atual.bandeira ? nomeDe(atual.bandeira) : ehCartao ? 'Cartão' : 'Conta bancária'}</small>{acoes(atual)}</div>
       </div> : <div className="co-saldo">
         <span>Saldo no {atual.nome}</span>
-        <strong><Numero>{exibir(saldoBanco(atual, todos))}</Numero></strong>
+        <strong><Numero>{exibir(saldoBanco(atual, todos, hoje))}</Numero></strong>
         <div><small>{conferencia(atual, hoje)}</small>{acoes(atual)}</div>
       </div>}
       <Atalhos rotulo={'Ações do ' + atual.nome} itens={ehCartao ? [
@@ -238,12 +234,12 @@ function Detalhe({ bancos, cartoes: todosCartoes, atual, emAberto, fatura, escol
       <p className="co-nota">O Teu Sócio só anota: não faz Pix, transferência nem pagamento.</p>
     </div>
     {janela === 'conferir' && <Conferir banco={atual} {...{ todos, hoje, exibir, gravar }} fechar={() => setJanela(null)} />}
-    {janela === 'vincular' && <Vincular banco={atual} {...{ soltos, todos, exibir, gravar }} fechar={() => setJanela(null)} />}
+    {janela === 'vincular' && <Vincular banco={atual} {...{ soltos, todos, hoje, exibir, gravar }} fechar={() => setJanela(null)} />}
   </div>
 }
 
 function Panorama({ bancos, itens, mes, hoje, agenda, oculto, exibir, ativos, navegar }) {
-  const saldo = bancos.reduce((s, b) => s + saldoBanco(b, itens), 0)
+  const saldo = bancos.reduce((s, b) => s + saldoBanco(b, itens, hoje), 0)
   const daConta = new Set(bancos.map(b => b.id))
   const fluxo = tipo => total(itens.filter(i => i.tipo === tipo && daConta.has(i.bancoId) && i.data.startsWith(mes)))
   const { contas, quantidade, livre } = sobra(saldo, agenda, hoje)
@@ -285,7 +281,7 @@ function Recentes({ titulo, linhas, vazio }) {
 const abas = [['cartoes', 'Cartões'], ['contas', 'Contas'], ['categorias', 'Categorias'], ['estatisticas', 'Estatísticas']]
 
 export function Contas(props) {
-  const { bancos, cartoes, atual, escolher, inicial, foco, convite, conectadas, itens, todos, abrir, exibir, mes, mesNome, emAberto, aPagar, registravel, registrar } = props
+  const { bancos, cartoes, atual, escolher, inicial, foco, convite, conectadas, itens, todos, abrir, exibir, hoje, mes, mesNome, emAberto, aPagar, registravel, registrar } = props
   const [aba, setAba] = useState(inicial)
   const barra = useRef(null)
   const vista = atual ? (atual.tipo === 'cartao' ? 'cartoes' : 'contas') : aba
@@ -313,8 +309,8 @@ export function Contas(props) {
       <div className="bv-bolso">
         {cartao ? <Bolso key="cartoes" itens={cartoes} rotulo="Total devido" valor={exibir(somar(cartoes, emAberto))} ver={quantos(cartoes.length, 'cartão', 'cartões')} abrir={escolher}
           detalhe={c => c.bandeira ? nomeDe(c.bandeira) : 'Crédito'} rodape={cartoes.length > 0 && 'Em ' + mesNome + ': ' + exibir(somar(cartoes, aPagar))} novo={() => abrir('cartao')} textoNovo="Adicionar cartão" />
-          : <Bolso key="contas" itens={bancos} rotulo="Saldo total" valor={exibir(somar(bancos, b => saldoBanco(b, todos)))} ver={quantos(bancos.length, 'conta', 'contas')} abrir={escolher}
-            detalhe={b => exibir(saldoBanco(b, todos))} novo={() => abrir('banco')} textoNovo="Adicionar conta" />}
+          : <Bolso key="contas" itens={bancos} rotulo="Saldo total" valor={exibir(somar(bancos, b => saldoBanco(b, todos, hoje)))} ver={quantos(bancos.length, 'conta', 'contas')} abrir={escolher}
+            detalhe={b => exibir(saldoBanco(b, todos, hoje))} novo={() => abrir('banco')} textoNovo="Adicionar conta" />}
         <Atalhos rotulo={cartao ? 'Ações dos cartões' : 'Ações das contas'} itens={cartao ? [
           cartoes.length > 0 && ['Anotar compra', PiShoppingBag, () => abrir('compra')],
           ['Novo cartão', PiCreditCard, () => abrir('cartao')],

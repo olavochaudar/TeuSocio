@@ -1,0 +1,13 @@
+.aa-aviso { position: fixed; z-index: 70; top: 16px; right: 16px; width: min(420px, 100vw - 32px); max-height: calc(100vh - 32px); overflow: auto; box-sizing: border-box; padding: 20px; border: 2px solid #b3541e; border-radius: 22px; background: white; color: #12261d; box-shadow: 0 14px 44px rgb(0 40 24 / 30%); font-family: 'Figtree', system-ui, sans-serif; }
+.aa-aviso h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 19px; line-height: 1.25; color: #12261d; }
+.aa-aviso h2 svg { flex: none; width: 24px; height: 24px; color: #b3541e; }
+.aa-aviso p, .aa-aviso ul { margin: 8px 0 0; color: #3f5349; font-size: 15px; line-height: 1.5; }
+.aa-aviso ul { padding-left: 20px; }
+.aa-aviso .aa-erro { color: #a3261c; }
+.aa-acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.aa-acoes button { flex: 1 1 140px; min-height: 48px; padding: 0 16px; border: 2px solid #007a4b; border-radius: 14px; background: white; color: #006b41; font: 700 15px/1.3 'Figtree', system-ui, sans-serif; cursor: pointer; }
+.aa-acoes button.aa-forte { background: #007a4b; color: white; }
+.aa-acoes button:disabled { opacity: .6; cursor: default; }
+.aa-acoes button:focus-visible { outline: 3px solid #009b60; outline-offset: 3px; }
+@media (max-width: 640px) { .aa-aviso { top: calc(12px + env(safe-area-inset-top)); right: 12px; left: 12px; width: auto; } }
+@media print { .aa-aviso { display: none; } }

@@ -50,8 +50,20 @@ function separar(linha,delim) {
   return campos.map(v=>v.trim())
 }
 
+// Uma quebra de linha entre aspas faz parte do texto e não começa outro registro.
+function quebrar(texto) {
+  const linhas=['']
+  let aspas=false
+  for(const c of texto.replace(/\r\n?/g,'\n')) {
+    if(c==='"') aspas=!aspas
+    if(c==='\n') { if(aspas) linhas[linhas.length-1]+=' '; else linhas.push('') }
+    else linhas[linhas.length-1]+=c
+  }
+  return linhas
+}
+
 export function lerExtrato(texto, categoriaDe = sugerir) {
-  const [cab,...linhas]=texto.trim().split(/\r?\n/)
+  const [cab,...linhas]=quebrar(texto.trim())
   if(!linhas.length || linhas.length>3000) throw Error('Escolha um CSV com 1 a 3.000 registros.')
   const delim=cab.includes(';')?';':','
   const nomes=separar(cab,delim).map(normalizar)

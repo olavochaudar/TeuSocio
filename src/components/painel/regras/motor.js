@@ -11,7 +11,7 @@ function dividir(item) {
   const parcelas = item.tipo === 'conta' ? 1 : item.parcelas
   const pagas = item.pagas ?? 0
   if (!Number.isSafeInteger(item.valor) || !Number.isSafeInteger(parcelas) ||
-      parcelas < 1 || parcelas > item.valor || !Number.isInteger(pagas) || pagas < 0 || pagas > parcelas) {
+      parcelas < 1 || (item.valor && parcelas > item.valor) || !Number.isInteger(pagas) || pagas < 0 || pagas > parcelas) {
     throw new RangeError('Confira o valor e a quantidade de parcelas e pagamentos.')
   }
   // Distribui o resto pelas primeiras parcelas, um centavo por vez.
@@ -71,13 +71,27 @@ export function parciais(itens) {
 // Quanto já foi pago da parcela em aberto.
 export const abatido = (item, mapa) => mapa.get(item.id + '#' + ((item.pagas ?? 0) + 1)) ?? 0
 
+// Pagamentos antigos do cartão não guardavam o número da parcela, só no fim do nome: "Geladeira · 2/6".
+const numeroDaParcela = i => i.parcela ?? Number(/ · (\d+)\/\d+$/.exec(i.nome ?? '')?.[1] ?? 0)
+
 // O último pagamento (ou recebimento) anotado: é ele que "desfazer" retira.
 export function ultimoPagamento(item, itens) {
-  const ordem = i => [i.parcela ?? 0, i.parcial ? 0 : 1, i.data]
+  const ordem = i => [numeroDaParcela(i), i.parcial ? 0 : 1, i.data]
   return itens.filter(i => (i.tipo === 'saida' || i.tipo === 'entrada') && i.origem === item.id).sort((a, b) => {
     const [x, y] = [ordem(a), ordem(b)]
     return y[0] - x[0] || y[1] - x[1] || (x[2] < y[2] ? 1 : x[2] > y[2] ? -1 : 0)
   })[0]
+}
+
+// O compromisso que este registro pagou, quando ele ainda existe.
+export function compromissoDe(item, itens) {
+  return item?.tipo === 'saida' && item.origem ? itens.find(i => i.id === item.origem && (i.tipo === 'conta' || i.tipo === 'divida')) : undefined
+}
+// Tirar um pagamento reabre o que ele pagou. Só o mais recente sai, para as parcelas não ficarem fora de ordem.
+export function desfazerPagamento(pagamento, itens) {
+  const alvo = compromissoDe(pagamento, itens)
+  if (!alvo || ultimoPagamento(alvo, itens)?.id !== pagamento.id) return null
+  return itens.filter(i => i.id !== pagamento.id).map(i => i.id === alvo.id && !pagamento.parcial ? { ...i, pagas: Math.max(0, (i.pagas ?? 0) - 1) } : i)
 }
 
 export function calcular(itens, mes, hoje) {
@@ -99,7 +113,7 @@ export function calcular(itens, mes, hoje) {
   const pagos = parciais(itens)
   for (const item of itens) {
     if(item.tipo==='banco'){
-      const saldo = saldoBanco(item,itens)
+      const saldo = saldoBanco(item,itens,hoje)
       if(saldo<0) passivos=somar(passivos,-saldo)
       else ativos=somar(ativos,saldo)
     }

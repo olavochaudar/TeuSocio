@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { PiPencilSimple, PiPlus, PiTrash } from 'react-icons/pi'
-import { decimal, moeda, valorEmCentavos } from './regras/financas'
+import { decimal, moeda, saldoEmCentavos, valorEmCentavos } from './regras/financas'
 import { CampoValor, EscolhaCategoria, EscolhaMarca, Janela, Opcoes } from './Campos'
 import { Contas } from './Contas'
 import { Conectadas, ConviteBanco } from './Conectadas'
@@ -9,7 +9,7 @@ import { IconeRegistro } from './Icones'
 import { CartaoVisual } from './CartaoVisual'
 import { bancos as marcas, bandeiras, marcaDoBanco, nomeDe } from './regras/marcas'
 import { curta } from './regras/dados'
-import { parcelasDe, restante } from './regras/motor'
+import { parcelasDe, restante, ultimoPagamento } from './regras/motor'
 import { saldoBanco } from './regras/bancos'
 import './estilos/Carteira.css'
 import './estilos/CartaoVisual.css'
@@ -57,7 +57,7 @@ function Formulario({ config, trocar, todos, gravar, hoje, mes, filtro, fechar, 
     if (excluir) {
       novos = removido(item.id)
     } else if (estornar) {
-      const ultima = todos.find(i => i.tipo === 'saida' && i.origem === item.id)
+      const ultima = ultimoPagamento(item, todos)
       if (!ultima || !item.pagas || ultima.valor !== parcelasDe(item)[item.pagas-1].valor)
         return setErro('Confira a última parcela no extrato antes de estornar.')
       novos = removido(ultima.id).map(i => i.id === item.id ? {...i, pagas:i.pagas-1} : i)
@@ -69,22 +69,22 @@ function Formulario({ config, trocar, todos, gravar, hoje, mes, filtro, fechar, 
       for (const p of parcelas) {
         const c = compras.find(i => i.id === p.id)
         if (!c || c.pagas + 1 !== p.numero) return setErro('Pague as parcelas anteriores primeiro.')
-        saidas.push({id:chave(),tipo:'saida',origem:c.id,area,categoria:c.categoria,data:f.data,
+        saidas.push({id:chave(),tipo:'saida',origem:c.id,parcela:p.numero,area,categoria:c.categoria,data:f.data,
           valor:p.valor,nome:c.nome+' · '+p.numero+'/'+c.parcelas,bancoId:banco?.id})
       }
       novos = [...saidas,...todos.map(i => ids.has(i.id) ? {...i,pagas:i.pagas+1} : i)]
     } else {
       // O limite do cartão é opcional: sem ele, o app acompanha só as compras.
       const semLimite = modo === 'cartao' && !f.valor.trim()
-      const valor = semLimite ? null : modo === 'banco' && /^0?(,0{1,2})?$/.test(f.valor.trim()) ? 0 : valorEmCentavos(f.valor)
-      if (!semLimite && valor == null || valor > 99999999999) return setErro('Confira o valor em reais, por exemplo 120,50.')
+      const valor = semLimite ? null : modo === 'banco' ? saldoEmCentavos(f.valor.trim() || '0') : valorEmCentavos(f.valor)
+      if (!semLimite && valor == null || Math.abs(valor) > 99999999999) return setErro('Confira o valor em reais, por exemplo 120,50.')
       const registro = {id:chave(),data:hoje,parcelas:1,pagas:0,categoria:'Outros',...item,
         nome:f.nome?.trim() || nomeDe(f.marca),tipo:modo,area,valor}
       if (transferir) {
         const de = bancos.find(i => i.id === origem)
         const para = bancos.find(i => i.id === f.destino)
         if (!de || !para || de.id === para.id) return setErro('Escolha duas contas diferentes.')
-        if (valor > saldoBanco(de,todos)) return setErro('O saldo anotado em ' + de.nome + ' é menor que esse valor. Confira o saldo antes.')
+        if (valor > saldoBanco(de,todos,hoje)) return setErro('O saldo anotado em ' + de.nome + ' é menor que esse valor. Confira o saldo antes.')
         novos = [{id:chave(),tipo:'transferencia',area,valor,bancoId:de.id,destinoId:para.id,
           nome:de.nome+' → '+para.nome,data:f.data,categoria:'Transferência',parcelas:1,pagas:0}, ...todos]
       } else {
@@ -137,7 +137,7 @@ function Formulario({ config, trocar, todos, gravar, hoje, mes, filtro, fechar, 
       <EscolhaMarca legenda={modo==='cartao'?'De onde é o cartão?':'De qual banco é a conta?'} nome="marca" lista={marcas} valor={marca} mudar={setMarca} required/>
       {modo==='cartao' && <p>Não pedimos número, validade, senha nem código do cartão.</p>}
       <label>Apelido {marca!=='outro' && '(opcional)'}<input name="nome" maxLength={55} required={marca==='outro'} defaultValue={item?.nome} placeholder={modo==='cartao'?'Ex. Cartão da loja':'Ex. Conta da casa'}/></label>
-      {modo==='banco' && <CampoValor rotulo={item?'Saldo inicial':'Quanto tem na conta hoje?'} name="valor" defaultValue={decimal(item?.valor)} ajuda={item?'Para acertar o saldo de hoje, use Conferir.':'Se deixar em branco, começa em R$ 0,00.'}/>}
+      {modo==='banco' && <CampoValor rotulo={item?'Saldo inicial':'Quanto tem na conta hoje?'} name="valor" inputMode="text" defaultValue={decimal(item?.valor)} ajuda={item?'Para acertar o saldo de hoje, use Conferir.':'Se deixar em branco, começa em R$ 0,00.'}/>}
       {modo==='cartao' && <details open={!!item}><summary>Bandeira e limite (opcional)</summary>
         <EscolhaMarca legenda="Bandeira" nome="bandeira" lista={bandeiras} valor={bandeira} mudar={setBandeira}/>
         <CampoValor rotulo="Limite" name="valor" defaultValue={decimal(item?.valor)} ajuda="Preencha só se quiser acompanhar quanto do limite já usou."/>

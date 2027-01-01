@@ -117,7 +117,7 @@ export function InicioFinanceiro({perfil,ativos,mes,setMes,hoje,oculto,setOculto
           {tem('agenda') && <button className="n-more" onClick={()=>navegar('agenda')}><PiCalendarDots/>Ver no calendário</button>}
         </div>
       </section>}
-      <SeuDinheiro {...{itens,mes,tem,dinheiro,navegar}} resumo={r}/>
+      <SeuDinheiro {...{itens,mes,hoje,tem,dinheiro,navegar}} resumo={r}/>
       {tem('movimentos') && <ParaOndeFoi {...{oculto,dinheiro,navegar}} gastos={r.gastos} mesNome={primeiro.toLocaleDateString('pt-BR',{month:'long'})}/>}
     </div>
   </div>

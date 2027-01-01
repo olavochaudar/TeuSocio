@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { CampoValor, Janela, Opcoes } from '../Campos'
 import { IconeRegistro } from '../Icones'
-import { decimal, moeda, valorEmCentavos } from '../regras/financas'
+import { decimal, moeda, saldoEmCentavos, valorEmCentavos } from '../regras/financas'
 import { curta, iso } from '../regras/dados'
 import { custoDe, vinculos } from '../regras/impostos'
 import { chaveFolha, doNegocio } from '../regras/empresa'
@@ -221,15 +221,14 @@ export function Janelas({ janela, fechar, empresa, itens, hoje, mes: mesAberto, 
     const atual = empresa.gaveta ? saldoEm(empresa, itens, hoje) - nasContas : null
     return <Janela {...comum} titulo="Saldo de hoje" acao="Salvar" salvar={e => {
       const f = ler(e)
-      const zero = /^0(,0{1,2})?$/.test(f.valor.trim())
-      const valor = zero ? 0 : valorEmCentavos(f.valor)
-      if (valor == null || valor > LIMITE) return setErro('Digite o valor em reais, como 350,00. Use 0 se não houver.')
+      const valor = saldoEmCentavos(f.valor)
+      if (valor == null || Math.abs(valor) > LIMITE) return setErro('Digite o valor em reais, como 350,00. Use 0 se não houver e comece com o sinal de menos se estiver negativo.')
       // O que já foi anotado hoje, sem conta, está dentro do valor contado agora.
       const deHoje = semConta.filter(i => i.data === hoje).reduce((s, i) => s + (i.tipo === 'entrada' ? i.valor : -i.valor), 0)
       gravar({ gaveta: { valor: valor - deHoje, data: hoje } }, undefined, 'Saldo atualizado.')
     }}>
       {bancos.length > 0 && <p>Suas contas cadastradas somam {dinheiro(nasContas)} hoje.</p>}
-      <CampoValor rotulo={bancos.length ? 'Dinheiro fora dessas contas' : 'Quanto a empresa tem hoje?'} name="valor" required defaultValue={atual == null ? '' : decimal(atual)}
+      <CampoValor rotulo={bancos.length ? 'Dinheiro fora dessas contas' : 'Quanto a empresa tem hoje?'} name="valor" inputMode="text" required defaultValue={atual == null ? '' : decimal(atual)}
         ajuda={bancos.length ? 'Notas e moedas no caixa, ou conta que não está cadastrada aqui.' : 'Some o dinheiro em caixa e o que está nas contas da empresa.'} />
       <p>A partir de hoje, entradas e saídas sem conta escolhida mudam este valor. Nada é pedido ao seu banco.</p>
       <button type="button" className="fin-link" onClick={() => { fechar(); navegar('bancos') }}>{bancos.length ? 'Ver contas cadastradas' : 'Prefiro cadastrar as contas'}</button>

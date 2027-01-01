@@ -8,14 +8,14 @@ const total = lista => lista.reduce((s, i) => s + i.valor, 0)
 const plural = (n, um, varios) => n + ' ' + (n === 1 ? um : varios)
 
 // Contas, orçamento, metas e dívidas em uma lista só. A barra aparece onde existe um teto ou um objetivo.
-export function SeuDinheiro({ itens, resumo, mes, tem, dinheiro, navegar }) {
+export function SeuDinheiro({ itens, resumo, mes, hoje, tem, dinheiro, navegar }) {
   const de = tipo => itens.filter(i => i.tipo === tipo)
   const bancos = de('banco'), cartoes = de('cartao'), limites = de('limite'), metas = de('meta')
   const parcelas = resumo.agenda.filter(p => itens.find(i => i.id === p.id)?.tipo === 'divida').length
   const usado = limites.reduce((s, l) => s + total(itens.filter(i => i.tipo === 'saida' && i.categoria === l.categoria && i.area === l.area && i.data.startsWith(mes))), 0)
   const objetivo = metas.reduce((s, m) => s + m.alvo, 0)
   const linhas = [
-    ['bancos', 'Contas bancárias', bancos.reduce((s, b) => s + saldoBanco(b, itens), 0), PiBankFill, 'verde',
+    ['bancos', 'Contas bancárias', bancos.reduce((s, b) => s + saldoBanco(b, itens, hoje), 0), PiBankFill, 'verde',
       [plural(bancos.length, 'conta', 'contas'), cartoes.length > 0 && plural(cartoes.length, 'cartão', 'cartões')].filter(Boolean).join(' e ')],
     ['orcamento', 'Orçamento do mês', usado, PiChartDonutFill, 'ambar', limites.length ? 'Usados de ' + dinheiro(total(limites)) : 'Nenhum limite definido', total(limites)],
     ['metas', 'Guardado em metas', total(metas), PiTargetFill, 'azul', metas.length ? 'De ' + dinheiro(objetivo) : 'Nenhuma meta criada', objetivo],
